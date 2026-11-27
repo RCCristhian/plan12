@@ -1,0 +1,14 @@
+/* Colores de la figura humana y del equipo (claro y oscuro) */
+:root{--skin:#E2AE8C;--skinF:#C58F6E;--shirt:#2F6FE0;--shirtF:#2556B0;--short:#30343B;--shortF:#22252A;--shoe:#1C1E22;--hair:#3A281C;
+  --m-metal:#9EA7B2;--m-plate:#2C3440;--m-hub:#9EA7B2;--m-frame:#6E7782;--m-frame-top:#88919B;--m-pad:#3B4350;--m-pad-top:#4E5765;--m-cable:#5A626C;--floor:rgba(20,30,25,.12)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--shirt:#4F86F0;--shirtF:#3A6AC4;--short:#4A505A;--shortF:#383D45;--shoe:#0E0F11;--m-plate:#5E6A7A;--m-frame:#808A96;--m-frame-top:#98A2AD;--m-pad:#56606E;--m-pad-top:#6A7482;--m-cable:#9AA3AD;--floor:rgba(255,255,255,.07)}}
+:root[data-theme="dark"]{--shirt:#4F86F0;--shirtF:#3A6AC4;--short:#4A505A;--shortF:#383D45;--shoe:#0E0F11;--m-plate:#5E6A7A;--m-frame:#808A96;--m-frame-top:#98A2AD;--m-pad:#56606E;--m-pad-top:#6A7482;--m-cable:#9AA3AD;--floor:rgba(255,255,255,.07)}
+svg.fig .skin{fill:var(--skin)} svg.fig .skinF{fill:var(--skinF)}
+svg.fig .shirt{fill:var(--shirt)} svg.fig .shirtF{fill:var(--shirtF)}
+svg.fig .short{fill:var(--short)} svg.fig .shortF{fill:var(--shortF)}
+svg.fig .shoe{fill:var(--shoe)} svg.fig .hair{fill:var(--hair)}
+svg.fig .m-metal{fill:var(--m-metal)} svg.fig .m-plate{fill:var(--m-plate);stroke:var(--m-metal);stroke-width:.5}
+svg.fig .m-hub{fill:var(--m-hub)} svg.fig .m-frame{fill:var(--m-frame)} svg.fig .m-frame-top{fill:var(--m-frame-top)}
+svg.fig .m-pad{fill:var(--m-pad)} svg.fig .m-pad-top{fill:var(--m-pad-top)} svg.fig .m-cable{fill:var(--m-cable)}
+svg.fig .m-metal-top,svg.fig .m-plate-top{fill:var(--m-metal)}
+svg.fig .floor{fill:var(--floor)}
