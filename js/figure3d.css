@@ -1,14 +1,17 @@
-/* Colores de la figura humana y del equipo (claro y oscuro) */
-:root{--skin:#E2AE8C;--skinF:#C58F6E;--shirt:#2F6FE0;--shirtF:#2556B0;--short:#30343B;--shortF:#22252A;--shoe:#1C1E22;--hair:#3A281C;
-  --m-metal:#9EA7B2;--m-plate:#2C3440;--m-hub:#9EA7B2;--m-frame:#6E7782;--m-frame-top:#88919B;--m-pad:#3B4350;--m-pad-top:#4E5765;--m-cable:#5A626C;--floor:rgba(20,30,25,.12)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--shirt:#4F86F0;--shirtF:#3A6AC4;--short:#4A505A;--shortF:#383D45;--shoe:#0E0F11;--m-plate:#5E6A7A;--m-frame:#808A96;--m-frame-top:#98A2AD;--m-pad:#56606E;--m-pad-top:#6A7482;--m-cable:#9AA3AD;--floor:rgba(255,255,255,.07)}}
-:root[data-theme="dark"]{--shirt:#4F86F0;--shirtF:#3A6AC4;--short:#4A505A;--shortF:#383D45;--shoe:#0E0F11;--m-plate:#5E6A7A;--m-frame:#808A96;--m-frame-top:#98A2AD;--m-pad:#56606E;--m-pad-top:#6A7482;--m-cable:#9AA3AD;--floor:rgba(255,255,255,.07)}
+/* StatUp: figura estilo anime (cel-shading con contorno) y equipo. Tema oscuro fijo. */
+:root{
+  --skin:#F2C29B;--skinF:#D9A07A;--shirt:#1F2A55;--shirtF:#16204A;--trim:#3EC6FF;--short:#121833;--shortF:#0C1128;
+  --shoe:#F4F7FF;--hair:#141428;--outline:#05070F;--eye:#0B1030;--eyehl:#FFFFFF;
+  --m-metal:#B9C6D8;--m-plate:#24345C;--m-hub:#B9C6D8;--m-frame:#55657F;--m-frame-top:#6F82A0;--m-pad:#2A3352;--m-pad-top:#3A466B;--m-cable:#8FA6C6;--floor:rgba(62,198,255,.16)}
+svg.fig{filter:drop-shadow(0 0 1.4px rgba(62,198,255,.55))}
+svg.fig path,svg.fig circle,svg.fig ellipse,svg.fig polygon{stroke:var(--outline);stroke-width:1.15;stroke-linejoin:round;paint-order:stroke}
 svg.fig .skin{fill:var(--skin)} svg.fig .skinF{fill:var(--skinF)}
-svg.fig .shirt{fill:var(--shirt)} svg.fig .shirtF{fill:var(--shirtF)}
+svg.fig .shirt{fill:var(--shirt);stroke:var(--trim);stroke-width:.9} svg.fig .shirtF{fill:var(--shirtF);stroke:var(--outline)}
 svg.fig .short{fill:var(--short)} svg.fig .shortF{fill:var(--shortF)}
-svg.fig .shoe{fill:var(--shoe)} svg.fig .hair{fill:var(--hair)}
-svg.fig .m-metal{fill:var(--m-metal)} svg.fig .m-plate{fill:var(--m-plate);stroke:var(--m-metal);stroke-width:.5}
-svg.fig .m-hub{fill:var(--m-hub)} svg.fig .m-frame{fill:var(--m-frame)} svg.fig .m-frame-top{fill:var(--m-frame-top)}
-svg.fig .m-pad{fill:var(--m-pad)} svg.fig .m-pad-top{fill:var(--m-pad-top)} svg.fig .m-cable{fill:var(--m-cable)}
+svg.fig .shoe{fill:var(--shoe)} svg.fig .hair{fill:var(--hair);stroke:#3EC6FF;stroke-width:.7}
+svg.fig .eye{fill:var(--eye);stroke:none} svg.fig .eyehl{fill:var(--eyehl);stroke:none}
+svg.fig .m-metal{fill:var(--m-metal)} svg.fig .m-plate{fill:var(--m-plate);stroke:var(--trim);stroke-width:.6}
+svg.fig .m-hub{fill:var(--m-hub);stroke:none} svg.fig .m-frame{fill:var(--m-frame)} svg.fig .m-frame-top{fill:var(--m-frame-top)}
+svg.fig .m-pad{fill:var(--m-pad)} svg.fig .m-pad-top{fill:var(--m-pad-top)} svg.fig .m-cable{fill:var(--m-cable);stroke:none}
 svg.fig .m-metal-top,svg.fig .m-plate-top{fill:var(--m-metal)}
-svg.fig .floor{fill:var(--floor)}
+svg.fig .floor{fill:var(--floor);stroke:none}

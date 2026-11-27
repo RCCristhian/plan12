@@ -1,6 +1,6 @@
-# Plan 12 Semanas
+# StatUp
 
-Plan de entrenamiento en casa de 12 semanas, hecho a la medida de mi equipo
+StatUp (antes Plan 12 Semanas): entrenamiento de 12 semanas con estilo anime shonen —misiones diarias, rangos de E a S, jefes semanales, títulos, tienda, amigos y rival—, hecho a la medida de mi equipo
 (barra olímpica, barra recta, barra Z, mancuernas de 2,5 a 12,5 kg, pesas
 rusas de 5 y 10 kg, rack con barra de dominadas, banco regulable y bicicleta
 estática).
@@ -48,3 +48,6 @@ el dispositivo.
 | `config.js` | URL y clave pública de Supabase |
 | `vendor/supabase.js` | Cliente de Supabase |
 | `supabase/plan12.sql` | Tabla y reglas de seguridad |
+
+### Amigos y rival
+Para activar amigos: Supabase → SQL Editor → pega `supabase/social.sql` → Run.

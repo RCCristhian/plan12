@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#111412"/><circle cx="32" cy="32" r="22" fill="#1F55C4"/><circle cx="32" cy="32" r="18" fill="none" stroke="#173F94" stroke-width="4"/><text x="32" y="40" text-anchor="middle" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="22" fill="#fff">12</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#14204A"/><stop offset="1" stop-color="#03050C"/></radialGradient>
+    <linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3EC6FF"/><stop offset="1" stop-color="#8B5CFF"/></linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g filter="url(#glow)">
+    <path d="M256 52l170 98v212L256 460 86 362V150z" fill="none" stroke="url(#lg)" stroke-width="20"/>
+    <path d="M160 350l96-88 96 88" fill="none" stroke="url(#lg)" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>
+    <path d="M160 280l96-88 96 88" fill="none" stroke="url(#lg)" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>
+    <path d="M160 210l96-88 96 88" fill="none" stroke="#E8F7FF" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M404 74l10 26 26 10-26 10-10 26-10-26-26-10 26-10z" fill="#FFC83D"/>
+  </g>
+</svg>

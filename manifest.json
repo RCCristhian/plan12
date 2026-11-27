@@ -1,16 +1,28 @@
 {
-  "name": "Plan 12 Semanas",
-  "short_name": "Plan 12",
-  "description": "Plan de entrenamiento en casa de 12 semanas con progresión automática.",
+  "name": "StatUp",
+  "short_name": "StatUp",
+  "description": "Entrena como en un anime shonen: misiones, rangos de E a S, jefes semanales y rivales.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#111412",
-  "theme_color": "#111412",
+  "background_color": "#05070F",
+  "theme_color": "#05070F",
   "lang": "es",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }

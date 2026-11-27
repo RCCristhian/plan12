@@ -186,9 +186,7 @@ const FIG = (() => {
     out.push({ t: 'cap', a: B.P1, b: B.P2, ra: 7.8, rb: 7.8, c: 'short', bias: .2 });
     out.push({ t: 'cap', a: B.H, b: mix(B.H, B.S, .22), ra: 10, rb: 10, c: 'short', bias: .25 });
     out.push({ t: 'cap', a: B.S, b: mix(B.S, B.Hd, .5), ra: 4.2, rb: 4, c: 'skin', bias: .15 });
-    out.push({ t: 'circ', p: B.Hd, r: L.head, c: 'skin', bias: .2 });
-    out.push({ t: 'circ', p: p3(B.Hd, [-B.f[0] * 2.8 + up[0] * 1.4, -B.f[1] * 2.8 + up[1] * 1.4, 0]), r: 8.1, c: 'hair' });
-    out.push({ t: 'circ', p: p3(B.Hd, [B.f[0] * 7.4, B.f[1] * 7.4 + 1, 0]), r: 1.9, c: 'skinF', bias: .3 });
+    out.push({ t: 'head', p: B.Hd, f: B.f, s: B.S, bias: .2 });
     for (const i of [1, 2]) {
       const R = B['R' + i], E = B['E' + i], W = B['W' + i];
       out.push({ t: 'cap', a: R, b: E, ra: 4.9, rb: 3.9, c: 'skin', side: i, arm: 1 });
@@ -230,6 +228,14 @@ const FIG = (() => {
       const bias = q.bias || 0;
       if (q.t === 'cap') { const a = proj(q.a, C), b = proj(q.b, C); out.push({ t: 'cap', a, b, ra: q.ra, rb: q.rb, c: cls, d: (a[2] + b[2]) / 2 + bias }); }
       else if (q.t === 'circ') { const c = proj(q.p, C); out.push({ t: 'circ', c, r: q.r, cls, d: c[2] + bias }); }
+      else if (q.t === 'head') {
+        const c = proj(q.p, C), fa = proj(p3(q.p, [q.f[0] * 10, q.f[1] * 10, q.f[2] * 10]), C);
+        const n3 = [q.p[0] - q.s[0], q.p[1] - q.s[1], q.p[2] - q.s[2]], nl = Math.hypot(...n3) || 1;
+        const ua = proj(p3(q.p, n3.map(v => v / nl * 10)), C);
+        let fx = (fa[0] - c[0]) / 10, fy = (fa[1] - c[1]) / 10; const fz = (fa[2] - c[2]) / 10;
+        let ux = (ua[0] - c[0]), uy = (ua[1] - c[1]); const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+        out.push({ t: 'head', c, fx, fy, fz, ux, uy, d: c[2] + bias });
+      }
       else if (q.t === 'disc') { const c = proj(q.p, C); const rx = Math.max(q.w ? q.w / 2 : 1.6, q.r * Math.abs(C.c)); out.push({ t: 'ell', c, rx, ry: q.r, cls, d: c[2] + bias }); }
       else if (q.t === 'poly') { const p = q.p.map(v => proj(v, C)); out.push({ t: 'poly', p, cls, d: p.reduce((s, v) => s + v[2], 0) / p.length + bias - .3 }); }
       else if (q.t === 'box') {
@@ -242,12 +248,40 @@ const FIG = (() => {
     }
     return out;
   }
+  /* Cabeza estilo anime: pelo en punta orientado según la vista y ojos grandes */
+  function headSVG(q) {
+    const r = L.head, cx = q.c[0], cy = q.c[1];
+    const m = Math.hypot(q.fx, q.fy), fnx = m > .05 ? q.fx / m : 0, fny = m > .05 ? q.fy / m : 0;
+    const front = Math.max(0, q.fz), back = Math.max(0, -q.fz), side = 1 - Math.min(1, Math.abs(q.fz));
+    // dirección central del pelo: arriba y hacia atrás de la cara
+    let hx = q.ux - fnx * .85 * side, hy = q.uy - fny * .85 * side; const hl = Math.hypot(hx, hy) || 1; hx /= hl; hy /= hl;
+    const half = rad(100 + 25 * side * 0 + 70 * back - 15 * front);
+    const a0 = Math.atan2(hy, hx), N = 11; let pts = [];
+    for (let i = 0; i <= N; i++) {
+      const a = a0 - half + (2 * half) * i / N; const spike = i > 0 && i < N && i % 2 === 1;
+      const rr = spike ? r + 4.6 - Math.abs(i - N / 2) * .25 : r + 1.1;
+      // las puntas se inclinan hacia atrás
+      const lean = spike ? .5 : 0;
+      pts.push([cx + Math.cos(a) * rr - fnx * lean * side * 2, cy + Math.sin(a) * rr - fny * lean * side * 2]);
+    }
+    let s = `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${r}" class="skin"/>`;
+    // ojos (si se ve la cara)
+    if (q.fz > -.35) {
+      const rx = -q.uy, ry = q.ux; // derecha de la cabeza en pantalla
+      const eye = (ex, ey) => `<ellipse cx="${f1(ex)}" cy="${f1(ey)}" rx="1.25" ry="1.9" class="eye" transform="rotate(${f1(Math.atan2(q.uy, q.ux) * 180 / Math.PI + 90)} ${f1(ex)} ${f1(ey)})"/><circle cx="${f1(ex + .4)}" cy="${f1(ey - .6)}" r=".45" class="eyehl"/>`;
+      if (front > .45) { for (const sg of [-1, 1]) s += eye(cx + rx * 2.9 * sg - q.ux * .6, cy + ry * 2.9 * sg - q.uy * .6); }
+      else { const ex = cx + fnx * r * .55 - q.ux * .8 + (q.fz > 0 ? rx * 0 : 0), ey = cy + fny * r * .55 - q.uy * .8; s += eye(ex, ey); }
+    }
+    s += `<path d="M${pts.map(p => f1(p[0]) + ',' + f1(p[1])).join('L')}Z" class="hair"/>`;
+    return s;
+  }
   function draw(list) {
     list.sort((a, b) => a.d - b.d);
     let s = '';
     for (const q of list) {
       if (q.t === 'cap') s += `<path d="${capPath(q.a, q.b, q.ra, q.rb)}" class="${q.c || q.cls}"/>`;
       else if (q.t === 'circ') s += `<circle cx="${f1(q.c[0])}" cy="${f1(q.c[1])}" r="${q.r}" class="${q.cls}"/>`;
+      else if (q.t === 'head') s += headSVG(q);
       else if (q.t === 'ell') s += `<ellipse cx="${f1(q.c[0])}" cy="${f1(q.c[1])}" rx="${f1(q.rx)}" ry="${f1(q.ry)}" class="${q.cls}"/>${q.ry > 4 ? `<ellipse cx="${f1(q.c[0])}" cy="${f1(q.c[1])}" rx="${f1(Math.max(.6, q.rx * .25))}" ry="${f1(q.ry * .25)}" class="m-hub"/>` : ''}`;
       else if (q.t === 'poly') s += `<polygon points="${q.p.map(v => f1(v[0]) + ',' + f1(v[1])).join(' ')}" class="${q.cls}"/>`;
       else if (q.t === 'box') s += `<polygon points="${q.p.map(v => f1(v[0]) + ',' + f1(v[1])).join(' ')}" class="${q.cls}"/><polygon points="${q.top.map(v => f1(v[0]) + ',' + f1(v[1])).join(' ')}" class="${q.cls}-top"/>`;
@@ -291,6 +325,7 @@ const FIG = (() => {
         if (q.t === 'cap') { ptb(q.a[0], q.a[1], q.ra); ptb(q.b[0], q.b[1], q.rb); }
         else if (q.t === 'circ') ptb(q.c[0], q.c[1], q.r);
         else if (q.t === 'ell') { ptb(q.c[0] - q.rx, q.c[1] - q.ry); ptb(q.c[0] + q.rx, q.c[1] + q.ry); }
+        else if (q.t === 'head') ptb(q.c[0], q.c[1], L.head + 6);
         else for (const v of q.p) ptb(v[0], v[1]);
       }
       if (A.ground) { const m = proj(B.Am, C); ptb(m[0] - 30, G + 2); ptb(m[0] + 30, G + 6); }
@@ -381,6 +416,7 @@ const FIG = (() => {
       d: Array(12).fill(.12), h: Array(12).fill(0),
       parts: [{ k: 'seg', a: [78, 50], b: [96, 86], r: 2.6 }, { k: 'seg', a: [96, 86], b: [126, 40], r: 2.6 }, { k: 'seg', a: [126, 40], b: [126, 98], r: 2.6 }, { k: 'seg', a: [68, 49, 0], b: [86, 49, 0], r: 3.2, c: 'm-pad' }, { k: 'seg', a: [126, 40, -12], b: [126, 40, 12], r: 2, c: 'm-metal' }, { k: 'seg', a: [80, 99, -14], b: [140, 99, -14], r: 2.5 }, { k: 'seg', a: [80, 99, 14], b: [140, 99, 14], r: 2.5 }, { k: 'disc', c: [128, 78, 0], r: 16, cl: 'm-frame', w: 5 }, { k: 'disc', c: [104, 81, 0], r: 6, cl: 'm-metal', w: 3 }]
     },
+    idle: { base: Object.assign({ fw: 13, gw: 18 }, STAND), k: [{ h: [99, 32], t: 1, a1: [14, 120], a2: [10, 110], hd: -2 }, { h: [99, 33.6], t: 3, a1: [16, 126], a2: [12, 116], hd: 1 }], d: [1.5, 1.5], h: [.2, .2] },
     /* ----- Máquinas de gimnasio ----- */
     leg_ext: { base: Object.assign({ a1: [8, 8], gw: 21 }, SEATED), k: [{ l1: [90, 2] }, { l1: [90, 84] }], d: [1.2, 1.7], h: [.3, .5], parts: [...seat(80), { k: 'seg', a: { j: 'A1', d: [3, -2], z: -14 }, b: { j: 'A1', d: [3, -2], z: 14 }, r: 4.2, c: 'm-pad' }, { k: 'seg', a: [114, 65, 19], b: { j: 'A1', d: [3, -2], z: 19 }, r: 2.2 }, { k: 'disc', c: [114, 65, 19], r: 5, cl: 'm-frame', w: 3 }] },
     leg_curl: { base: Object.assign({ a1: [8, 8], gw: 21 }, SEATED), k: [{ l1: [90, 82] }, { l1: [90, -12] }], d: [1.2, 1.7], h: [.3, .5], parts: [...seat(80), { k: 'seg', a: { j: 'A1', d: [0, 5], z: -14 }, b: { j: 'A1', d: [0, 5], z: 14 }, r: 4.2, c: 'm-pad' }, { k: 'seg', a: [106, 54, -14], b: [106, 54, 14], r: 4, c: 'm-pad' }, { k: 'seg', a: [114, 65, 19], b: { j: 'A1', d: [0, 5], z: 19 }, r: 2.2 }] },
