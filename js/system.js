@@ -29,6 +29,15 @@ const SYS = (() => {
   /* ---------- utilidades sobre S ---------- */
   const sessions = S => Object.values(S.sessions || {});
   const water = h => (h ? (typeof h.agua === 'number' ? h.agua : (h.agua ? 8 : 0)) : 0);
+  const protTarget = S => +(S.profile && S.profile.protein) || 150;
+  const stepsGoal = S => +(S.profile && S.profile.stepsGoal) || 7000;
+  const protG = (S, h) => h ? (h.protG != null ? +h.protG : (h.prot ? protTarget(S) : 0)) : 0;
+  const sleepH = h => h ? (typeof h.sueno === 'number' ? h.sueno : (h.sueno ? 7.5 : 0)) : 0;
+  const steps = (S, h) => h ? (h.steps != null ? +h.steps : (h.pasos ? stepsGoal(S) : 0)) : 0;
+  const protOk = (S, h) => protG(S, h) >= protTarget(S);
+  const sleepOk = h => sleepH(h) >= 7;
+  const stepsOk = (S, h) => steps(S, h) >= stepsGoal(S);
+  const habitsOk = (S, h) => [protOk(S, h), sleepOk(h), stepsOk(S, h)].filter(Boolean).length;
   function setsDone(s) { return (s.items || []).reduce((a, it) => a + (it.sets || []).filter(x => x.done).length, 0); }
   function loadUps(s) { return (s.items || []).filter(it => it.res && it.res.verdict === 'load_up').length; }
   function sessionXP(s) {
@@ -36,7 +45,7 @@ const SYS = (() => {
     if (s.cond) return 70 + Math.min(30, (s.cond.rounds || 0) * 3);
     return 60;
   }
-  function habitXP(h) { if (!h) return 0; const w = Math.min(8, water(h)); return w * 2 + (w >= 8 ? 10 : 0) + ['prot', 'sueno', 'pasos'].filter(k => h[k]).length * 8; }
+  function habitXP(S, h) { if (!h) return 0; const w = Math.min(8, water(h)); return w * 2 + (w >= 8 ? 10 : 0) + habitsOk(S, h) * 8; }
 
   /* ---------- misiones diarias ---------- */
   function dailyMissions(S, date, ctx) {
@@ -45,11 +54,11 @@ const SYS = (() => {
     const doneToday = sessions(S).some(s => s.date === date);
     const list = [];
     if (type && type !== 'REST') list.push({ id: 'train', icon: 'sword', n: 'Misión principal', d: `Completa ${ctx.name(type)}`, xp: 50, done: doneToday });
-    else list.push({ id: 'walk', icon: 'shoe', n: 'Recuperación activa', d: 'Camina 7.000 pasos', xp: 30, done: !!h.pasos });
-    list.push({ id: 'water', icon: 'water', n: 'Hidratación', d: `Bebe 8 vasos de agua (${Math.min(8, water(h))}/8)`, xp: 25, done: water(h) >= 8, prog: Math.min(1, water(h) / 8) });
-    list.push({ id: 'prot', icon: 'meat', n: 'Combustible', d: `Llega a tu proteína (${S.profile.protein} g)`, xp: 20, done: !!h.prot });
-    list.push({ id: 'sleep', icon: 'moon', n: 'Regeneración', d: 'Duerme 7 horas o más', xp: 20, done: !!h.sueno });
-    if (type && type !== 'REST') list.push({ id: 'steps', icon: 'shoe', n: 'Movimiento', d: 'Camina 7.000 pasos', xp: 15, done: !!h.pasos });
+    else list.push({ id: 'walk', icon: 'shoe', n: 'Recuperación activa', d: `Camina ${stepsGoal(S).toLocaleString('es')} pasos`, xp: 30, done: stepsOk(S, h), prog: Math.min(1, steps(S, h) / stepsGoal(S)), ctl: 'steps' });
+    list.push({ id: 'water', icon: 'water', n: 'Hidratación', d: `${Math.min(12, water(h))} de 8 vasos de agua`, xp: 25, done: water(h) >= 8, prog: Math.min(1, water(h) / 8), ctl: 'water' });
+    list.push({ id: 'prot', icon: 'meat', n: 'Combustible', d: `${protG(S, h)} de ${protTarget(S)} g de proteína`, xp: 20, done: protOk(S, h), prog: Math.min(1, protG(S, h) / protTarget(S)), ctl: 'prot' });
+    list.push({ id: 'sleep', icon: 'moon', n: 'Regeneración', d: `${String(sleepH(h)).replace('.', ',')} de 7 horas de sueño`, xp: 20, done: sleepOk(h), prog: Math.min(1, sleepH(h) / 7), ctl: 'sleep' });
+    if (type && type !== 'REST') list.push({ id: 'steps', icon: 'shoe', n: 'Movimiento', d: `${steps(S, h).toLocaleString('es')} de ${stepsGoal(S).toLocaleString('es')} pasos`, xp: 15, done: stepsOk(S, h), prog: Math.min(1, steps(S, h) / stepsGoal(S)), ctl: 'steps' });
     const claimed = ((S.sys && S.sys.claims) || {})[date] || {};
     list.forEach(m => m.claimed = !!claimed[m.id]);
     const allDone = list.every(m => m.done);
@@ -74,7 +83,7 @@ const SYS = (() => {
     const byDate = new Set(sessions(S).map(s => s.date));
     while (d <= today) {
       const h = (S.habits || {})[d] || {};
-      const habits = ['prot', 'sueno', 'pasos'].filter(k => h[k]).length + (water(h) >= 8 ? 1 : 0);
+      const habits = habitsOk(S, h) + (water(h) >= 8 ? 1 : 0);
       const ok = byDate.has(d) || (ctx.typeOn(d) === 'REST' && habits >= 2) || habits >= 3;
       if (ok) { run++; best = Math.max(best, run); } else if (d !== today) run = 0;
       d = ctx.addDays(d, 1);
@@ -111,7 +120,7 @@ const SYS = (() => {
     const ss = sessions(S);
     let xp = 0; const parts = { sesiones: 0, habitos: 0, pesajes: 0, misiones: 0, jefes: 0, pruebas: 0 };
     for (const s of ss) parts.sesiones += sessionXP(s);
-    for (const d of Object.keys(S.habits || {})) parts.habitos += habitXP(S.habits[d]);
+    for (const d of Object.keys(S.habits || {})) parts.habitos += habitXP(S, S.habits[d]);
     for (const d of Object.keys(S.body || {})) { const b = S.body[d]; if (b.w) parts.pesajes += 5; if (b.cintura) parts.pesajes += 10; }
     const claims = (S.sys && S.sys.claims) || {};
     for (const d of Object.keys(claims)) for (const k of Object.keys(claims[d])) parts.misiones += +claims[d][k] || 0;
@@ -123,7 +132,7 @@ const SYS = (() => {
     const strength = ss.filter(s => s.items && s.items.length).length, cardio = ss.length - strength;
     const lu = ss.reduce((a, s) => a + loadUps(s), 0);
     const st = streak(S, ctx);
-    let hab = 0, waterDays = 0; for (const d of Object.keys(S.habits || {})) { const h = S.habits[d]; hab += ['prot', 'sueno', 'pasos'].filter(k => h[k]).length; if (water(h) >= 8) waterDays++; }
+    let hab = 0, waterDays = 0; for (const d of Object.keys(S.habits || {})) { const h = S.habits[d]; hab += habitsOk(S, h); if (water(h) >= 8) waterDays++; }
     const claimedCount = Object.values(claims).reduce((a, c) => a + Object.keys(c).length, 0);
     const stats = {
       FUE: 10 + strength + 2 * lu,
@@ -157,5 +166,5 @@ const SYS = (() => {
       updated: new Date().toISOString(),
     };
   }
-  return { RANKS, BOSSES, ACH, need, levelOf, rankOf, nextRank, dailyMissions, boss, streak, compute, shadow, card, water, sessionXP, habitXP };
+  return { protG, sleepH, steps, protOk, sleepOk, stepsOk, habitsOk, protTarget, stepsGoal, RANKS, BOSSES, ACH, need, levelOf, rankOf, nextRank, dailyMissions, boss, streak, compute, shadow, card, water, sessionXP, habitXP };
 })();

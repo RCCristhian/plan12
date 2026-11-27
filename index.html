@@ -553,6 +553,23 @@ svg.fig .beard{fill:var(--hair);opacity:.85;stroke:none}
 .tstages{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .tstages span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid rgba(62,198,255,.25);color:var(--muted)}
 .tstages span.on{color:var(--on-accent);background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px rgba(62,198,255,.5)}
+.mission{grid-template-columns:40px minmax(0,1fr) auto}
+.mctl{grid-column:2/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.msrc{grid-column:2/-1;margin-top:4px}
+.mctl input{max-width:140px;min-height:36px;padding:4px 8px;font-family:var(--display)}
+.mglass .glass{width:26px;height:30px;display:block}
+.mdots{display:flex;gap:3px}.mdots i{width:8px;height:14px;border-radius:3px;background:rgba(62,198,255,.15);border:1px solid rgba(62,198,255,.35)}
+.mdots i.on{background:#3EC6FF;box-shadow:0 0 6px #3EC6FF}
+.mbar.full i{background:var(--ok)}
+code.url{display:inline-block;max-width:100%;overflow-wrap:anywhere;background:#08101F;border:1px solid rgba(62,198,255,.3);border-radius:6px;padding:2px 6px;font-size:12.5px}
+.lookgrid{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center}
+.lookfig svg{width:100%;height:auto;max-height:230px}
+.swatches{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.swatch{width:30px;height:30px;min-height:30px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.25);padding:0}
+.swatch[aria-pressed="true"]{border-color:#3EC6FF;box-shadow:0 0 0 2px #05070F,0 0 10px #3EC6FF}
+.seg{display:inline-flex;border:1px solid rgba(62,198,255,.35);border-radius:10px;overflow:hidden;margin-top:4px}
+.seg button{background:transparent;color:var(--ink);border:0;padding:6px 14px;min-height:34px}
+.seg button[aria-pressed="true"]{background:rgba(62,198,255,.22);color:#fff;font-weight:600}
 @media (prefers-reduced-motion: reduce){.fx-rays,.avatar::before,.flame .ico,.boss .bi,.vs .mid,.claim,.water-t .wave path{animation:none}}
 </style>
 </head>
@@ -790,6 +807,7 @@ async function loadCloud(){
   }catch(e){console.warn('Sin conexión con la nube; uso la copia del dispositivo',e);S=mine||defaults();mergeDefaults();setSync('offline');}
 }
 async function boot(){
+  {const m=/pasos=(\d{1,6})/.exec(location.hash||'');if(m){UI.pendingSteps=+m[1];history.replaceState(null,'',location.pathname+'#hoy');}}
   UI.view=routeOf((location.hash||'').slice(1));
   if(SB){
     try{const r=await fetch(`${CFG.supabaseUrl}/auth/v1/settings`,{headers:{apikey:CFG.supabaseKey}});if(r.ok)PROVIDERS=(await r.json()).external||{};}catch(e){}
@@ -804,6 +822,7 @@ async function boot(){
 async function enterApp(){
   UI.unlocked=false;$('#app').innerHTML='<div class="lockbg"></div>';
   await requirePin();UI.unlocked=true;if(UI.needSave){UI.needSave=false;persist();cloudSave();}sysCheck(S.sys.lv==null);render();
+  if(UI.pendingSteps!=null){const v=UI.pendingSteps;UI.pendingSteps=null;setTimeout(()=>setSteps(v,'sincronizado desde Atajos',null),400);}
   if(!ANIM_ON){ANIM_ON=true;FIG.start();}
 }
 
@@ -894,7 +913,7 @@ document.addEventListener('visibilitychange',()=>{
   if(hiddenAt&&Date.now()-hiddenAt>5*60*1000&&UI.unlocked&&hasPin()&&!UI.inSession&&!Pin.isOpen()){UI.unlocked=false;requirePin().then(()=>{UI.unlocked=true;});}
 });
 function routeOf(h){if(h==='progreso'){UI.esub='progreso';return 'estado';}if(h==='ejercicios'){UI.plsub='ejercicios';return 'plan';}return ['hoy','plan','estado','amigos','ajustes'].includes(h)?h:'hoy';}
-window.addEventListener('hashchange',()=>{const v=routeOf((location.hash||'').slice(1));if(v!==UI.view){UI.view=v;render();window.scrollTo(0,0);}});
+window.addEventListener('hashchange',()=>{{const m=/pasos=(\d{1,6})/.exec(location.hash||'');if(m){history.replaceState(null,'',location.pathname+'#hoy');if(UI.unlocked)setSteps(+m[1],'sincronizado desde Atajos',null);else UI.pendingSteps=+m[1];return;}}const v=routeOf((location.hash||'').slice(1));if(v!==UI.view){UI.view=v;render();window.scrollTo(0,0);}});
 
 /* =========================================================
    6. Cargas y progresión
@@ -1160,7 +1179,7 @@ function weekReport(w){
   ss.forEach(s=>(s.items||[]).forEach(it=>{const r=it.res;if(!r)return;ver[r.verdict]=(ver[r.verdict]||0)+1;if(r.verdict==='capped')capped.add(EX[it.exId].n);if(r.verdict==='down')down.add(EX[it.exId].n);}));
   let vol=0;ss.forEach(s=>{if(s.summary&&s.summary.vol)vol+=s.summary.vol;});
   const bw=bodyWeekAvg(w),bwPrev=w>1?bodyWeekAvg(w-1):null;const delta=bw!=null&&bwPrev!=null?bw-bwPrev:null;
-  let hab=0,habN=0;if(S.profile.start)for(let i=0;i<7;i++){const d=dateFor(w,i);if(d>todayStr())break;habN+=4;const h=S.habits[d]||{};hab+=['prot','agua','sueno','pasos'].filter(k=>k==='agua'?SYS.water(h)>=8:h[k]).length;}
+  let hab=0,habN=0;if(S.profile.start)for(let i=0;i<7;i++){const d=dateFor(w,i);if(d>todayStr())break;habN+=4;const h=S.habits[d]||{};hab+=SYS.habitsOk(S,h)+(SYS.water(h)>=8?1:0);}
   const recs=[];
   const isCur=weekOf(todayStr())===w;const dayN=isCur?planIdx(todayStr())+1:7;
   const expected=DOW.slice(0,dayN).filter(t=>t!=='REST').length;
@@ -1216,7 +1235,7 @@ function renderHoy(){
       <p>12 semanas, 6 días por semana: 4 de fuerza, 1 de bici en Zona 2 y 1 de acondicionamiento sin impacto. El plan empieza un lunes.</p>
       <label class="field"><span>Fecha de inicio (el día 1 del plan, puede ser cualquier día)</span><input type="date" id="startDate" value="${nm}"></label>
       <div class="row"><button class="btn primary" data-act="set-start">Empezar en la fecha elegida</button><button class="btn" data-act="set-start-now">Empezar hoy (${DIAS_L[dowIdx(t)]})</button></div>
-      <p class="small muted">Antes de empezar, haz las pruebas de la Semana 0 en Progreso → Pruebas: peso, medidas, dominadas y más.</p></section>`+renderNutri()+renderHabits();}
+      <p class="small muted">Antes de empezar, haz las pruebas de la Semana 0 en Progreso → Pruebas: peso, medidas, dominadas y más.</p></section>`+renderNutri();}
   const w=weekOf(t);const W=wk(w);const dIdx=planIdx(t);const type=DOW[dIdx];
   let html=renderHero()+renderMissions();
   if(S.draft)html+=`<section class="card" style="border-color:var(--accent)"><div class="row between"><div><span class="lbl">Sesión en curso</span><h3>${esc(PLAN[S.draft.type].n)}</h3><p class="small muted">Empezada ${fmtDate(S.draft.date)} · ${S.draft.items?S.draft.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0)+' series hechas':''}</p></div><button class="btn primary" data-act="resume">Continuar</button></div></section>`;
@@ -1234,7 +1253,7 @@ function renderHoy(){
     if(P.rest)html+=`<p>Descanso total. Camina 7.000–10.000 pasos y prepara la semana. Puedes hacer la movilidad suave si quieres.</p>`;
     if(!P.rest)html+=already?`<div class="row"><span class="chip ok">Hecha hoy ✓</span><button class="btn sm" data-act="open-sess" data-id="${already.id}" style="background:transparent;color:inherit">Ver resultado</button></div>`:`<button class="btn primary block" data-act="start" data-type="${type}">${FX.icon('gate')} Entrar a la mazmorra: ${esc(P.n)}</button>`;
     html+=`</section>`;
-    html+=renderBoss()+renderRivalMini()+renderHabits()+renderTomorrow(t);
+    html+=renderBoss()+renderRivalMini()+renderTomorrow(t);
     html+=`<details class="card"><summary class="row between" style="cursor:pointer"><b>Hacer otra sesión</b><span class="muted small">Si cambias el orden de la semana</span></summary><div class="grid2" style="margin-top:12px">${[...new Set(DOW)].filter(t=>t!=='REST').map(ty=>{const dn=doneIn(w,ty);return `<button class="btn" data-act="start" data-type="${ty}">${esc(PLAN[ty].n)}${dn?' ✓':''}</button>`;}).join('')}</div></details>`;
   }
   {const pend=barsPending();if(pend&&pend.length)html+=`<section class="card stack" style="border-color:var(--warn)"><div class="row between"><div><span class="lbl">Falta un dato</span><h3>¿Cuánto pesan tus barras?</h3><p class="small muted">${esc(pend.join(', '))}: confírmalo para que las cargas recomendadas sean exactas.</p></div><button class="btn primary" data-act="goto-bars">Indicar pesos</button></div></section>`;}
@@ -1246,8 +1265,6 @@ function renderHoy(){
   return html;
 }
 function lastBW(){const ds=Object.keys(S.body).filter(d=>S.body[d].w).sort();return ds.length?+S.body[ds[ds.length-1]].w:null;}
-function renderHabits(){const t=todayStr();const h=S.habits[t]||{};const H=[['prot',`Proteína ${S.profile.protein} g`],['agua','Agua 2,5 L'],['sueno','Sueño 7 h+'],['pasos','7.000+ pasos']];
-  return `<section class="card stack"><span class="lbl">Hábitos de hoy</span><div class="habits">${H.map(([k,l])=>`<button class="habit" data-act="habit" data-k="${k}" aria-pressed="${!!h[k]}"><span class="box">${h[k]?CHECK.replace('stroke-width="3"','stroke-width="4" width="14" height="14"'):''}</span>${l}</button>`).join('')}</div></section>`;}
 function renderNutri(){const p=S.profile;return `<section class="card stack"><span class="lbl">Nutrición objetivo</span><div class="grid2"><div class="stat"><b>${p.kcal}</b><small>kcal / día (déficit moderado)</small></div><div class="stat"><b>${p.protein} g</b><small>proteína (1,8–2,2 g/kg)</small></div><div class="stat"><b>${Math.round(p.weight0*.9)} g</b><small>grasas aprox.</small></div><div class="stat"><b>${Math.max(0,Math.round((p.kcal-p.protein*4-p.weight0*.9*9)/4))} g</b><small>carbohidratos (alrededor del entreno)</small></div></div><p class="small muted">Orientativo, no es un plan clínico. Ajusta las calorías en Ajustes según el informe semanal.</p></section>`;}
 
 function renderTomorrow(t){
@@ -1286,13 +1303,29 @@ function bodyComp(w,musOverride){
 function goalWeight(){const p=S.profile;if(p.goalW)return +p.goalW;const h=(p.height||170)/100;const w=p.weight0||70;return w/(h*h)>25?Math.round(24.5*h*h):Math.round(w);}
 function startWeight(){const ds=Object.keys(S.body||{}).filter(d=>S.body[d].w).sort();return ds.length?+S.body[ds[0]].w:+S.profile.weight0;}
 function bodyTier(fat){return fat>=.5?'_a':fat>=.25?'_b':'';}
+const HAIR_COLORS=[['#12122A','Negro'],['#4A2E1E','Castaño'],['#8A5A2B','Castaño claro'],['#D9B26A','Rubio'],['#8C2A1C','Pelirrojo'],['#E9EEF6','Plateado'],['#FF5FA8','Rosa'],['#3E6BFF','Azul'],['#7A4DFF','Morado'],['#2BB673','Verde']];
+const EYE_COLORS=[['#0B1030','Oscuros'],['#5A3418','Marrones'],['#C98A1E','Ámbar'],['#2E7D4F','Verdes'],['#2F7BFF','Azules'],['#9AA6B8','Grises'],['#D2264B','Rojos'],['#8E4DFF','Violetas']];
+const BASE_HAIR={spiky:['c','l'],swept:['c','l'],wavy:['c','r'],long:['l','l'],ponytail:['l','l'],bob:['c','l'],curlylong:['l','r']};
+function lookOf(id){const a=AVATARS[id||curAvatar()];const L=(S.sys.looks||{})[id||curAvatar()]||{};const base=BASE_HAIR[a.style]||['c','l'];
+  const len=L.len||base[0],tex=L.tex||base[1];let style=a.style;
+  if(len!==base[0]||tex!==base[1])style=len==='c'?(tex==='r'?'wavy':(a.sex==='m'?'bob':'swept')):(tex==='r'?'curlylong':'long');
+  return {hair:L.hair||a.hair,eyes:L.eyes||'#0B1030',len,tex,style,custom:!!(L.hair||L.eyes||L.len||L.tex)};}
 function applyAvatarStyle(){
   const a=AVATARS[curAvatar()],o=(typeof OUTFITS!=='undefined'&&OUTFITS[(S.sys||{}).outfit])||null,r=document.documentElement.style;
-  r.setProperty('--skin',a.skin);r.setProperty('--skinF',a.skinF);r.setProperty('--hair',a.hair);
+  r.setProperty('--skin',a.skin);r.setProperty('--skinF',a.skinF);const lk=lookOf();r.setProperty('--hair',lk.hair);r.setProperty('--eye',lk.eyes);
   if(o){r.setProperty('--shirt',o[1]);r.setProperty('--shirtF',o[1]);}
   const bc=bodyComp();
-  if(FIG.ST.hair!==a.style||FIG.ST.female!==(a.sex==='m')||FIG.ST.beard!==!!a.beard||Math.abs(FIG.ST.fat-bc.fat)>.01||Math.abs(FIG.ST.mus-bc.mus)>.01){FIG.setStyle({hair:a.style,female:a.sex==='m',beard:!!a.beard,fat:bc.fat,mus:bc.mus});document.querySelectorAll('svg[data-anim]').forEach(el=>{delete el.dataset.m;});}
+  if(FIG.ST.hair!==lk.style||FIG.ST.female!==(a.sex==='m')||FIG.ST.beard!==!!a.beard||Math.abs(FIG.ST.fat-bc.fat)>.01||Math.abs(FIG.ST.mus-bc.mus)>.01){FIG.setStyle({hair:lk.style,female:a.sex==='m',beard:!!a.beard,fat:bc.fat,mus:bc.mus});document.querySelectorAll('svg[data-anim]').forEach(el=>{delete el.dataset.m;});}
 }
+function renderLook(){const lk=lookOf();const sw=(arr,cur,act)=>arr.map(([c,n])=>`<button class="swatch" data-act="${act}" data-k="${c}" style="--c:${c}" aria-pressed="${cur.toLowerCase()===c.toLowerCase()}" aria-label="${n}" title="${n}"></button>`).join('');
+  const seg=(k,v,opts)=>`<div class="seg">${opts.map(([x,n])=>`<button data-act="look-${k}" data-k="${x}" aria-pressed="${v===x}">${n}</button>`).join('')}</div>`;
+  return `<section class="card stack" id="look"><div class="row between"><span class="lbl">Personaliza tu cazador</span>${lk.custom?`<button class="btn sm" data-act="look-reset">Restablecer</button>`:''}</div>
+  <div class="lookgrid"><div class="lookfig">${FIG.svg('stand','f')}</div><div class="stack" style="gap:10px;min-width:0">
+    <div><small class="muted">Color de pelo</small><div class="swatches">${sw(HAIR_COLORS,lk.hair,'look-hair')}</div></div>
+    <div><small class="muted">Color de ojos</small><div class="swatches">${sw(EYE_COLORS,lk.eyes,'look-eyes')}</div></div>
+    <div><small class="muted">Largo</small>${seg('len',lk.len,[['c','Corto'],['l','Largo']])}</div>
+    <div><small class="muted">Textura</small>${seg('tex',lk.tex,[['l','Lacio'],['r','Rizado']])}</div>
+  </div></div><p class="small muted">Se aplica a tu figura en todos los ejercicios. Las fotos de perfil son ilustraciones fijas y mantienen el estilo original del personaje.</p></section>`;}
 function me(){return SYS.compute(S,SCTX);}
 function goldOf(m){return Math.floor((m||me()).xp/4)-(S.sys.spent||0);}
 function avatarHTML(size,id){const a=AURAS[S.sys.aura]||AURAS.cyan;const av=id||curAvatar();return `<div class="avatar face" style="--aura:${a[1]};${size?`width:${size}px;height:${size}px`:''}"><img src="avatars/${av}.jpg" alt="${esc((AVATARS[av]||{}).n||'Avatar')}" loading="lazy"></div>`;}
@@ -1336,13 +1369,36 @@ function renderHero(){
     <div class="hstats"><span class="flame">${FX.icon('flame')} ${m.streak.cur} días</span><span class="gold">${FX.icon('coin')} ${goldOf(m).toLocaleString('es')}</span><span>${FX.icon('star')} ${m.ach.filter(a=>a.got).length}/${m.ach.length}</span></div>
   </div></div></section>`;
 }
+function missionCtl(x,h){
+  if(x.ctl==='water'){const w=SYS.water(h);return `<div class="mctl"><span class="mglass">${FX.glass(Math.min(8,w))}</span><div class="mdots">${Array.from({length:8},(_,i)=>`<i class="${i<w?'on':''}"></i>`).join('')}</div><button class="btn sm" data-act="water" data-d="-1" aria-label="Quitar un vaso">−</button><button class="btn sm primary" data-act="water" data-d="1">+1 vaso</button></div>`;}
+  if(x.ctl==='prot'){return `<div class="mctl"><button class="btn sm" data-act="prot" data-d="-10" aria-label="Quitar 10 gramos">−10</button><button class="btn sm primary" data-act="prot" data-d="10">+10 g</button><button class="btn sm primary" data-act="prot" data-d="25">+25 g</button><button class="btn sm" data-act="prot" data-d="full">Llegué</button></div>`;}
+  if(x.ctl==='sleep'){return `<div class="mctl"><button class="btn sm" data-act="sleep" data-d="-0.5" aria-label="Quitar media hora">−</button><b class="num" style="min-width:54px;text-align:center">${String(SYS.sleepH(h)).replace('.',',')} h</b><button class="btn sm primary" data-act="sleep" data-d="0.5" aria-label="Añadir media hora">+</button><button class="btn sm" data-act="sleep" data-d="set7">7 h</button><button class="btn sm" data-act="sleep" data-d="set8">8 h</button></div>`;}
+  if(x.ctl==='steps'){return `<div class="mctl"><input type="number" inputmode="numeric" id="steps-in" min="0" step="100" value="${SYS.steps(S,h)||''}" placeholder="Pasos de hoy" aria-label="Pasos de hoy"><button class="btn sm primary" data-act="steps-save">Guardar</button><button class="btn sm" data-act="steps-help">${FX.icon('bolt')} Sincronizar</button></div>${h.stepsSrc?`<small class="muted msrc">Último dato: ${esc(h.stepsSrc)}</small>`:''}`;}
+  return '';
+}
 function renderMissions(){
-  const t=todayStr();const dm=SYS.dailyMissions(S,t,SCTX);
+  const t=todayStr();const dm=SYS.dailyMissions(S,t,SCTX);const h=S.habits[t]||{};
   const done=dm.list.filter(x=>x.done).length;
   return `<section class="card stack" id="missions"><div class="row between"><span class="lbl">Misiones diarias</span><span class="chip ${dm.allDone?'ok':''}">${done}/${dm.list.length}</span></div>
-  <div>${dm.list.map(x=>`<div class="mission ${x.done?'done':''}"><span class="mi">${FX.icon(x.icon)}</span><span style="min-width:0"><b>${esc(x.n)}</b><small>${esc(x.d)}</small>${x.prog!=null&&!x.done?`<div class="mbar"><i style="width:${Math.round(x.prog*100)}%"></i></div>`:''}</span>
-    ${x.claimed?`<span class="chip ok">✓</span>`:x.done?`<button class="btn sm gold claim" data-act="claim" data-k="${x.id}" data-xp="${x.xp}">+${x.xp} XP</button>`:`<span class="xp">+${x.xp} XP</span>`}</div>`).join('')}</div>
+  <div>${dm.list.map(x=>`<div class="mission ${x.done?'done':''}" id="m-${x.id}"><span class="mi">${FX.icon(x.icon)}</span><span style="min-width:0"><b>${esc(x.n)}</b><small>${esc(x.d)}</small>${x.prog!=null?`<div class="mbar ${x.done?'full':''}"><i style="width:${Math.round(x.prog*100)}%"></i></div>`:''}</span>
+    ${x.claimed?`<span class="chip ok">✓</span>`:x.done?`<button class="btn sm gold claim" data-act="claim" data-k="${x.id}" data-xp="${x.xp}">+${x.xp} XP</button>`:`<span class="xp">+${x.xp} XP</span>`}
+    ${x.ctl&&!x.claimed?missionCtl(x,h):''}</div>`).join('')}</div>
   ${dm.allDone&&!dm.bonusClaimed?`<button class="btn gold block claim" data-act="claim" data-k="_all" data-xp="${dm.bonusXP}">${FX.icon('chest')} Abrir cofre diario (+${dm.bonusXP} XP)</button>`:dm.bonusClaimed?`<p class="small muted">Cofre diario abierto. Vuelve mañana, cazador.</p>`:`<p class="small muted">Completa todas para abrir el cofre diario.</p>`}</section>`;
+}
+function stepsHelpHTML(){
+  const url=location.origin+location.pathname+'#pasos=';
+  return `<div class="row between"><span class="lbl">Sincronizar pasos</span><button class="btn sm" data-act="modal-close">Cerrar</button></div>
+  <p>Una web no puede leer Apple Health ni Huawei Salud directamente. Pero puedes enviarle tus pasos a StatUp con un toque, o de forma automática.</p>
+  <h3>iPhone (Apple Health, también con tu Huawei GT 6)</h3>
+  <ol class="cues">
+    <li>Si usas el reloj Huawei: en la app <b>Huawei Salud</b> → Yo → Configuración → <b>Compartir datos</b> → activa <b>Salud (Apple)</b> y los pasos.</li>
+    <li>Abre <b>Atajos</b> → <b>+</b> → «Añadir acción» → <b>Buscar muestras de salud</b>: tipo <b>Pasos</b>, fecha de inicio <b>es hoy</b>.</li>
+    <li>Añade <b>Calcular estadísticas</b> → <b>Suma</b> de las muestras, y después <b>Redondear número</b>.</li>
+    <li>Añade <b>Abrir URL</b> con esta dirección y, al final, el resultado redondeado:<br><code class="url">${esc(url)}</code> <button class="btn sm" data-act="copy-steps-url">Copiar</button></li>
+    <li>Nómbralo «Pasos StatUp». Para que sea automático: Atajos → <b>Automatización</b> → <b>Hora del día</b> (por ejemplo 21:00, a diario) → <b>Ejecutar inmediatamente</b> → elige «Pasos StatUp».</li>
+  </ol>
+  <h3>Android (Huawei Salud)</h3>
+  <p class="small">Huawei Salud no comparte los pasos con webs ni con atajos en Android. Mira el total en tu reloj o en la app y escríbelo en la misión: son 5 segundos. Si más adelante convertimos StatUp en app instalable desde la tienda, podrá leerlos sola.</p>`;
 }
 function renderBoss(){
   const w=weekOf(todayStr());if(w<1||w>12)return '';const b=SYS.boss(S,w,SCTX);
@@ -1356,16 +1412,6 @@ function renderRivalMini(){
   return `<section class="card stack"><div class="row between"><span class="lbl">Tu rival</span><button class="btn sm" data-act="goto-amigos">Ver</button></div>${vsHTML(a,r)}
   <p class="small ${diff>=0?'':'muted'}" style="text-align:center">${diff>=0?`Vas <b class="gold">${diff.toLocaleString('es')} XP</b> por delante.`:`Te faltan <b style="color:var(--rival)">${(-diff).toLocaleString('es')} XP</b> para alcanzar a ${esc(r.name)}.`}</p></section>`;
 }
-function renderHabits(){
-  const t=todayStr();const h=S.habits[t]||{};const w=SYS.water(h);
-  const tile=(k,ic,l,sub)=>`<button class="htile t-${k}" data-act="habit" data-k="${k}" aria-pressed="${!!h[k]}"><span class="big">${FX.I[ic]}</span>${l}<small>${sub}</small></button>`;
-  return `<section class="card stack"><div class="row between"><span class="lbl">Rutina del cazador</span><small class="muted">Toca para marcar</small></div><div class="hgrid">
-    <div class="htile water-t" ${w>=8?'aria-pressed="true"':''}><button class="wbig" data-act="water" data-d="1" aria-label="Añadir un vaso de agua">${FX.glass(w)}</button>Agua<small>${w}/8 vasos</small><span class="wbtns"><button data-act="water" data-d="-1" aria-label="Quitar un vaso">−</button><button data-act="water" data-d="1" aria-label="Añadir un vaso">+</button></span></div>
-    ${tile('prot','meat','Proteína',`${S.profile.protein} g`)}${tile('sueno','moon','Sueño','7 h o más')}${tile('pasos','shoe','Pasos','7.000+')}
-  </div></section>`;
-}
-
-/* ---------- Estado: ventana del cazador, títulos, tienda, progreso ---------- */
 function renderEstado(){
   const sub=UI.esub||'estado';
   const tabs=[['estado','Estado'],['logros','Títulos'],['tienda','Tienda'],['progreso','Progreso']];
@@ -1380,6 +1426,7 @@ function renderEstado(){
       <p class="small muted">FUE sube con sesiones de fuerza y subidas de carga · RES con cardio · VIT con agua, sueño y proteína · DIS con tu racha y misiones.</p></section>
       ${renderTransform()}
       <section class="card stack"><span class="lbl">Elige tu personaje</span><div class="avpick">${Object.entries(AVATARS).map(([k,a])=>`<button class="avopt" data-act="pick-avatar" data-k="${k}" aria-pressed="${curAvatar()===k}"><img src="avatars/${k}.jpg" alt=""><b>${esc(a.n)}</b><small>${a.sex==='m'?'Mujer':'Hombre'}</small></button>`).join('')}</div><p class="small muted">Tu personaje también es el que hace los ejercicios en las animaciones.</p></section>
+      ${renderLook()}
       <section class="card stack"><span class="lbl">Rangos</span><div class="row" style="gap:8px">${SYS.RANKS.map(R=>`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;opacity:${m.level>=R.min?1:.35}">${rankBadge(R.r,true)}<small class="muted">Nv. ${R.min}</small></div>`).join('')}</div></section>
       <section class="card stack"><span class="lbl">De dónde sale tu XP</span><div class="grid2">${Object.entries(m.parts).map(([k,v])=>`<div class="stat"><b>${v.toLocaleString('es')}</b><small>${k}</small></div>`).join('')}</div></section>`;
   }else if(sub==='logros'){
@@ -1624,6 +1671,7 @@ function renderAjustes(){
     <label class="field"><span>Edad</span><input type="number" id="pf-age" data-set="1" value="${p.age}"></label>
     <label class="field"><span>Altura (cm)</span><input type="number" id="pf-height" data-set="1" value="${p.height}"></label>
     <label class="field"><span>Peso inicial (kg)</span><input type="number" step="0.1" id="pf-weight0" data-set="1" value="${p.weight0}"></label>
+    <label class="field"><span>Meta de pasos diarios</span><input type="number" step="500" id="pf-stepsGoal" data-set="1" value="${p.stepsGoal||7000}"></label>
     <label class="field"><span>Peso objetivo (kg)</span><input type="number" step="0.5" id="pf-goalW" data-set="1" value="${p.goalW||''}" placeholder="${goalWeight()}"></label>
     <label class="field"><span>Cintura (cm, opcional)</span><input type="number" step="0.5" id="pf-waist" data-set="1" value="${p.waist||''}" placeholder="a la altura del ombligo"></label>
     <label class="field"><span>Calorías objetivo</span><input type="number" id="pf-kcal" data-set="1" value="${p.kcal}"></label>
@@ -1780,6 +1828,7 @@ function renderModal(){
     ${cur?`<button class="btn" data-act="exclude" data-id="${cur.exId}" data-back="${M.type}">No puedo hacer «${esc(EX[cur.exId].n)}» (${where()==='gym'?'no hay esa máquina':'no tengo el equipo'})</button>`:''}
     <p class="small muted">Las opciones salen de tu equipo${where()==='gym'?' y de las máquinas marcadas en Ajustes':''}.</p>`;}
   else if(M.kind==='friend')c=friendModal(M.id);
+  else if(M.kind==='steps')c=stepsHelpHTML();
   else if(M.kind==='replaceDraft')c=`<h2>Tienes otra sesión a medias</h2><p>${esc(PLAN[S.draft.type].n)} del ${fmtDate(S.draft.date)} no está terminada.</p><div class="stack"><button class="btn primary" data-act="resume">Continuar esa sesión</button><button class="btn danger" data-act="replace-draft" data-type="${M.type}">Descartarla y empezar ${esc(PLAN[M.type].n)}</button><button class="btn" data-act="modal-close">Cancelar</button></div>`;
   m.innerHTML=`<div class="sheet">${c}</div>`;mountAnims(m);
 }
@@ -1814,6 +1863,13 @@ document.addEventListener('click',e=>{
     case 'tech':UI.modal={kind:'ex',id:b.dataset.id,ctx:'sess'};renderModal();break;
     case 'ex-detail':UI.modal={kind:'ex',id:b.dataset.id};renderModal();break;
     case 'habit':{const t=todayStr();const h=S.habits[t]=S.habits[t]||{};h[b.dataset.k]=!h[b.dataset.k];persist();if(h[b.dataset.k]){gainFx(b,8);beep(988,.08);}keepScrollHome();sysCheck();break;}
+    case 'prot':{const t=todayStr();const h=S.habits[t]=S.habits[t]||{};const tgt=SYS.protTarget(S);const prev=SYS.protG(S,h);const nx=b.dataset.d==='full'?Math.max(prev,tgt):Math.max(0,Math.min(400,prev+(+b.dataset.d)));h.protG=nx;delete h.prot;persist();
+      if(nx>prev){FX.float(b,`+${nx-prev} g`,'gold');if(prev<tgt&&nx>=tgt){gainFx(b,8);beep(1175,.12);FX.system('Misión cumplida','Combustible completo: '+tgt+' g de proteína');}}keepScrollHome();sysCheck();break;}
+    case 'sleep':{const t=todayStr();const h=S.habits[t]=S.habits[t]||{};const prev=SYS.sleepH(h);const d=b.dataset.d;const nx=d==='set7'?7:d==='set8'?8:Math.max(0,Math.min(14,prev+(+d)));h.sueno=nx;persist();
+      if(prev<7&&nx>=7){gainFx(b,8);beep(1046,.12);FX.system('Misión cumplida','Regeneración completa');}keepScrollHome();sysCheck();break;}
+    case 'steps-save':{const v=Math.max(0,Math.round(num($('#steps-in').value)||0));setSteps(v,'escrito a mano',b);break;}
+    case 'steps-help':UI.modal={kind:'steps'};renderModal();break;
+    case 'copy-steps-url':{const u=location.origin+location.pathname+'#pasos=';try{navigator.clipboard.writeText(u).then(()=>toast('Dirección copiada'),()=>toast(u));}catch(e){toast(u);}break;}
     case 'water':{const t=todayStr();const h=S.habits[t]=S.habits[t]||{};const prev=SYS.water(h);const nx=Math.max(0,Math.min(12,prev+(+b.dataset.d)));h.agua=nx;persist();if(nx>prev&&nx<=8){gainFx(b,nx===8?12:2);beep(nx===8?1175:740,.08);if(nx===8)FX.system('Misión cumplida','Hidratación completa: 8 vasos');}keepScrollHome();sysCheck();break;}
     case 'claim':{const t=todayStr();S.sys.claims[t]=S.sys.claims[t]||{};if(S.sys.claims[t][b.dataset.k])break;const xp=+b.dataset.xp;S.sys.claims[t][b.dataset.k]=xp;persist();
       if(b.dataset.k==='_all'){FX.chest('Cofre diario',`+${xp} XP · +${Math.floor(xp/4)} oro`).then(()=>{keepScrollHome();sysCheck();});}else{gainFx(b,xp,Math.floor(xp/4));beep(1046,.12);keepScrollHome();sysCheck();}break;}
@@ -1821,6 +1877,8 @@ document.addEventListener('click',e=>{
     case 'goto-amigos':UI.view='amigos';location.hash='amigos';render();window.scrollTo(0,0);break;
     case 'esub':UI.esub=b.dataset.k;render();break;
     case 'plsub':UI.plsub=b.dataset.k;render();break;
+    case 'look-hair':case 'look-eyes':case 'look-len':case 'look-tex':{const id=curAvatar();S.sys.looks=S.sys.looks||{};const L=S.sys.looks[id]=S.sys.looks[id]||{};L[a.slice(5)]=b.dataset.k;persist();applyAvatarStyle();keepScrollHome();break;}
+    case 'look-reset':{if(S.sys.looks)delete S.sys.looks[curAvatar()];persist();applyAvatarStyle();keepScrollHome();break;}
     case 'pick-avatar':S.sys.avatar=b.dataset.k;persist();applyAvatarStyle();FX.burst(b,'#3EC6FF',20);FX.system('Personaje',`${AVATARS[b.dataset.k].n} es ahora tu cazador`);render();sysCheck(true);break;
     case 'equip-title':S.sys.title=b.dataset.k;persist();render();sysCheck(true);toast('Título equipado');break;
     case 'equip':if(b.dataset.t==='aura')S.sys.aura=b.dataset.k;else S.sys.outfit=b.dataset.k;persist();applyAvatarStyle();render();sysCheck(true);break;
@@ -1908,6 +1966,8 @@ document.addEventListener('click',e=>{
     case 'mob':d.cardio.done[i]=!d.cardio.done[i];if(!d.cardio.done[i])delete d.cardio.done[i];saveDraft();keepScroll();break;
   }
 });
+function setSteps(v,src,el){const t=todayStr();const h=S.habits[t]=S.habits[t]||{};const prev=SYS.steps(S,h);h.steps=v;h.stepsSrc=`${src} · ${new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}`;delete h.pasos;persist();
+  const g=SYS.stepsGoal(S);if(prev<g&&v>=g){if(el)gainFx(el,8);else FX.burst(document.querySelector('#steps-in')||document.body);FX.system('Misión cumplida',`Movimiento: ${v.toLocaleString('es')} pasos`);}else toast(`Pasos guardados: ${v.toLocaleString('es')}`);keepScrollHome();sysCheck();}
 function keepScrollHome(){const y=window.scrollY;render();window.scrollTo(0,y);}
 function keepPlanScroll(){const y=window.scrollY;render();window.scrollTo(0,y);}
 function keepScroll(){const sc=$('#sessScroll')?.scrollTop;render();const el=$('#sessScroll');if(el&&sc!=null)el.scrollTop=sc;}
@@ -1935,6 +1995,7 @@ function saveSettings(silent){
   const p=S.profile,g=id=>$('#'+id),val=id=>{const el=g(id);return el?el.value:null;};
   ['age','height','weight0','kcal','protein'].forEach(k=>{const v=num(val('pf-'+k));if(v!=null)p[k]=v;});
   if(val('pf-waist')!=null){const v=num(val('pf-waist'));p.waist=v||null;}
+  if(val('pf-stepsGoal')!=null){const v=num(val('pf-stepsGoal'));if(v>0)p.stepsGoal=Math.round(v);}
   if(val('pf-goalW')!=null){const v=num(val('pf-goalW'));p.goalW=v||null;}
   if(val('pf-sex')!=null)p.sex=val('pf-sex');
   const st=val('pf-start');if(st)p.start=st;

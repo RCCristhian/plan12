@@ -266,7 +266,7 @@ const FIG = (() => {
     const a0 = Math.atan2(hy, hx), N = 11; let pts = [];
     for (let i = 0; i <= N; i++) {
       const a = a0 - half + (2 * half) * i / N; const spike = i > 0 && i < N && i % 2 === 1;
-      const sp = ST.hair === 'spiky' ? 4.6 : ST.hair === 'swept' ? 3.6 : ST.hair === 'wavy' ? 2.4 : ST.hair === 'ponytail' ? 1.8 : 1.4;
+      const sp = ST.hair === 'spiky' ? 4.6 : ST.hair === 'swept' ? 3.6 : ST.hair === 'wavy' ? 2.4 : ST.hair === 'curlylong' ? 2.6 : ST.hair === 'ponytail' ? 1.8 : 1.4;
       const rr = spike ? r + sp - Math.abs(i - N / 2) * .25 : r + 1.1;
       // las puntas se inclinan hacia atrás
       const lean = spike ? (ST.hair === 'swept' ? 1.4 : .5) : 0;
@@ -277,10 +277,15 @@ const FIG = (() => {
     const bx = -q.ux, by = -q.uy; // hacia el cuerpo
     const rx0 = -q.uy, ry0 = q.ux;
     const backx = -fnx * side * 3, backy = -fny * side * 3;
-    if (ST.hair === 'long' || ST.hair === 'bob') {
-      const len = ST.hair === 'long' ? 21 : 10, wd = r * 1.12;
+    if (ST.hair === 'long' || ST.hair === 'bob' || ST.hair === 'curlylong') {
+      const curly = ST.hair === 'curlylong';
+      const len = ST.hair === 'bob' ? 10 : curly ? 18 : 21, wd = r * (curly ? 1.18 : 1.12);
       const P = (a, b) => `${f1(cx + rx0 * a + bx * b + backx)},${f1(cy + ry0 * a + by * b + backy)}`;
       s += `<path d="M${P(-wd, -2)}L${P(-wd - 1, len * .6)}L${P(-wd * .7, len)}L${P(0, len - 2)}L${P(wd * .7, len)}L${P(wd + 1, len * .6)}L${P(wd, -2)}Z" class="hair"/>`;
+      if (curly) {
+        const C = (a, b, rr) => `<circle cx="${f1(cx + rx0 * a + bx * b + backx)}" cy="${f1(cy + ry0 * a + by * b + backy)}" r="${rr}" class="hair"/>`;
+        for (const sg of [-1, 1]) { for (let k = 0; k < 5; k++) s += C(sg * (wd + .9 - k * .35), -1 + k * len / 4.6, 2.5); s += C(sg * wd * .55, len - 1.5, 2.4); }
+      }
     }
     if (ST.hair === 'ponytail') {
       const tx = cx - fnx * r * 1.1 * Math.max(side, .3) - q.ux * r * .9, ty = cy - fny * r * 1.1 * Math.max(side, .3) - q.uy * r * .9;
