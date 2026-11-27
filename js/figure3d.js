@@ -14,8 +14,10 @@ const FIG = (() => {
   const L = { t: 38, th: 34, sh: 32, ua: 24, fa: 22, head: 8, neck: 5, foot: 10 };
   const G = 100;
   /* Estilo del personaje (según el avatar elegido) */
-  const ST = { hair: 'spiky', female: false, beard: false, sw: 15.5, k: 1 };
+  const ST = { hair: 'spiky', female: false, beard: false, sw: 15.5, k: 1, fat: .3, mus: .3 };
   function setStyle(o) { Object.assign(ST, o || {}); ST.sw = ST.female ? 13.6 : 15.5; ST.k = ST.female ? .88 : 1; for (const k in CACHE) delete CACHE[k]; }
+  /* Ancho de hombros según músculo y grasa */
+  const SWx = () => ST.sw + 2.4 * ST.mus + 1.2 * ST.fat;
   const rad = d => d * Math.PI / 180;
   const dDown = a => [Math.sin(rad(a)), Math.cos(rad(a))];
   const dT = t => [Math.sin(rad(t)), -Math.cos(rad(t))];
@@ -82,7 +84,7 @@ const FIG = (() => {
   const p3 = (a, v) => [a[0] + v[0], a[1] + v[1], a[2] + v[2]];
   const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
   function lift(p) {
-    const J = solve(p); const hw = (p.hw ?? 8.5) + (ST.female ? .8 : 0), fw = p.fw ?? hw + 1, gw = p.gw ?? ST.sw;
+    const J = solve(p); const SW_ = SWx(); const hw = (p.hw ?? 8.5) + (ST.female ? .8 : 0) + 3 * ST.fat, fw = p.fw ?? hw + 1, gw = p.gw ?? SW_;
     const B = { t: J.t };
     B.H = [J.H[0], J.H[1], 0]; B.S = [J.S[0], J.S[1], 0]; B.Hd = [J.Hd[0], J.Hd[1], 0];
     for (const i of [1, 2]) {
@@ -91,9 +93,9 @@ const FIG = (() => {
       const ly = rad(p['ly' + i] ?? p.ly ?? 0), la = rad(p['la' + i] ?? p.la ?? 0);
       const tr = (pt, zf) => { let v = [pt[0] - J.H[0], pt[1] - J.H[1], s * (fw - hw) * zf]; v = rotX(v, s * la); v = rotY(v, s * ly); return p3(hip, v); };
       B['P' + i] = hip; B['K' + i] = tr(J['K' + i], .5); B['A' + i] = tr(J['A' + i], 1); B['T' + i] = tr(J['T' + i], 1);
-      const sh = [J.S[0], J.S[1], s * ST.sw];
+      const sh = [J.S[0], J.S[1], s * SW_];
       const ab = rad(p['ab' + i] ?? p.ab ?? 0), ay = rad(p['ay' + i] ?? p.ay ?? 0);
-      const ta = (pt, zf) => { let v = [pt[0] - J.S[0], pt[1] - J.S[1], s * (gw - ST.sw) * zf]; v = rotX(v, s * ab); v = rotY(v, s * ay); return p3(sh, v); };
+      const ta = (pt, zf) => { let v = [pt[0] - J.S[0], pt[1] - J.S[1], s * (gw - SW_) * zf]; v = rotX(v, s * ab); v = rotY(v, s * ay); return p3(sh, v); };
       B['R' + i] = sh; B['E' + i] = ta(J['E' + i], .5); B['W' + i] = ta(J['W' + i], 1);
     }
     const ft = rad(J.t + (p.hd || 0)); B.f = [Math.cos(ft), Math.sin(ft), 0];
@@ -175,33 +177,34 @@ const FIG = (() => {
 
   /* ---------- Cuerpo ---------- */
   function bodyPrims(B, out) {
-    const k = ST.k;
-    const up = [-B.f[1] * 0, -1, 0];
+    const k = ST.k, F = ST.fat, M = ST.mus;
+    const leg = 1 + .62 * F + .14 * M, shin = 1 + .16 * F + .06 * M, arm = 1 + .35 * F + .45 * M, fore = 1 + .2 * F + .22 * M;
     for (const i of [1, 2]) {
       const P = B['P' + i], K = B['K' + i], A = B['A' + i], T = B['T' + i];
-      out.push({ t: 'cap', a: P, b: K, ra: 6.8 * k, rb: 5.2 * k, c: 'tights', side: i });
-      out.push({ t: 'cap', a: P, b: mix(P, K, .5), ra: 7.6 * k, rb: 6.9 * k, c: 'short', side: i, bias: .6 });
-      out.push({ t: 'cap', a: K, b: A, ra: 5.1 * k, rb: 3.6 * k, c: 'tights', side: i });
+      out.push({ t: 'cap', a: P, b: K, ra: 6.8 * k * leg, rb: 5.2 * k * leg, c: 'tights', side: i });
+      out.push({ t: 'cap', a: P, b: mix(P, K, .5), ra: 7.6 * k * leg, rb: 6.9 * k * leg, c: 'short', side: i, bias: .6 });
+      out.push({ t: 'cap', a: K, b: A, ra: 5.1 * k * shin, rb: 3.6 * k * shin, c: 'tights', side: i });
       out.push({ t: 'cap', a: A, b: T, ra: 3.9 * k, rb: 3.1 * k, c: 'shoe', side: i, bias: .3 });
     }
     out.push({ t: 'poly', p: [B.R1, B.R2, B.P2, B.P1], c: 'shirt' });
-    out.push({ t: 'cap', a: B.H, b: B.S, ra: 9.6 * k, rb: 10.6 * k, c: 'shirt', bias: .1 });
-    out.push({ t: 'cap', a: B.R1, b: B.R2, ra: 6.4 * k, rb: 6.4 * k, c: 'shirt', bias: .1 });
-    out.push({ t: 'cap', a: B.P1, b: B.P2, ra: 7.8 * k, rb: 7.8 * k, c: 'short', bias: .2 });
-    out.push({ t: 'cap', a: B.H, b: mix(B.H, B.S, .22), ra: 10 * k, rb: 10 * k, c: 'short', bias: .25 });
-    out.push({ t: 'cap', a: B.S, b: mix(B.S, B.Hd, .5), ra: 4.2 * k, rb: 4 * k, c: 'skin', bias: .15 });
+    out.push({ t: 'cap', a: B.H, b: B.S, ra: 9.6 * k * (1 + .95 * F), rb: 10.6 * k * (1 + .3 * F + .18 * M), c: 'shirt', bias: .1 });
+    if (F > .08) { const fw3 = [B.f[0] * (1.5 + 9 * F), B.f[1] * (1.5 + 9 * F), 0]; out.push({ t: 'cap', a: p3(mix(B.H, B.S, .18), fw3), b: p3(mix(B.H, B.S, .5), fw3.map(v => v * .55)), ra: 8 * k * (.55 + 1.1 * F), rb: 6.5 * k * (.5 + .9 * F), c: 'shirt', bias: .15 }); }
+    out.push({ t: 'cap', a: B.R1, b: B.R2, ra: 6.4 * k * (1 + .28 * M + .12 * F), rb: 6.4 * k * (1 + .28 * M + .12 * F), c: 'shirt', bias: .1 });
+    out.push({ t: 'cap', a: B.P1, b: B.P2, ra: 7.8 * k * (1 + .6 * F), rb: 7.8 * k * (1 + .6 * F), c: 'short', bias: .2 });
+    out.push({ t: 'cap', a: B.H, b: mix(B.H, B.S, .22), ra: 10 * k * (1 + .8 * F), rb: 10 * k * (1 + .8 * F), c: 'short', bias: .25 });
+    out.push({ t: 'cap', a: B.S, b: mix(B.S, B.Hd, .5), ra: 4.2 * k * (1 + .3 * F + .2 * M), rb: 4 * k * (1 + .3 * F), c: 'skin', bias: .15 });
     out.push({ t: 'head', p: B.Hd, f: B.f, s: B.S, bias: .2 });
     for (const i of [1, 2]) {
       const R = B['R' + i], E = B['E' + i], W = B['W' + i];
-      out.push({ t: 'cap', a: R, b: E, ra: 4.9 * k, rb: 3.9 * k, c: 'shirt', side: i, arm: 1 });
-      out.push({ t: 'cap', a: R, b: mix(R, E, .45), ra: 5.8 * k, rb: 5.1 * k, c: 'shirt', side: i, arm: 1, bias: .4 });
-      out.push({ t: 'cap', a: E, b: W, ra: 3.9 * k, rb: 3 * k, c: 'shirt', side: i, arm: 1, bias: .1 });
+      out.push({ t: 'cap', a: R, b: E, ra: 4.9 * k * arm, rb: 3.9 * k * arm, c: 'shirt', side: i, arm: 1 });
+      out.push({ t: 'cap', a: R, b: mix(R, E, .45), ra: 5.8 * k * arm, rb: 5.1 * k * arm, c: 'shirt', side: i, arm: 1, bias: .4 });
+      out.push({ t: 'cap', a: E, b: W, ra: 3.9 * k * fore, rb: 3 * k * fore, c: 'shirt', side: i, arm: 1, bias: .1 });
       out.push({ t: 'circ', p: W, r: 3.7, c: 'skin', side: i, arm: 1, bias: .5 });
     }
   }
 
   /* ---------- Proyección y dibujo ---------- */
-  const VIEWS = { q: 38, s: 0, f: 90, b: -90 };
+  const VIEWS = { q: 38, s: 0, f: 90, b: -90, t: 62 };
   const K = .17;
   function cam(view) { const a = rad(VIEWS[view] ?? 38); return { c: Math.cos(a), s: Math.sin(a) }; }
   const proj = (v, C) => { const d = v[0] * C.s + v[2] * C.c; return [v[0] * C.c - v[2] * C.s, v[1] + d * K, d]; };
@@ -315,7 +318,7 @@ const FIG = (() => {
   /* ---------- Animación ---------- */
   const ease = x => (1 - Math.cos(Math.PI * x)) / 2;
   function build(def) {
-    const A = { parts: def.parts || [], ground: def.ground !== false, ease: def.ease || 'sine', custom: def.custom || null };
+    const A = { parts: def.parts || [], ground: def.ground !== false, ease: def.ease || 'sine', custom: def.custom || null, portrait: !!def.portrait };
     A.k = def.k.map(f => Object.assign({}, def.base || {}, f));
     const n = A.k.length; A.d = def.d || Array(n).fill(1.2); A.h = def.h || Array(n).fill(.3);
     A.total = A.d.reduce((a, b) => a + b, 0) + A.h.reduce((a, b) => a + b, 0);
@@ -336,6 +339,7 @@ const FIG = (() => {
     bodyPrims(B, prims); for (const part of A.parts) partPrims(part, B, prims);
     return { B, prims };
   }
+  function withBody(bs, fn) { if (!bs) return fn(); const sv = [ST.fat, ST.mus]; ST.fat = bs.fat; ST.mus = bs.mus; try { return fn(); } finally { ST.fat = sv[0]; ST.mus = sv[1]; } }
   function viewBox(A, view) {
     if (A.vb[view]) return A.vb[view];
     const C = cam(view); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -354,10 +358,11 @@ const FIG = (() => {
       if (A.ground) { const m = proj(B.Am, C); ptb(m[0] - 30, G + 2); ptb(m[0] + 30, G + 6); }
     }
     x0 -= 6; x1 += 6; y0 -= 5; y1 += 5; let w = x1 - x0, h = y1 - y0;
-    if (w / h < 1.2) { const nw = h * 1.2; x0 -= (nw - w) / 2; w = nw; } else if (w / h > 1.8) { const nh = w / 1.8; y0 -= (nh - h) / 2; h = nh; }
+    const minR = A.portrait ? .7 : 1.2, maxR = A.portrait ? .8 : 1.8;
+    if (w / h < minR) { const nw = h * minR; x0 -= (nw - w) / 2; w = nw; } else if (w / h > maxR) { const nh = w / maxR; y0 -= (nh - h) / 2; h = nh; }
     return (A.vb[view] = `${f1(x0)} ${f1(y0)} ${f1(w)} ${f1(h)}`);
   }
-  function frame(A, time, view) {
+  function frame(A, time, view, bs) { if (bs) return withBody(bs, () => frame(A, time, view)); 
     const p = poseAt(A, time); const C = cam(view); const { B, prims } = prims3(A, p);
     let s = '';
     if (A.ground) { const m = proj([B.Am[0], G + 1, B.Am[2]], C); s += `<ellipse cx="${f1(m[0])}" cy="${f1(m[1])}" rx="34" ry="${f1(34 * K + 1.5)}" class="floor"/>`; }
@@ -439,6 +444,7 @@ const FIG = (() => {
       d: Array(12).fill(.12), h: Array(12).fill(0),
       parts: [{ k: 'seg', a: [78, 50], b: [96, 86], r: 2.6 }, { k: 'seg', a: [96, 86], b: [126, 40], r: 2.6 }, { k: 'seg', a: [126, 40], b: [126, 98], r: 2.6 }, { k: 'seg', a: [68, 49, 0], b: [86, 49, 0], r: 3.2, c: 'm-pad' }, { k: 'seg', a: [126, 40, -12], b: [126, 40, 12], r: 2, c: 'm-metal' }, { k: 'seg', a: [80, 99, -14], b: [140, 99, -14], r: 2.5 }, { k: 'seg', a: [80, 99, 14], b: [140, 99, 14], r: 2.5 }, { k: 'disc', c: [128, 78, 0], r: 16, cl: 'm-frame', w: 5 }, { k: 'disc', c: [104, 81, 0], r: 6, cl: 'm-metal', w: 3 }]
     },
+    stand: { portrait: true, base: Object.assign({ fw: 11 }, STAND), k: [{ h: [99, 32], t: 0, a1: [3, 4], ab: 13, hd: -1 }, { h: [99, 33], t: 1, a1: [4, 6], ab: 15, hd: 1 }], d: [1.6, 1.6], h: [.2, .2] },
     idle: { base: Object.assign({ fw: 13, gw: 18 }, STAND), k: [{ h: [99, 32], t: 1, a1: [14, 120], a2: [10, 110], hd: -2 }, { h: [99, 33.6], t: 3, a1: [16, 126], a2: [12, 116], hd: 1 }], d: [1.5, 1.5], h: [.2, .2] },
     /* ----- Máquinas de gimnasio ----- */
     leg_ext: { base: Object.assign({ a1: [8, 8], gw: 21 }, SEATED), k: [{ l1: [90, 2] }, { l1: [90, 84] }], d: [1.2, 1.7], h: [.3, .5], parts: [...seat(80), { k: 'seg', a: { j: 'A1', d: [3, -2], z: -14 }, b: { j: 'A1', d: [3, -2], z: 14 }, r: 4.2, c: 'm-pad' }, { k: 'seg', a: [114, 65, 19], b: { j: 'A1', d: [3, -2], z: 19 }, r: 2.2 }, { k: 'disc', c: [114, 65, 19], r: 5, cl: 'm-frame', w: 3 }] },
@@ -491,10 +497,11 @@ const FIG = (() => {
       if (el.dataset.m === view) return;
       const A = get(el.dataset.anim); if (!A) return;
       el.dataset.m = view;
-      el.setAttribute('viewBox', viewBox(A, view)); el.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      const bs = el.dataset.fat != null ? { fat: +el.dataset.fat, mus: +el.dataset.mus } : null;
+      el.setAttribute('viewBox', withBody(bs ? { fat: Math.max(bs.fat, .6), mus: Math.max(bs.mus, .6) } : { fat: Math.max(ST.fat, .6), mus: Math.max(ST.mus, .6) }, () => viewBox(A, view))); el.setAttribute('preserveAspectRatio', 'xMidYMid meet');
       let rec = live.get(el); if (!rec) { rec = { A, vis: true, off: Math.random() * 2 }; live.set(el, rec); if (io) io.observe(el); }
-      rec.A = A; rec.view = view;
-      el.innerHTML = frame(A, RM ? A.h[0] + A.d[0] : rec.off, view);
+      rec.A = A; rec.view = view; rec.bs = bs;
+      el.innerHTML = frame(A, RM ? A.h[0] + A.d[0] : rec.off, view, bs);
     });
   }
   let last = 0, running = false;
@@ -503,13 +510,13 @@ const FIG = (() => {
       last = ts;
       for (const [el, a] of live) {
         if (!el.isConnected) { live.delete(el); if (io) io.unobserve(el); continue; }
-        if (a.vis && !RM) el.innerHTML = frame(a.A, ts / 1000 + a.off, a.view);
+        if (a.vis && !RM) el.innerHTML = frame(a.A, ts / 1000 + a.off, a.view, a.bs);
       }
     }
     requestAnimationFrame(loop);
   }
   function start() { if (!running) { running = true; requestAnimationFrame(loop); } }
-  const svg = (id, view = 'q', cls = '') => `<svg data-anim="${id}" data-view="${view}" class="fig ${cls}" role="img" aria-label="Animación del ejercicio"></svg>`;
+  const svg = (id, view = 'q', cls = '', bs = null) => `<svg data-anim="${id}" data-view="${view}" ${bs ? `data-fat="${bs.fat.toFixed(2)}" data-mus="${bs.mus.toFixed(2)}"` : ''} class="fig ${cls}" role="img" aria-label="Animación del ejercicio"></svg>`;
   function setView(el, view) { el.dataset.view = view; mount(el.parentNode || document); }
   return { setStyle, ST, mount, start, svg, setView, has: id => !!AD[id], ids: () => Object.keys(AD), get, frame, viewBox, VIEWS };
 })();

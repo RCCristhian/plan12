@@ -540,6 +540,19 @@ svg.fig .beard{fill:var(--hair);opacity:.85;stroke:none}
 .avatar.full{width:120px;height:auto;aspect-ratio:458/1536;max-height:330px;border-radius:12px;padding:3px;background:linear-gradient(180deg,var(--aura,#3EC6FF),#8B5CFF);box-shadow:0 0 18px var(--aura,#3EC6FF)}
 .avatar.full::before{display:none}
 .avatar.full img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:9px;display:block}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr);align-items:end;gap:4px}
+.tcol{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:0}
+.tcol .tfig{width:100%;aspect-ratio:3/4;border-radius:10px;background:radial-gradient(circle at 50% 75%,rgba(62,198,255,.16),rgba(8,14,30,.9) 70%);border:1px solid rgba(62,198,255,.2)}
+.tcol .tfig svg{width:100%;height:100%;display:block}
+.tcol.now .tfig{border-color:var(--accent);box-shadow:0 0 14px rgba(62,198,255,.4)}
+.tcol.tgoal .tfig{border-color:var(--gold);box-shadow:0 0 14px rgba(255,200,61,.3)}
+.tcol b{font-family:var(--display);font-size:11px;letter-spacing:.08em}.tcol .num{font-size:14px}
+.tarrow{color:var(--accent);transform:rotate(90deg);align-self:center}.tarrow svg{width:16px;height:16px}
+.tcol .timg{aspect-ratio:458/1536;max-height:260px;overflow:hidden;padding:0}
+.tcol .timg img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;border-radius:9px}
+.tstages{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tstages span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid rgba(62,198,255,.25);color:var(--muted)}
+.tstages span.on{color:var(--on-accent);background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px rgba(62,198,255,.5)}
 @media (prefers-reduced-motion: reduce){.fx-rays,.avatar::before,.flame .ico,.boss .bi,.vs .mid,.claim,.water-t .wave path{animation:none}}
 </style>
 </head>
@@ -1263,11 +1276,22 @@ const AVATARS={
   m3:{n:'Amara',sex:'m',skin:'#8E5A3A',skinF:'#734528',hair:'#8C2A1C',style:'bob'},
 };
 function curAvatar(){return AVATARS[S.sys&&S.sys.avatar]?S.sys.avatar:(S.profile&&S.profile.sex==='m'?'m1':'h1');}
+/* Composición corporal: grasa (por IMC) y músculo (por entrenamiento) → forma de la figura */
+function bodyComp(w,musOverride){
+  const p=S.profile,h=(p.height||170)/100;w=w||lastBW()||p.weight0;const bmi=w/(h*h);
+  const fat=Math.max(0,Math.min(1,(bmi-20.5)/12));
+  let mus=musOverride;if(mus==null){const ss=Object.values(S.sessions||{});const st=ss.filter(x=>x.items&&x.items.length).length;const lu=ss.reduce((a,x)=>a+(x.items||[]).filter(i=>i.res&&i.res.verdict==='load_up').length,0);mus=Math.max(0,Math.min(1,.18+st*.012+lu*.02));}
+  return {w,bmi,fat,mus};
+}
+function goalWeight(){const p=S.profile;if(p.goalW)return +p.goalW;const h=(p.height||170)/100;const w=p.weight0||70;return w/(h*h)>25?Math.round(24.5*h*h):Math.round(w);}
+function startWeight(){const ds=Object.keys(S.body||{}).filter(d=>S.body[d].w).sort();return ds.length?+S.body[ds[0]].w:+S.profile.weight0;}
+function bodyTier(fat){return fat>=.5?'_a':fat>=.25?'_b':'';}
 function applyAvatarStyle(){
   const a=AVATARS[curAvatar()],o=(typeof OUTFITS!=='undefined'&&OUTFITS[(S.sys||{}).outfit])||null,r=document.documentElement.style;
   r.setProperty('--skin',a.skin);r.setProperty('--skinF',a.skinF);r.setProperty('--hair',a.hair);
   if(o){r.setProperty('--shirt',o[1]);r.setProperty('--shirtF',o[1]);}
-  if(FIG.ST.hair!==a.style||FIG.ST.female!==(a.sex==='m')||FIG.ST.beard!==!!a.beard){FIG.setStyle({hair:a.style,female:a.sex==='m',beard:!!a.beard});document.querySelectorAll('svg[data-anim]').forEach(el=>{delete el.dataset.m;});}
+  const bc=bodyComp();
+  if(FIG.ST.hair!==a.style||FIG.ST.female!==(a.sex==='m')||FIG.ST.beard!==!!a.beard||Math.abs(FIG.ST.fat-bc.fat)>.01||Math.abs(FIG.ST.mus-bc.mus)>.01){FIG.setStyle({hair:a.style,female:a.sex==='m',beard:!!a.beard,fat:bc.fat,mus:bc.mus});document.querySelectorAll('svg[data-anim]').forEach(el=>{delete el.dataset.m;});}
 }
 function me(){return SYS.compute(S,SCTX);}
 function goldOf(m){return Math.floor((m||me()).xp/4)-(S.sys.spent||0);}
@@ -1348,12 +1372,13 @@ function renderEstado(){
   let b='';const m=me();
   if(sub==='estado'){
     const SC={FUE:['Fuerza','#FF4D6D'],RES:['Resistencia','#3DF5A8'],VIT:['Vitalidad','#FFC83D'],DIS:['Disciplina','#A97BFF']};const mx=Math.max(40,...Object.values(m.stats));
-    b=`<section class="card stack"><span class="lbl">Estado del cazador</span><div class="hero hero-full"><div class="avatar full" style="--aura:${(AURAS[S.sys.aura]||AURAS.cyan)[1]}"><img src="avatars/${curAvatar()}_full.jpg" alt="${esc(AVATARS[curAvatar()].n)} de cuerpo entero"></div><div class="stack" style="gap:8px;min-width:0">
+    b=`<section class="card stack"><span class="lbl">Estado del cazador</span><div class="hero hero-full"><div class="avatar full" style="--aura:${(AURAS[S.sys.aura]||AURAS.cyan)[1]}"><img src="avatars/${curAvatar()}_full${bodyTier(bodyComp().fat)}.jpg" onerror="this.onerror=null;this.src='avatars/${curAvatar()}_full.jpg'" alt="${esc(AVATARS[curAvatar()].n)} de cuerpo entero"></div><div class="stack" style="gap:8px;min-width:0">
       <label class="field"><span>Nombre de cazador</span><input type="text" id="sys-name" maxlength="24" value="${esc(S.sys.name||'')}" placeholder="Escribe tu nombre"></label>
       <div class="row" style="gap:10px">${rankBadge(m.rank.r)}<div><b class="num">NV. ${m.level}</b><div class="htitle">${m.title?esc(m.title.n):esc(m.rank.n)}</div></div></div></div></div>
       <div class="xpbar"><i style="width:${Math.round(m.pct*100)}%"></i></div><small class="muted">${m.into} / ${m.need} XP para el nivel ${m.level+1} · total ${m.xp.toLocaleString('es')} XP</small>
       <div class="stack" style="gap:8px">${Object.entries(m.stats).map(([k,v])=>`<div class="statrow"><b style="color:${SC[k][1]}">${k}</b><span><span class="sbar"><i style="width:${v/mx*100}%;background:${SC[k][1]};box-shadow:0 0 8px ${SC[k][1]}"></i></span><small class="muted">${SC[k][0]}</small></span><span class="sv">${v}</span></div>`).join('')}</div>
       <p class="small muted">FUE sube con sesiones de fuerza y subidas de carga · RES con cardio · VIT con agua, sueño y proteína · DIS con tu racha y misiones.</p></section>
+      ${renderTransform()}
       <section class="card stack"><span class="lbl">Elige tu personaje</span><div class="avpick">${Object.entries(AVATARS).map(([k,a])=>`<button class="avopt" data-act="pick-avatar" data-k="${k}" aria-pressed="${curAvatar()===k}"><img src="avatars/${k}.jpg" alt=""><b>${esc(a.n)}</b><small>${a.sex==='m'?'Mujer':'Hombre'}</small></button>`).join('')}</div><p class="small muted">Tu personaje también es el que hace los ejercicios en las animaciones.</p></section>
       <section class="card stack"><span class="lbl">Rangos</span><div class="row" style="gap:8px">${SYS.RANKS.map(R=>`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;opacity:${m.level>=R.min?1:.35}">${rankBadge(R.r,true)}<small class="muted">Nv. ${R.min}</small></div>`).join('')}</div></section>
       <section class="card stack"><span class="lbl">De dónde sale tu XP</span><div class="grid2">${Object.entries(m.parts).map(([k,v])=>`<div class="stat"><b>${v.toLocaleString('es')}</b><small>${k}</small></div>`).join('')}</div></section>`;
@@ -1369,6 +1394,19 @@ function renderEstado(){
       <h3>Objetos</h3><div class="shop"><div class="item"><span class="ico" style="width:46px;height:46px;color:#7DDCFF">${FX.I.snow}</span><b>Congelar racha</b><small class="muted">Protege tu racha un día. Tienes ${inv.freeze}.</small><button class="btn sm gold" data-act="buy" data-t="freeze" data-k="freeze" ${g<200?'disabled':''}>${FX.icon('coin')} 200</button></div></div></section>`;
   }else b=renderProgreso();
   return `<div class="seg" role="tablist">${tabs.map(([k,l])=>`<button data-act="esub" data-k="${k}" aria-pressed="${sub===k}">${l}</button>`).join('')}</div>${b}`;
+}
+
+function renderTransform(){
+  const sw=startWeight(),now=bodyComp(),gw=goalWeight();
+  const st=bodyComp(sw,.15),gl=bodyComp(gw,Math.min(.9,now.mus+.35));
+  const pct=sw===gw?1:Math.max(0,Math.min(1,(sw-now.w)/(sw-gw)));
+  const av=curAvatar();
+  const col=(lbl,b,cls,tier)=>`<div class="tcol ${cls}"><div class="tfig timg"><img src="avatars/${av}_full${tier}.jpg" onerror="this.onerror=null;this.src='avatars/${av}_full.jpg'" alt="${lbl}: ${fmtNum(b.w)} kg"></div><b>${lbl}</b><span class="num">${fmtNum(b.w)} kg</span><small class="muted">IMC ${fmtNum(b.bmi)}</small></div>`;
+  return `<section class="card stack"><div class="row between"><span class="lbl">Transformación</span><span class="chip ${pct>=1?'ok':''}">${Math.round(pct*100)} % hacia tu meta</span></div>
+    <div class="tgrid">${col('Inicio',st,'',bodyTier(st.fat))}<span class="tarrow">${FX.I.up}</span>${col('Ahora',now,'now',bodyTier(now.fat))}<span class="tarrow">${FX.I.up}</span>${col('Meta',gl,'tgoal',gl.fat<.45?'':'_b')}</div>
+    <div class="tstages">${[['_a','Inicio robusto'],['_b','En forma'],['','Atlético']].map(([t,l])=>`<span class="${bodyTier(now.fat)===t?'on':''}">${l}</span>`).join('')}</div>
+    <div class="xpbar"><i style="width:${Math.round(pct*100)}%"></i></div>
+    <p class="small muted">Tu personaje cambia de etapa según tu peso: robusto con IMC de 26,5 o más, en forma entre 23,5 y 26,5, y atlético por debajo. La figura de los ejercicios también se ajusta con cada pesaje y con tu entrenamiento. Cambia tu peso objetivo en Ajustes.</p></section>`;
 }
 
 /* ---------- Amigos y rival ---------- */
@@ -1586,6 +1624,7 @@ function renderAjustes(){
     <label class="field"><span>Edad</span><input type="number" id="pf-age" data-set="1" value="${p.age}"></label>
     <label class="field"><span>Altura (cm)</span><input type="number" id="pf-height" data-set="1" value="${p.height}"></label>
     <label class="field"><span>Peso inicial (kg)</span><input type="number" step="0.1" id="pf-weight0" data-set="1" value="${p.weight0}"></label>
+    <label class="field"><span>Peso objetivo (kg)</span><input type="number" step="0.5" id="pf-goalW" data-set="1" value="${p.goalW||''}" placeholder="${goalWeight()}"></label>
     <label class="field"><span>Cintura (cm, opcional)</span><input type="number" step="0.5" id="pf-waist" data-set="1" value="${p.waist||''}" placeholder="a la altura del ombligo"></label>
     <label class="field"><span>Calorías objetivo</span><input type="number" id="pf-kcal" data-set="1" value="${p.kcal}"></label>
     <label class="field"><span>Proteína (g)</span><input type="number" id="pf-protein" data-set="1" value="${p.protein}"></label>
@@ -1795,7 +1834,7 @@ document.addEventListener('click',e=>{
     case 'fr-remove':SOCIAL.remove(+b.dataset.id).then(()=>SOCIAL.load()).then(()=>{UI.modal=null;render();}).catch(e=>toast(e.message||'Error'));break;
     case 'friend-view':UI.modal={kind:'friend',id:b.dataset.id};renderModal();break;
     case 'set-rival':S.sys.rival=b.dataset.id;persist();UI.modal=null;render();FX.system('Rival fijado',b.dataset.id==='shadow'?'Sombra vuelve a ser tu rival':'Que empiece la competencia');break;
-    case 'save-bw':{const v=num($('#bwToday').value);if(v){const t=todayStr();S.body[t]=Object.assign(S.body[t]||{},{w:v});persist('body');keepScrollHome();toast(`Peso guardado: ${fmtNum(v)} kg`);gainFx($('#bwToday'),5);sysCheck();}break;}
+    case 'save-bw':{const v=num($('#bwToday').value);if(v){const t=todayStr();S.body[t]=Object.assign(S.body[t]||{},{w:v});persist('body');applyAvatarStyle();keepScrollHome();toast(`Peso guardado: ${fmtNum(v)} kg`);gainFx($('#bwToday'),5);sysCheck();}break;}
     case 'psub':UI.psub=b.dataset.k;render();break;
     case 'repw':UI.repW=Math.min(12,Math.max(1,(UI.repW||1)+(+b.dataset.d)));render();break;
     case 'save-meas':{const t=todayStr();const o=Object.assign({},S.body[t]||{});['w','cintura','pecho','brazo','muslo'].forEach(k=>{const v=num($('#m-'+k).value);if(v!=null)o[k]=v;});S.body[t]=o;persist('body');render();toast('Medidas guardadas');break;}
@@ -1859,7 +1898,7 @@ document.addEventListener('click',e=>{
     case 'fb':d.ev.fb[i]=+b.dataset.v;saveDraft();keepScroll();break;
     case 'hardest':d.ev.hardest=d.ev.hardest===i?null:i;if(d.ev.easiest===i)d.ev.easiest=null;saveDraft();keepScroll();break;
     case 'easiest':d.ev.easiest=d.ev.easiest===i?null:i;if(d.ev.hardest===i)d.ev.hardest=null;saveDraft();keepScroll();break;
-    case 'eval-save':{d.ev.notes=$('#ev-notes').value;d.ev.bw=$('#ev-bw').value;const rec=d.items&&d.items.length?finishStrength():finishOther();S.draft={stage:'result',resultId:rec.id,type:rec.type,date:rec.date,week:rec.week,startedAt:rec.startedAt,ev:{}};render();{const xp=SYS.sessionXP(rec);FX.system('Mazmorra superada',`+${xp} XP · +${Math.floor(xp/4)} oro`,'gold');setTimeout(()=>sysCheck(),900);}$('#sessScroll').scrollTop=0;beep(784,.15);setTimeout(()=>beep(1046,.25),160);break;}
+    case 'eval-save':{d.ev.notes=$('#ev-notes').value;d.ev.bw=$('#ev-bw').value;const rec=d.items&&d.items.length?finishStrength():finishOther();S.draft={stage:'result',resultId:rec.id,type:rec.type,date:rec.date,week:rec.week,startedAt:rec.startedAt,ev:{}};render();{applyAvatarStyle();const xp=SYS.sessionXP(rec);FX.system('Mazmorra superada',`+${xp} XP · +${Math.floor(xp/4)} oro`,'gold');setTimeout(()=>sysCheck(),900);}$('#sessScroll').scrollTop=0;beep(784,.15);setTimeout(()=>beep(1046,.25),160);break;}
     case 'result-done':S.draft=null;persist('draft');closeSession();UI.view='hoy';location.hash='hoy';render();break;
     case 'discard':if(!UI.confirmDiscard){UI.confirmDiscard=true;keepScroll();break;}UI.confirmDiscard=false;discardDraft();break;
     case 'it-play':IT.running?itPause():itStart();itRender();break;
@@ -1896,6 +1935,7 @@ function saveSettings(silent){
   const p=S.profile,g=id=>$('#'+id),val=id=>{const el=g(id);return el?el.value:null;};
   ['age','height','weight0','kcal','protein'].forEach(k=>{const v=num(val('pf-'+k));if(v!=null)p[k]=v;});
   if(val('pf-waist')!=null){const v=num(val('pf-waist'));p.waist=v||null;}
+  if(val('pf-goalW')!=null){const v=num(val('pf-goalW'));p.goalW=v||null;}
   if(val('pf-sex')!=null)p.sex=val('pf-sex');
   const st=val('pf-start');if(st)p.start=st;
   const e=p.equip;['olyBar','stdBar','zBar'].forEach(k=>{const v=num(val('eq-'+k));if(v!=null)e[k]=v;});
@@ -1905,7 +1945,7 @@ function saveSettings(silent){
   document.querySelectorAll('[data-tbl]').forEach(el=>{const t=e[el.dataset.tbl];const r=t&&t[+el.dataset.r];if(!r)return;const v=num(el.value);r[+el.dataset.c]=v==null?0:(+el.dataset.c===1?Math.max(0,Math.round(v)):v);});
   for(const k of ['olyPlates','stdPlates','dbT','kbT'])if(e[k])e[k]=e[k].filter(r=>r[0]>0||document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.tbl===k).sort((x,y)=>y[0]-x[0]);
   if(e.dbT)e.dbT.sort((x,y)=>x[0]-y[0]);if(e.kbT)e.kbT.sort((x,y)=>x[0]-y[0]);
-  buildPlan();persist();cloudSave();
+  buildPlan();persist();cloudSave();applyAvatarStyle();
   const pv=$('#loadsPrev');if(pv)pv.textContent=loadsPrevTxt();
   if(!silent){render();toast(USER?'Ajustes guardados en la nube':'Ajustes guardados');}
 }
