@@ -519,6 +519,27 @@ svg .water{fill:#3EC6FF;opacity:.85} svg .glass-o{fill:none;stroke:#BFE8FF;strok
 .fx-chest{width:110px;height:110px;color:var(--gold);filter:drop-shadow(0 0 18px rgba(255,200,61,.8));animation:shake .5s ease-in-out 2}
 .fx-chest svg{width:100%;height:100%}
 @keyframes shake{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+
+.avatar.face{background:none;border-radius:14px;padding:3px;background:linear-gradient(135deg,var(--aura,#3EC6FF),#8B5CFF);box-shadow:0 0 18px var(--aura,#3EC6FF)}
+.avatar.face::before{display:none}
+.avatar.face img{width:100%;height:100%;object-fit:cover;border-radius:11px;display:block}
+.hero .avatar.face{width:118px;height:118px}
+.facesm{width:30px;height:30px;border-radius:8px;object-fit:cover;border:1px solid rgba(62,198,255,.5);flex:none}
+.facev{position:relative;display:inline-block}
+.facev .facesm{width:58px;height:58px;border-radius:12px;box-shadow:0 0 12px rgba(62,198,255,.4)}
+.facev .rankb{position:absolute;right:-10px;bottom:-8px}
+.shadowf{width:58px;height:58px;border-radius:12px;display:grid;place-items:center;background:radial-gradient(circle,#2a1640,#0a0612);color:#B38BFF;box-shadow:0 0 14px rgba(139,92,255,.6)}
+.shadowf svg{width:34px;height:34px}
+.avpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.avopt{border:1px solid rgba(62,198,255,.25);background:rgba(14,24,48,.85);border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink)}
+.avopt img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px}
+.avopt b{font-size:13.5px}.avopt small{color:var(--muted);font-size:11.5px}
+.avopt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 14px rgba(62,198,255,.5)}
+svg.fig .beard{fill:var(--hair);opacity:.85;stroke:none}
+.hero-full{grid-template-columns:120px minmax(0,1fr)}
+.avatar.full{width:120px;height:auto;aspect-ratio:458/1536;max-height:330px;border-radius:12px;padding:3px;background:linear-gradient(180deg,var(--aura,#3EC6FF),#8B5CFF);box-shadow:0 0 18px var(--aura,#3EC6FF)}
+.avatar.full::before{display:none}
+.avatar.full img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:9px;display:block}
 @media (prefers-reduced-motion: reduce){.fx-rays,.avatar::before,.flame .ico,.boss .bi,.vs .mid,.claim,.water-t .wave path{animation:none}}
 </style>
 </head>
@@ -728,6 +749,7 @@ function mergeDefaults(){const d=defaults();for(const k of Object.keys(d)){if(S[
   S.sys=Object.assign(defaults().sys,S.sys||{});S.sys.inv=Object.assign({auras:['cyan'],outfits:['azul'],freeze:0},S.sys.inv||{});
   for(const d of Object.keys(S.habits||{})){const h=S.habits[d];if(h.agua===true)h.agua=8;else if(h.agua===false)h.agua=0;}if(!S.gym.missing)S.gym.missing={};
   buildPlan();
+  if(typeof applyAvatarStyle==='function')applyAvatarStyle();
 }
 let cloudT=null,cloudBusy=false,cloudAgain=false;
 function persist(){if(typeof UI!=='undefined')UI.dirty=true;S.savedAt=new Date().toISOString();if(USER)S.owner=USER.id;lsSave();if(!USER||!SB)return;clearTimeout(cloudT);cloudT=setTimeout(cloudSave,800);setSync('saving');}
@@ -1229,11 +1251,28 @@ function renderTomorrow(t){
 /* ---------- El Sistema (niveles, misiones, rival) ---------- */
 const SCTX={typeOn:d=>S.profile.start?DOW[planIdx(d)]:null,name:t=>(PLAN[t]||{}).n||t,planned:()=>plannedPerWeek(),today:()=>todayStr(),addDays,daysBetween,week:()=>weekOf(todayStr())};
 const AURAS={cyan:['Azul del Sistema','#3EC6FF',0,'E'],violeta:['Sombra violeta','#8B5CFF',300,'D'],carmesi:['Furia carmesí','#FF4D6D',600,'C'],jade:['Jade','#3DF5A8',600,'C'],oro:['Oro del Monarca','#FFC83D',1500,'A']};
-const OUTFITS={azul:['Uniforme del Sistema','#1F2A55',0],negro:['Capa negra','#14141F',250],rojo:['Gi rojo','#7A1426',400],blanco:['Kimono blanco','#D8DEEA',400],dorado:['Armadura dorada','#8A6A14',1200]};
+const OUTFITS={azul:['Uniforme del Sistema','#22306A',0],negro:['Capa negra','#14141F',250],rojo:['Gi rojo','#7A1426',400],blanco:['Kimono blanco','#D8DEEA',400],dorado:['Armadura dorada','#8A6A14',1200]};
 const RANK_ORDER='EDCBAS';
+/* Personajes: cara (Gemini) + estilo de la figura de ejercicios */
+const AVATARS={
+  h1:{n:'Kaito',sex:'h',skin:'#F2C29B',skinF:'#D9A07A',hair:'#12122A',style:'spiky'},
+  h2:{n:'Rafa',sex:'h',skin:'#A86C45',skinF:'#8A5634',hair:'#4A2E1E',style:'wavy',beard:true},
+  h3:{n:'Ren',sex:'h',skin:'#F7D8C4',skinF:'#DDB59E',hair:'#E9EEF6',style:'swept'},
+  m1:{n:'Yuna',sex:'m',skin:'#F8DCCB',skinF:'#DFBBA6',hair:'#12122A',style:'long'},
+  m2:{n:'Sakura',sex:'m',skin:'#F4C7A8',skinF:'#D9A687',hair:'#FF5FA8',style:'ponytail'},
+  m3:{n:'Amara',sex:'m',skin:'#8E5A3A',skinF:'#734528',hair:'#8C2A1C',style:'bob'},
+};
+function curAvatar(){return AVATARS[S.sys&&S.sys.avatar]?S.sys.avatar:(S.profile&&S.profile.sex==='m'?'m1':'h1');}
+function applyAvatarStyle(){
+  const a=AVATARS[curAvatar()],o=(typeof OUTFITS!=='undefined'&&OUTFITS[(S.sys||{}).outfit])||null,r=document.documentElement.style;
+  r.setProperty('--skin',a.skin);r.setProperty('--skinF',a.skinF);r.setProperty('--hair',a.hair);
+  if(o){r.setProperty('--shirt',o[1]);r.setProperty('--shirtF',o[1]);}
+  if(FIG.ST.hair!==a.style||FIG.ST.female!==(a.sex==='m')||FIG.ST.beard!==!!a.beard){FIG.setStyle({hair:a.style,female:a.sex==='m',beard:!!a.beard});document.querySelectorAll('svg[data-anim]').forEach(el=>{delete el.dataset.m;});}
+}
 function me(){return SYS.compute(S,SCTX);}
 function goldOf(m){return Math.floor((m||me()).xp/4)-(S.sys.spent||0);}
-function avatarHTML(size){const a=AURAS[S.sys.aura]||AURAS.cyan,o=OUTFITS[S.sys.outfit]||OUTFITS.azul;return `<div class="avatar" style="--aura:${a[1]};--shirt:${o[1]};--shirtF:${o[1]};${size?`width:${size}px;height:${Math.round(size*1.12)}px`:''}">${animSvg('idle','q')}</div>`;}
+function avatarHTML(size,id){const a=AURAS[S.sys.aura]||AURAS.cyan;const av=id||curAvatar();return `<div class="avatar face" style="--aura:${a[1]};${size?`width:${size}px;height:${size}px`:''}"><img src="avatars/${av}.jpg" alt="${esc((AVATARS[av]||{}).n||'Avatar')}" loading="lazy"></div>`;}
+function faceSm(av){return `<img class="facesm" src="avatars/${AVATARS[av]?av:'h1'}.jpg" alt="">`;}
 function rankBadge(r,sm){const R=SYS.RANKS.find(x=>x.r===r)||SYS.RANKS[0];return `<span class="rankb ${sm?'sm':''}" style="--rc:${R.c}" title="Rango ${R.r}">${R.r}</span>`;}
 let pubT=null;
 function sysCheck(silent){
@@ -1244,7 +1283,7 @@ function sysCheck(silent){
   if(m.level>prevLv){S.sys.lv=m.level;changed=true;if(!silent){beep(660,.12);setTimeout(()=>beep(880,.12),120);setTimeout(()=>beep(1175,.3),240);FX.levelUp(m.level,m.rank).then(()=>{if(RANK_ORDER.indexOf(m.rank.r)>RANK_ORDER.indexOf(prevRank||'E'))FX.rankUp(m.rank);});}}
   if(m.rank.r!==prevRank){S.sys.rank=m.rank.r;changed=true;}
   if(changed)persist();
-  clearTimeout(pubT);pubT=setTimeout(()=>{if(SOCIAL.ok())SOCIAL.publish(SYS.card(S,SCTX,me()));},1500);
+  clearTimeout(pubT);pubT=setTimeout(()=>{if(SOCIAL.ok())SOCIAL.publish(Object.assign(SYS.card(S,SCTX,me()),{avatar:curAvatar()}));},1500);
   return m;
 }
 function gainFx(el,xp,gold){if(xp)FX.float(el,`+${xp} XP`);if(gold)setTimeout(()=>FX.float(el,`+${gold} oro`,'gold'),200);FX.burst(el);}
@@ -1254,13 +1293,14 @@ function rivalData(){
   const c=SOCIAL.cache;const f=c&&c.friends.find(x=>x.user_id===r);if(!f)return null;const k=f.profile.card||{};
   return Object.assign({id:r,name:f.profile.display_name||k.name||'Rival'},k);
 }
-function myCardData(){const m=me();return Object.assign(SYS.card(S,SCTX,m),{name:S.sys.name||'Tú'});}
+function myCardData(){const m=me();return Object.assign(SYS.card(S,SCTX,m),{name:S.sys.name||'Tú',avatar:curAvatar()});}
 function compareHTML(a,b){
   const rows=[['Nivel',a.level,b.level],['XP',a.xp,b.xp],['Racha',a.streak,b.streak],['Semana',a.weekDone,b.weekDone],['Sesiones',a.total,b.total],['FUE',(a.stats||{}).FUE,(b.stats||{}).FUE],['RES',(a.stats||{}).RES,(b.stats||{}).RES],['VIT',(a.stats||{}).VIT,(b.stats||{}).VIT],['DIS',(a.stats||{}).DIS,(b.stats||{}).DIS]];
   return `<div class="stack" style="gap:8px">${rows.map(([k,x,y])=>{x=+x||0;y=+y||0;const mx=Math.max(1,x,y);return `<div class="cmp"><span class="v l ${x>y?'win':''}">${x.toLocaleString('es')}</span><span class="bl"><i style="width:${x/mx*100}%"></i></span><span class="k">${k}</span><span class="br"><i style="width:${y/mx*100}%"></i></span><span class="v ${y>x?'win':''}">${y.toLocaleString('es')}</span></div>`;}).join('')}</div>`;
 }
 function vsHTML(a,b,big){
-  return `<div class="vs"><div class="side">${rankBadge(a.rank,!big)}<b>${esc(a.name)}</b><small class="muted">Nv. ${a.level}</small></div><div class="mid">VS</div><div class="side">${rankBadge(b.rank,!big)}<b>${esc(b.name)}</b><small class="muted">Nv. ${b.level}</small></div></div>`;
+  const face=x=>x.shadow?`<span class="facev shadowf">${FX.I.skull}</span>`:`<span class="facev">${faceSm(x.avatar)}${rankBadge(x.rank,true)}</span>`;
+  return `<div class="vs"><div class="side">${face(a)}<b>${esc(a.name)}</b><small class="muted">Nv. ${a.level} · rango ${a.rank}</small></div><div class="mid">VS</div><div class="side">${face(b)}<b>${esc(b.name)}</b><small class="muted">Nv. ${b.level} · rango ${b.rank}</small></div></div>`;
 }
 
 /* ---------- Hoy: héroe, misiones, jefe, rival, hábitos ---------- */
@@ -1308,12 +1348,13 @@ function renderEstado(){
   let b='';const m=me();
   if(sub==='estado'){
     const SC={FUE:['Fuerza','#FF4D6D'],RES:['Resistencia','#3DF5A8'],VIT:['Vitalidad','#FFC83D'],DIS:['Disciplina','#A97BFF']};const mx=Math.max(40,...Object.values(m.stats));
-    b=`<section class="card stack"><span class="lbl">Estado del cazador</span><div class="hero">${avatarHTML()}<div class="stack" style="gap:8px;min-width:0">
+    b=`<section class="card stack"><span class="lbl">Estado del cazador</span><div class="hero hero-full"><div class="avatar full" style="--aura:${(AURAS[S.sys.aura]||AURAS.cyan)[1]}"><img src="avatars/${curAvatar()}_full.jpg" alt="${esc(AVATARS[curAvatar()].n)} de cuerpo entero"></div><div class="stack" style="gap:8px;min-width:0">
       <label class="field"><span>Nombre de cazador</span><input type="text" id="sys-name" maxlength="24" value="${esc(S.sys.name||'')}" placeholder="Escribe tu nombre"></label>
       <div class="row" style="gap:10px">${rankBadge(m.rank.r)}<div><b class="num">NV. ${m.level}</b><div class="htitle">${m.title?esc(m.title.n):esc(m.rank.n)}</div></div></div></div></div>
       <div class="xpbar"><i style="width:${Math.round(m.pct*100)}%"></i></div><small class="muted">${m.into} / ${m.need} XP para el nivel ${m.level+1} · total ${m.xp.toLocaleString('es')} XP</small>
       <div class="stack" style="gap:8px">${Object.entries(m.stats).map(([k,v])=>`<div class="statrow"><b style="color:${SC[k][1]}">${k}</b><span><span class="sbar"><i style="width:${v/mx*100}%;background:${SC[k][1]};box-shadow:0 0 8px ${SC[k][1]}"></i></span><small class="muted">${SC[k][0]}</small></span><span class="sv">${v}</span></div>`).join('')}</div>
       <p class="small muted">FUE sube con sesiones de fuerza y subidas de carga · RES con cardio · VIT con agua, sueño y proteína · DIS con tu racha y misiones.</p></section>
+      <section class="card stack"><span class="lbl">Elige tu personaje</span><div class="avpick">${Object.entries(AVATARS).map(([k,a])=>`<button class="avopt" data-act="pick-avatar" data-k="${k}" aria-pressed="${curAvatar()===k}"><img src="avatars/${k}.jpg" alt=""><b>${esc(a.n)}</b><small>${a.sex==='m'?'Mujer':'Hombre'}</small></button>`).join('')}</div><p class="small muted">Tu personaje también es el que hace los ejercicios en las animaciones.</p></section>
       <section class="card stack"><span class="lbl">Rangos</span><div class="row" style="gap:8px">${SYS.RANKS.map(R=>`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;opacity:${m.level>=R.min?1:.35}">${rankBadge(R.r,true)}<small class="muted">Nv. ${R.min}</small></div>`).join('')}</div></section>
       <section class="card stack"><span class="lbl">De dónde sale tu XP</span><div class="grid2">${Object.entries(m.parts).map(([k,v])=>`<div class="stat"><b>${v.toLocaleString('es')}</b><small>${k}</small></div>`).join('')}</div></section>`;
   }else if(sub==='logros'){
@@ -1344,7 +1385,7 @@ function renderAmigos(){
   h+=`<section class="card stack"><span class="lbl">Añadir cazador</span><div class="row" style="flex-wrap:nowrap"><input type="text" id="addq" placeholder="Código SU-XXXXXX o correo" aria-label="Código o correo del amigo"><button class="btn primary" data-act="add-friend">Enviar</button></div><p class="small muted">Comparte tu código para que te añadan.</p></section>`;
   if(c.incoming.length)h+=`<section class="card stack"><span class="lbl">Solicitudes</span>${c.incoming.map(x=>`<div class="fr">${rankBadge((x.profile.card||{}).rank||'E',true)}<span><b>${esc(x.profile.display_name)}</b><br><small>quiere unirse a tu gremio</small></span><span class="row"><button class="btn sm primary" data-act="fr-accept" data-id="${x.id}">Aceptar</button><button class="btn sm" data-act="fr-remove" data-id="${x.id}">✕</button></span></div>`).join('')}</section>`;
   const list=[...c.friends].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0));
-  h+=`<section class="card stack"><span class="lbl">Clasificación del gremio</span>${[{me:1,profile:{display_name:a.name,card:a}},...list].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0)).map((x,i)=>{const k=x.profile.card||{};return `<div class="fr"><span class="row" style="gap:6px"><b class="num" style="width:18px">${i+1}</b>${rankBadge(k.rank||'E',true)}</span><span style="min-width:0"><b>${esc(x.me?a.name+' (tú)':x.profile.display_name)}</b><br><small>Nv. ${k.level||1} · ${(k.xp||0).toLocaleString('es')} XP · ${k.weekDone||0}/${k.weekPlanned||0} esta semana</small></span>${x.me?'':`<span class="row"><button class="btn sm" data-act="friend-view" data-id="${x.user_id}">Perfil</button>${S.sys.rival===x.user_id?'<span class="chip" style="color:var(--rival)">Rival</span>':`<button class="btn sm" data-act="set-rival" data-id="${x.user_id}">Fijar rival</button>`}</span>`}</div>`;}).join('')}
+  h+=`<section class="card stack"><span class="lbl">Clasificación del gremio</span>${[{me:1,profile:{display_name:a.name,card:a}},...list].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0)).map((x,i)=>{const k=x.profile.card||{};return `<div class="fr"><span class="row" style="gap:6px"><b class="num" style="width:18px">${i+1}</b>${faceSm(k.avatar)}${rankBadge(k.rank||'E',true)}</span><span style="min-width:0"><b>${esc(x.me?a.name+' (tú)':x.profile.display_name)}</b><br><small>Nv. ${k.level||1} · ${(k.xp||0).toLocaleString('es')} XP · ${k.weekDone||0}/${k.weekPlanned||0} esta semana</small></span>${x.me?'':`<span class="row"><button class="btn sm" data-act="friend-view" data-id="${x.user_id}">Perfil</button>${S.sys.rival===x.user_id?'<span class="chip" style="color:var(--rival)">Rival</span>':`<button class="btn sm" data-act="set-rival" data-id="${x.user_id}">Fijar rival</button>`}</span>`}</div>`;}).join('')}
     ${S.sys.rival&&S.sys.rival!=='shadow'?'<button class="btn sm" data-act="set-rival" data-id="shadow">Volver a Sombra como rival</button>':''}</section>`;
   if(c.outgoing.length)h+=`<section class="card stack"><span class="lbl">Enviadas</span>${c.outgoing.map(x=>`<div class="fr">${rankBadge('E',true)}<span><b>${esc(x.profile.display_name)}</b><br><small>pendiente</small></span><button class="btn sm" data-act="fr-remove" data-id="${x.id}">Cancelar</button></div>`).join('')}</section>`;
   return h;
@@ -1741,11 +1782,12 @@ document.addEventListener('click',e=>{
     case 'goto-amigos':UI.view='amigos';location.hash='amigos';render();window.scrollTo(0,0);break;
     case 'esub':UI.esub=b.dataset.k;render();break;
     case 'plsub':UI.plsub=b.dataset.k;render();break;
+    case 'pick-avatar':S.sys.avatar=b.dataset.k;persist();applyAvatarStyle();FX.burst(b,'#3EC6FF',20);FX.system('Personaje',`${AVATARS[b.dataset.k].n} es ahora tu cazador`);render();sysCheck(true);break;
     case 'equip-title':S.sys.title=b.dataset.k;persist();render();sysCheck(true);toast('Título equipado');break;
-    case 'equip':if(b.dataset.t==='aura')S.sys.aura=b.dataset.k;else S.sys.outfit=b.dataset.k;persist();render();sysCheck(true);break;
+    case 'equip':if(b.dataset.t==='aura')S.sys.aura=b.dataset.k;else S.sys.outfit=b.dataset.k;persist();applyAvatarStyle();render();sysCheck(true);break;
     case 'buy':{const m0=me();const g=goldOf(m0);let price=200;if(b.dataset.t==='aura')price=AURAS[b.dataset.k][2];if(b.dataset.t==='outfit')price=OUTFITS[b.dataset.k][2];if(g<price){toast('No tienes oro suficiente');break;}
       S.sys.spent=(S.sys.spent||0)+price;if(b.dataset.t==='aura'){S.sys.inv.auras.push(b.dataset.k);S.sys.aura=b.dataset.k;}else if(b.dataset.t==='outfit'){S.sys.inv.outfits.push(b.dataset.k);S.sys.outfit=b.dataset.k;}else S.sys.inv.freeze++;
-      persist();FX.burst(b,'#FFC83D',24);FX.system('Compra realizada',b.dataset.t==='freeze'?'Congelador de racha añadido':'Equipado','gold');render();break;}
+      persist();applyAvatarStyle();FX.burst(b,'#FFC83D',24);FX.system('Compra realizada',b.dataset.t==='freeze'?'Congelador de racha añadido':'Equipado','gold');render();break;}
     case 'copy-code':{const code=SOCIAL.codeOf(USER.id);try{navigator.clipboard.writeText(code).then(()=>toast('Código copiado'),()=>toast(code));}catch(e){toast(code);}break;}
     case 'soc-reload':UI.socErr=false;SOCIAL.load().then(()=>render()).catch(()=>{UI.socErr=true;render();});render();break;
     case 'add-friend':{const q=$('#addq').value.trim();if(!q){toast('Escribe un código o correo');break;}b.disabled=true;SOCIAL.find(q).then(u=>{if(!u){toast('No encontré a ese cazador');b.disabled=false;return;}return SOCIAL.request(u.user_id).then(()=>SOCIAL.load()).then(()=>{toast(`Solicitud enviada a ${u.display_name}`);render();});}).catch(e=>{toast('No se pudo enviar: '+(e.message||'error'));b.disabled=false;});break;}

@@ -12,7 +12,10 @@
 "use strict";
 const FIG = (() => {
   const L = { t: 38, th: 34, sh: 32, ua: 24, fa: 22, head: 8, neck: 5, foot: 10 };
-  const G = 100, SW = 15.5;
+  const G = 100;
+  /* Estilo del personaje (según el avatar elegido) */
+  const ST = { hair: 'spiky', female: false, beard: false, sw: 15.5, k: 1 };
+  function setStyle(o) { Object.assign(ST, o || {}); ST.sw = ST.female ? 13.6 : 15.5; ST.k = ST.female ? .88 : 1; for (const k in CACHE) delete CACHE[k]; }
   const rad = d => d * Math.PI / 180;
   const dDown = a => [Math.sin(rad(a)), Math.cos(rad(a))];
   const dT = t => [Math.sin(rad(t)), -Math.cos(rad(t))];
@@ -79,7 +82,7 @@ const FIG = (() => {
   const p3 = (a, v) => [a[0] + v[0], a[1] + v[1], a[2] + v[2]];
   const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
   function lift(p) {
-    const J = solve(p); const hw = p.hw ?? 8.5, fw = p.fw ?? hw + 1, gw = p.gw ?? SW;
+    const J = solve(p); const hw = (p.hw ?? 8.5) + (ST.female ? .8 : 0), fw = p.fw ?? hw + 1, gw = p.gw ?? ST.sw;
     const B = { t: J.t };
     B.H = [J.H[0], J.H[1], 0]; B.S = [J.S[0], J.S[1], 0]; B.Hd = [J.Hd[0], J.Hd[1], 0];
     for (const i of [1, 2]) {
@@ -88,9 +91,9 @@ const FIG = (() => {
       const ly = rad(p['ly' + i] ?? p.ly ?? 0), la = rad(p['la' + i] ?? p.la ?? 0);
       const tr = (pt, zf) => { let v = [pt[0] - J.H[0], pt[1] - J.H[1], s * (fw - hw) * zf]; v = rotX(v, s * la); v = rotY(v, s * ly); return p3(hip, v); };
       B['P' + i] = hip; B['K' + i] = tr(J['K' + i], .5); B['A' + i] = tr(J['A' + i], 1); B['T' + i] = tr(J['T' + i], 1);
-      const sh = [J.S[0], J.S[1], s * SW];
+      const sh = [J.S[0], J.S[1], s * ST.sw];
       const ab = rad(p['ab' + i] ?? p.ab ?? 0), ay = rad(p['ay' + i] ?? p.ay ?? 0);
-      const ta = (pt, zf) => { let v = [pt[0] - J.S[0], pt[1] - J.S[1], s * (gw - SW) * zf]; v = rotX(v, s * ab); v = rotY(v, s * ay); return p3(sh, v); };
+      const ta = (pt, zf) => { let v = [pt[0] - J.S[0], pt[1] - J.S[1], s * (gw - ST.sw) * zf]; v = rotX(v, s * ab); v = rotY(v, s * ay); return p3(sh, v); };
       B['R' + i] = sh; B['E' + i] = ta(J['E' + i], .5); B['W' + i] = ta(J['W' + i], 1);
     }
     const ft = rad(J.t + (p.hd || 0)); B.f = [Math.cos(ft), Math.sin(ft), 0];
@@ -111,7 +114,7 @@ const FIG = (() => {
     const B = { t: 0 };
     B.H = H; B.S = S; B.Hd = p3(S, [0, u[1] * 13, u[2] * 13]);
     B.P1 = p3(H, [0, down[1] * 8, down[2] * 8]); B.P2 = p3(H, [0, -down[1] * 8, -down[2] * 8]);
-    B.R1 = p3(S, [0, down[1] * SW, down[2] * SW]); B.R2 = p3(S, [0, -down[1] * SW, -down[2] * SW]);
+    B.R1 = p3(S, [0, down[1] * ST.sw, down[2] * ST.sw]); B.R2 = p3(S, [0, -down[1] * ST.sw, -down[2] * ST.sw]);
     B.K1 = mix(B.P1, [x + 2, 96, -50], .5); B.A1 = [x + 2, 96, -50]; B.T1 = [x + 9, 99, -52];
     B.K2 = mix(B.P2, [x - 2, 90, -54], .5); B.A2 = [x - 2, 90, -54]; B.T2 = [x + 5, 93, -56];
     B.E1 = [x, 97, B.R1[2] + 2]; B.W1 = [x + 22, 97, B.R1[2] + 2];
@@ -172,26 +175,27 @@ const FIG = (() => {
 
   /* ---------- Cuerpo ---------- */
   function bodyPrims(B, out) {
+    const k = ST.k;
     const up = [-B.f[1] * 0, -1, 0];
     for (const i of [1, 2]) {
       const P = B['P' + i], K = B['K' + i], A = B['A' + i], T = B['T' + i];
-      out.push({ t: 'cap', a: P, b: K, ra: 6.8, rb: 5.2, c: 'skin', side: i });
-      out.push({ t: 'cap', a: P, b: mix(P, K, .5), ra: 7.6, rb: 6.9, c: 'short', side: i, bias: .6 });
-      out.push({ t: 'cap', a: K, b: A, ra: 5.1, rb: 3.6, c: 'skin', side: i });
-      out.push({ t: 'cap', a: A, b: T, ra: 3.9, rb: 3.1, c: 'shoe', side: i, bias: .3 });
+      out.push({ t: 'cap', a: P, b: K, ra: 6.8 * k, rb: 5.2 * k, c: 'tights', side: i });
+      out.push({ t: 'cap', a: P, b: mix(P, K, .5), ra: 7.6 * k, rb: 6.9 * k, c: 'short', side: i, bias: .6 });
+      out.push({ t: 'cap', a: K, b: A, ra: 5.1 * k, rb: 3.6 * k, c: 'tights', side: i });
+      out.push({ t: 'cap', a: A, b: T, ra: 3.9 * k, rb: 3.1 * k, c: 'shoe', side: i, bias: .3 });
     }
     out.push({ t: 'poly', p: [B.R1, B.R2, B.P2, B.P1], c: 'shirt' });
-    out.push({ t: 'cap', a: B.H, b: B.S, ra: 9.6, rb: 10.6, c: 'shirt', bias: .1 });
-    out.push({ t: 'cap', a: B.R1, b: B.R2, ra: 6.4, rb: 6.4, c: 'shirt', bias: .1 });
-    out.push({ t: 'cap', a: B.P1, b: B.P2, ra: 7.8, rb: 7.8, c: 'short', bias: .2 });
-    out.push({ t: 'cap', a: B.H, b: mix(B.H, B.S, .22), ra: 10, rb: 10, c: 'short', bias: .25 });
-    out.push({ t: 'cap', a: B.S, b: mix(B.S, B.Hd, .5), ra: 4.2, rb: 4, c: 'skin', bias: .15 });
+    out.push({ t: 'cap', a: B.H, b: B.S, ra: 9.6 * k, rb: 10.6 * k, c: 'shirt', bias: .1 });
+    out.push({ t: 'cap', a: B.R1, b: B.R2, ra: 6.4 * k, rb: 6.4 * k, c: 'shirt', bias: .1 });
+    out.push({ t: 'cap', a: B.P1, b: B.P2, ra: 7.8 * k, rb: 7.8 * k, c: 'short', bias: .2 });
+    out.push({ t: 'cap', a: B.H, b: mix(B.H, B.S, .22), ra: 10 * k, rb: 10 * k, c: 'short', bias: .25 });
+    out.push({ t: 'cap', a: B.S, b: mix(B.S, B.Hd, .5), ra: 4.2 * k, rb: 4 * k, c: 'skin', bias: .15 });
     out.push({ t: 'head', p: B.Hd, f: B.f, s: B.S, bias: .2 });
     for (const i of [1, 2]) {
       const R = B['R' + i], E = B['E' + i], W = B['W' + i];
-      out.push({ t: 'cap', a: R, b: E, ra: 4.9, rb: 3.9, c: 'skin', side: i, arm: 1 });
-      out.push({ t: 'cap', a: R, b: mix(R, E, .45), ra: 5.8, rb: 5.1, c: 'shirt', side: i, arm: 1, bias: .4 });
-      out.push({ t: 'cap', a: E, b: W, ra: 3.9, rb: 3, c: 'skin', side: i, arm: 1, bias: .1 });
+      out.push({ t: 'cap', a: R, b: E, ra: 4.9 * k, rb: 3.9 * k, c: 'shirt', side: i, arm: 1 });
+      out.push({ t: 'cap', a: R, b: mix(R, E, .45), ra: 5.8 * k, rb: 5.1 * k, c: 'shirt', side: i, arm: 1, bias: .4 });
+      out.push({ t: 'cap', a: E, b: W, ra: 3.9 * k, rb: 3 * k, c: 'shirt', side: i, arm: 1, bias: .1 });
       out.push({ t: 'circ', p: W, r: 3.7, c: 'skin', side: i, arm: 1, bias: .5 });
     }
   }
@@ -224,7 +228,7 @@ const FIG = (() => {
       farSide[1] = d1 < d2 - .5; farSide[2] = d2 < d1 - .5;
     }
     for (const q of prims) {
-      let cls = q.c; if (q.side && farSide[q.side] && ['skin', 'shirt', 'short'].includes(cls)) cls += 'F';
+      let cls = q.c; if (q.side && farSide[q.side] && ['skin', 'shirt', 'short', 'tights'].includes(cls)) cls += 'F';
       const bias = q.bias || 0;
       if (q.t === 'cap') { const a = proj(q.a, C), b = proj(q.b, C); out.push({ t: 'cap', a, b, ra: q.ra, rb: q.rb, c: cls, d: (a[2] + b[2]) / 2 + bias }); }
       else if (q.t === 'circ') { const c = proj(q.p, C); out.push({ t: 'circ', c, r: q.r, cls, d: c[2] + bias }); }
@@ -259,12 +263,31 @@ const FIG = (() => {
     const a0 = Math.atan2(hy, hx), N = 11; let pts = [];
     for (let i = 0; i <= N; i++) {
       const a = a0 - half + (2 * half) * i / N; const spike = i > 0 && i < N && i % 2 === 1;
-      const rr = spike ? r + 4.6 - Math.abs(i - N / 2) * .25 : r + 1.1;
+      const sp = ST.hair === 'spiky' ? 4.6 : ST.hair === 'swept' ? 3.6 : ST.hair === 'wavy' ? 2.4 : ST.hair === 'ponytail' ? 1.8 : 1.4;
+      const rr = spike ? r + sp - Math.abs(i - N / 2) * .25 : r + 1.1;
       // las puntas se inclinan hacia atrás
-      const lean = spike ? .5 : 0;
+      const lean = spike ? (ST.hair === 'swept' ? 1.4 : .5) : 0;
       pts.push([cx + Math.cos(a) * rr - fnx * lean * side * 2, cy + Math.sin(a) * rr - fny * lean * side * 2]);
     }
-    let s = `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${r}" class="skin"/>`;
+    let s = '';
+    // pelo largo / media melena / coleta: mechones detrás de la cabeza
+    const bx = -q.ux, by = -q.uy; // hacia el cuerpo
+    const rx0 = -q.uy, ry0 = q.ux;
+    const backx = -fnx * side * 3, backy = -fny * side * 3;
+    if (ST.hair === 'long' || ST.hair === 'bob') {
+      const len = ST.hair === 'long' ? 21 : 10, wd = r * 1.12;
+      const P = (a, b) => `${f1(cx + rx0 * a + bx * b + backx)},${f1(cy + ry0 * a + by * b + backy)}`;
+      s += `<path d="M${P(-wd, -2)}L${P(-wd - 1, len * .6)}L${P(-wd * .7, len)}L${P(0, len - 2)}L${P(wd * .7, len)}L${P(wd + 1, len * .6)}L${P(wd, -2)}Z" class="hair"/>`;
+    }
+    if (ST.hair === 'ponytail') {
+      const tx = cx - fnx * r * 1.1 * Math.max(side, .3) - q.ux * r * .9, ty = cy - fny * r * 1.1 * Math.max(side, .3) - q.uy * r * .9;
+      s += `<path d="M${f1(tx - 3)},${f1(ty)}Q${f1(tx - fnx * 9 + bx * 4)},${f1(ty - fny * 9 + by * 4)} ${f1(tx - fnx * 6 + bx * 16)},${f1(ty - fny * 6 + by * 16)}Q${f1(tx - fnx * 2 + bx * 8)},${f1(ty - fny * 2 + by * 8)} ${f1(tx + 3)},${f1(ty)}Z" class="hair"/>`;
+    }
+    s += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${r}" class="skin"/>`;
+    if (ST.beard && q.fz > -.35) {
+      if (front > .45) s += `<path d="M${f1(cx - rx0 * 5.5)},${f1(cy - ry0 * 5.5)}Q${f1(cx + bx * 9)},${f1(cy + by * 9)} ${f1(cx + rx0 * 5.5)},${f1(cy + ry0 * 5.5)}Q${f1(cx + bx * 4.5)},${f1(cy + by * 4.5)} ${f1(cx - rx0 * 5.5)},${f1(cy - ry0 * 5.5)}Z" class="beard"/>`;
+      else s += `<ellipse cx="${f1(cx + fnx * r * .45 + bx * 4.2)}" cy="${f1(cy + fny * r * .45 + by * 4.2)}" rx="3.6" ry="2.6" class="beard"/>`;
+    }
     // ojos (si se ve la cara)
     if (q.fz > -.35) {
       const rx = -q.uy, ry = q.ux; // derecha de la cabeza en pantalla
@@ -488,5 +511,5 @@ const FIG = (() => {
   function start() { if (!running) { running = true; requestAnimationFrame(loop); } }
   const svg = (id, view = 'q', cls = '') => `<svg data-anim="${id}" data-view="${view}" class="fig ${cls}" role="img" aria-label="Animación del ejercicio"></svg>`;
   function setView(el, view) { el.dataset.view = view; mount(el.parentNode || document); }
-  return { mount, start, svg, setView, has: id => !!AD[id], ids: () => Object.keys(AD), get, frame, viewBox, VIEWS };
+  return { setStyle, ST, mount, start, svg, setView, has: id => !!AD[id], ids: () => Object.keys(AD), get, frame, viewBox, VIEWS };
 })();

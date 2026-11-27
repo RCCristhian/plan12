@@ -1,6 +1,6 @@
 /* StatUp: figura estilo anime (cel-shading con contorno) y equipo. Tema oscuro fijo. */
 :root{
-  --skin:#F2C29B;--skinF:#D9A07A;--shirt:#1F2A55;--shirtF:#16204A;--trim:#3EC6FF;--short:#121833;--shortF:#0C1128;
+  --skin:#F2C29B;--skinF:#D9A07A;--shirt:#22306A;--shirtF:#1A2552;--trim:#3EC6FF;--short:#090B14;--shortF:#06070E;--tights:#1C2550;--tightsF:#151C40;
   --shoe:#F4F7FF;--hair:#141428;--outline:#05070F;--eye:#0B1030;--eyehl:#FFFFFF;
   --m-metal:#B9C6D8;--m-plate:#24345C;--m-hub:#B9C6D8;--m-frame:#55657F;--m-frame-top:#6F82A0;--m-pad:#2A3352;--m-pad-top:#3A466B;--m-cable:#8FA6C6;--floor:rgba(62,198,255,.16)}
 svg.fig{filter:drop-shadow(0 0 1.4px rgba(62,198,255,.55))}
@@ -8,6 +8,7 @@ svg.fig path,svg.fig circle,svg.fig ellipse,svg.fig polygon{stroke:var(--outline
 svg.fig .skin{fill:var(--skin)} svg.fig .skinF{fill:var(--skinF)}
 svg.fig .shirt{fill:var(--shirt);stroke:var(--trim);stroke-width:.9} svg.fig .shirtF{fill:var(--shirtF);stroke:var(--outline)}
 svg.fig .short{fill:var(--short)} svg.fig .shortF{fill:var(--shortF)}
+svg.fig .tights{fill:var(--tights);stroke:#2B8FC4;stroke-width:.7} svg.fig .tightsF{fill:var(--tightsF)}
 svg.fig .shoe{fill:var(--shoe)} svg.fig .hair{fill:var(--hair);stroke:#3EC6FF;stroke-width:.7}
 svg.fig .eye{fill:var(--eye);stroke:none} svg.fig .eyehl{fill:var(--eyehl);stroke:none}
 svg.fig .m-metal{fill:var(--m-metal)} svg.fig .m-plate{fill:var(--m-plate);stroke:var(--trim);stroke-width:.6}
