@@ -321,6 +321,15 @@ body.no-scroll{overflow:hidden}
 .tbl-row input{min-height:40px;text-align:center;font-family:var(--display);font-size:17px}
 .tbl-head span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:center}
 .habit small{font-size:11.5px}
+.barws{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.barw{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.barw.todo{border-color:var(--warn);background:var(--warn-soft)}
+.barw-h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.barw-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.barw-in{display:flex;align-items:center;gap:6px}
+.barw-in input{width:90px;min-height:42px;text-align:center;font-family:var(--display);font-size:20px}
+.barw .seg button{min-height:36px;padding:5px 11px;font-size:13px}
+
 
 </style>
 </head>
@@ -481,7 +490,7 @@ function defaults(){return {
     sex:'h',waist:null,
     equip:{v:4,items:{barra_olimpica:true,barra_z:true,barra_recta:false,mancuernas:true,pesas_rusas:true,banco:true,banco_inclinable:true,rack:true,barra_dominadas:true,cajon:false,rueda:true,polea:false,mat:true,bici:true,cinta:false,eliptica:false},
       olyBar:20,olyPlates:NEW_PLATES(),zBar:7,zUses:'oly',stdBar:7,stdPlates:[[5,4],[2,8],[1,4]],dbT:[[2.5,2],[5,2],[7.5,2],[10,2],[12.5,2]],kbT:[[5,2],[10,1]]}},
-  program:{goal:'recomp',where:'casa',days:6,level:'intermedio',lowImpact:true,excluded:{}},gym:{missing:{},stack:5},
+  program:{goal:'recomp',where:'casa',days:6,level:'intermedio',lowImpact:true,excluded:{}},gym:{missing:{},stack:5,olyBar:20,zBar:10,smithBar:15,barOk:{}},
   progress:{ex:{},swaps:{},fatigue:0,lastEval:null},
   draft:null,habits:{},body:{},tests:{},sessions:{}};}
 let S=defaults();
@@ -660,7 +669,7 @@ window.addEventListener('hashchange',()=>{const v=(location.hash||'').slice(1);i
    6. Cargas y progresión
    ========================================================= */
 function barCfg(bar){const e=S.profile.equip;
-  if(where()==='gym'){if(bar==='z')return {bar:10,plates:GYM_PLATES,name:'Z'};if(bar==='smith')return {bar:15,plates:GYM_PLATES,name:'Smith'};return {bar:20,plates:GYM_PLATES,name:'olímpica'};}
+  if(where()==='gym'){const g=S.gym;if(bar==='z')return {bar:+(g.zBar??10),plates:GYM_PLATES,name:'Z'};if(bar==='smith')return {bar:+(g.smithBar??15),plates:GYM_PLATES,name:'Smith'};return {bar:+(g.olyBar??20),plates:GYM_PLATES,name:'olímpica'};}
   if(bar==='oly')return {bar:+e.olyBar,plates:e.olyPlates,name:'olímpica'};if(bar==='z')return {bar:+e.zBar,plates:e.zUses==='std'?e.stdPlates:e.olyPlates,name:'Z'};return {bar:+e.stdBar,plates:e.stdPlates,name:'recta'};}
 const BAR_NAMES={oly:'Olímpica',z:'Z',std:'Recta',smith:'Smith'};
 const GYM_PLATES=[[25,10],[20,10],[15,10],[10,10],[5,10],[2.5,10],[1.25,10]];
@@ -995,6 +1004,7 @@ function renderHoy(){
     html+=renderTomorrow(t);
     html+=`<details class="card"><summary class="row between" style="cursor:pointer"><b>Hacer otra sesión</b><span class="muted small">Si cambias el orden de la semana</span></summary><div class="grid2" style="margin-top:12px">${[...new Set(DOW)].filter(t=>t!=='REST').map(ty=>{const dn=doneIn(w,ty);return `<button class="btn" data-act="start" data-type="${ty}">${esc(PLAN[ty].n)}${dn?' ✓':''}</button>`;}).join('')}</div></details>`;
   }
+  {const pend=barsPending();if(pend&&pend.length)html+=`<section class="card stack" style="border-color:var(--warn)"><div class="row between"><div><span class="lbl">Falta un dato</span><h3>¿Cuánto pesan tus barras?</h3><p class="small muted">${esc(pend.join(', '))}: confírmalo para que las cargas recomendadas sean exactas.</p></div><button class="btn primary" data-act="goto-bars">Indicar pesos</button></div></section>`;}
   if(S.progress.lastEval){const le=S.progress.lastEval;html+=`<section class="card stack"><div class="row between"><span class="lbl">Última evaluación · ${fmtDate(le.date)}</span><button class="btn sm ghost" data-act="open-sess" data-id="${le.id}">Ver detalle</button></div><div class="rec ${le.cls}"><span class="dot"></span><span>${esc(le.msg)}</span></div></section>`;}
   if(w>=1&&w<=12){const r=weekReport(w);html+=`<section class="card stack"><span class="lbl">Recomendaciones de la semana</span>${r.recs.slice(0,4).map(x=>`<div class="rec ${x.c}"><span class="dot"></span><span>${esc(x.t)}</span></div>`).join('')}<button class="btn sm" data-act="goto-week">Ver informe semanal</button></section>`;}
   const bw=S.body[t]&&S.body[t].w;
@@ -1179,6 +1189,14 @@ function platesTxt(load,bar){const c=barCfg(bar);const p=platesFor(load,bar);if(
 
 /* ---------- Ajustes ---------- */
 function platesStr(arr){return arr.map(([w,c])=>`${String(w)}x${c}`).join(', ');}
+const BAR_FIELDS={barra_olimpica:['olyBar','Barra olímpica',[20,15,10]],barra_z:['zBar','Barra Z',[7,8,10,12]],barra_recta:['stdBar','Barra recta',[5,7,10]]};
+const GYM_BAR_FIELDS=[['olyBar','Barra olímpica',[20,15,10]],['zBar','Barra Z',[7,10,12]],['smithBar','Barra de la Smith',[7,10,15,20]]];
+function barBox(scope,field,label,chips,val,ok){
+  return `<div class="barw ${ok?'':'todo'}"><div class="barw-h"><b>${label}: ¿cuánto pesa?</b>${ok?'<span class="chip ok">Confirmado</span>':'<span class="chip warn">Confírmalo</span>'}</div>
+    <div class="barw-r"><label class="barw-in"><input type="number" inputmode="decimal" step="0.5" min="0" id="${scope}-${field}" data-set="1" data-barok="${scope}:${field}" value="${val}" aria-label="Peso de la ${label.toLowerCase()} en kg"><span>kg</span></label>
+    <div class="seg">${chips.map(v=>`<button data-act="bar-w" data-s="${scope}" data-f="${field}" data-v="${v}" aria-pressed="${ok&&+val===v}">${v} kg</button>`).join('')}</div></div></div>`;
+}
+function barsPending(){if(where()==='gym')return GYM_BAR_FIELDS.filter(([f])=>!(S.gym.barOk||{})[f]).length>0&&false;const e=S.profile.equip,it=e.items||{},ok=e.barOk||{};return Object.entries(BAR_FIELDS).filter(([k,[f]])=>it[k]&&!ok[f]).map(([k,[f,l]])=>l);}
 function renderAjustes(){
   const p=S.profile,e=p.equip;
   const tbl=(key,title,unit,qtyLbl)=>`<div class="tbl"><div class="tbl-h"><b>${title}</b><span class="small muted">${unit}</span></div>
@@ -1199,13 +1217,11 @@ function renderAjustes(){
     <p class="small muted">Tu Zona 2 con ${p.age} años: ${hrZone().txt} (FC máx. estimada ${hrZone().max}). El objetivo, los días y el lugar se eligen en la pestaña Plan.</p></section>
   ${gym?`<section class="card stack"><h3>Máquinas de tu gimnasio</h3><p class="small muted">Marcadas = disponibles. Quita las que tu gimnasio no tenga y el plan usará alternativas.</p>
     ${EQUIP_GYM.map(g=>`<div><span class="lbl">${g.g}</span><div class="habits" style="margin-top:6px">${g.items.map(([k,l])=>`<button class="habit" data-act="toggle-mach" data-k="${k}" aria-pressed="${!S.gym.missing[k]}"><span class="box">${!S.gym.missing[k]?'✓':''}</span>${l}</button>`).join('')}</div></div>`).join('')}
+    <div><span class="lbl">Barras del gimnasio</span><p class="small muted" style="margin-top:4px">Cada gimnasio tiene barras distintas. Indica cuánto pesan las que vas a usar.</p><div class="barws">${GYM_BAR_FIELDS.map(([f,l,ch])=>barBox('gym',f,l,ch,S.gym[f]??'',(S.gym.barOk||{})[f])).join('')}</div></div>
     <label class="field" style="max-width:240px"><span>Salto de peso de las máquinas (kg)</span><input type="number" step="0.5" id="gym-stack" data-set="1" value="${S.gym.stack||5}"></label></section>`
   :`<section class="card stack"><h3>Tu equipo en casa</h3><p class="small muted">Marca lo que tienes. El plan solo usa ejercicios que puedes hacer con este equipo y solo recomienda cargas que puedes montar.</p>
-    ${EQUIP_HOME.map(g=>`<div><span class="lbl">${g.g}</span><div class="habits" style="margin-top:6px">${g.items.map(([k,l,h])=>`<button class="habit" data-act="toggle-item" data-k="${k}" aria-pressed="${!!it[k]}"><span class="box">${it[k]?'✓':''}</span><span>${l}${h?`<br><small class="muted">${h}</small>`:''}</span></button>`).join('')}</div></div>`).join('')}
+    ${EQUIP_HOME.map(g=>`<div><span class="lbl">${g.g}</span><div class="habits" style="margin-top:6px">${g.items.map(([k,l,h])=>`<button class="habit" data-act="toggle-item" data-k="${k}" aria-pressed="${!!it[k]}"><span class="box">${it[k]?'✓':''}</span><span>${l}${h?`<br><small class="muted">${h}</small>`:''}</span></button>`).join('')}</div>${g.g==='Barras y discos'?`<div class="barws">${Object.entries(BAR_FIELDS).filter(([k])=>it[k]).map(([k,[f,l,ch]])=>barBox('eq',f,l,ch,e[f],(e.barOk||{})[f])).join('')}</div>`:''}</div>`).join('')}
     <div class="grid2">
-    ${it.barra_olimpica?`<label class="field"><span>Peso barra olímpica (kg)</span><input type="number" step="0.5" id="eq-olyBar" data-set="1" value="${e.olyBar}"></label>`:''}
-    ${it.barra_z?`<label class="field"><span>Peso barra Z (kg)</span><input type="number" step="0.5" id="eq-zBar" data-set="1" value="${e.zBar}"></label>`:''}
-    ${it.barra_recta?`<label class="field"><span>Peso barra recta (kg)</span><input type="number" step="0.5" id="eq-stdBar" data-set="1" value="${e.stdBar}"></label>`:''}
     ${it.barra_z?`<label class="field"><span>La barra Z usa</span><select id="eq-zUses" data-set="1"><option value="oly" ${e.zUses!=='std'?'selected':''}>Discos olímpicos</option><option value="std" ${e.zUses==='std'?'selected':''}>Discos normales</option></select></label>`:''}
     </div>
     <div class="tbls">
@@ -1400,7 +1416,12 @@ document.addEventListener('click',e=>{
     case 'pd-reset':UI.planDraft=null;keepPlanScroll();break;
     case 'pd-apply':{const pd=UI.planDraft;Object.assign(S.program,{goal:pd.goal,where:pd.where,days:pd.days,level:pd.level,lowImpact:pd.lowImpact});S.progress.swaps={};buildPlan();
       const n=nutritionFor(pd.goal,pd.days);S.profile.kcal=n.kcal;S.profile.protein=n.protein;UI.planDraft=null;persist();render();window.scrollTo(0,0);toast(`Plan actualizado: ${GOALS[pd.goal].n}, ${pd.days} días`);break;}
-    case 'toggle-item':{saveSettings(true);const it=S.profile.equip.items;it[b.dataset.k]=!it[b.dataset.k];buildPlan();persist();render();break;}
+    case 'toggle-item':{saveSettings(true);const it=S.profile.equip.items;it[b.dataset.k]=!it[b.dataset.k];buildPlan();persist();render();
+      const bf=BAR_FIELDS[b.dataset.k];if(bf&&it[b.dataset.k]){const inp=$('#eq-'+bf[0]);if(inp){inp.scrollIntoView({block:'center'});inp.focus();inp.select();}toast(`¿Cuánto pesa tu ${bf[1].toLowerCase()}? Indícalo debajo.`);}break;}
+    case 'bar-w':{saveSettings(true);const sc=b.dataset.s,f=b.dataset.f,v=+b.dataset.v;if(sc==='gym'){S.gym[f]=v;S.gym.barOk=Object.assign({},S.gym.barOk,{[f]:true});}else{const e=S.profile.equip;e[f]=v;e.barOk=Object.assign({},e.barOk,{[f]:true});}
+      for(const id of Object.keys(S.progress.ex))if(EX[id]&&EX[id].kind==='bb'){const st=S.progress.ex[id];st.load=nearestLoad(id,st.load);}
+      buildPlan();persist();cloudSave();const y=window.scrollY;render();window.scrollTo(0,y);toast(`Peso guardado: ${v} kg`);break;}
+    case 'goto-bars':UI.view='ajustes';location.hash='ajustes';render();setTimeout(()=>{const el=document.querySelector('.barw.todo');if(el)el.scrollIntoView({block:'center'});},50);break;
     case 'toggle-mach':{const m=S.gym.missing;if(m[b.dataset.k])delete m[b.dataset.k];else m[b.dataset.k]=true;buildPlan();persist();render();break;}
     case 'tbl-add':{saveSettings(true);const t=S.profile.equip[b.dataset.t];t.push([0,b.dataset.t==='dbT'?2:b.dataset.t==='kbT'?1:2]);persist();render();const ins=document.querySelectorAll(`[data-tbl="${b.dataset.t}"][data-c="0"]`);if(ins.length)ins[ins.length-1].focus();break;}
     case 'tbl-del':{saveSettings(true);S.profile.equip[b.dataset.t].splice(+b.dataset.r,1);buildPlan();persist();render();break;}
@@ -1459,7 +1480,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const el=e.target;
-  if(el.dataset.set){saveSettings(true);if(el.id==='eq-zUses'||el.dataset.tbl)render();}
+  if(el.dataset.barok){const [sc,f]=el.dataset.barok.split(':');const tgt=sc==='gym'?S.gym:S.profile.equip;tgt.barOk=Object.assign({},tgt.barOk,{[f]:true});}
+  if(el.dataset.set){saveSettings(true);if(el.id==='eq-zUses'||el.dataset.tbl||el.dataset.barok){if(el.dataset.barok)for(const id of Object.keys(S.progress.ex))if(EX[id]&&EX[id].kind==='bb'){const st=S.progress.ex[id];st.load=nearestLoad(id,st.load);}const y=window.scrollY;render();window.scrollTo(0,y);}}
   if(el.id==='pd-level'&&UI.planDraft){UI.planDraft.level=el.value;keepPlanScroll();}
   if(el.id==='exSel'){UI.exSel=el.value;render();}
   if(el.dataset.test){const k=el.dataset.test;S.tests[k]=S.tests[k]||{};const v=num(el.value);if(v==null)delete S.tests[k][el.dataset.tk];else S.tests[k][el.dataset.tk]=v;persist('tests');render();}
@@ -1476,6 +1498,7 @@ function saveSettings(silent){
   const e=p.equip;['olyBar','stdBar','zBar'].forEach(k=>{const v=num(val('eq-'+k));if(v!=null)e[k]=v;});
   if(val('eq-zUses')!=null)e.zUses=val('eq-zUses');
   if(val('gym-stack')!=null){const v=num(val('gym-stack'));if(v>0)S.gym.stack=v;}
+  for(const f of ['olyBar','zBar','smithBar']){const v=num(val('gym-'+f));if(v!=null&&v>=0)S.gym[f]=v;}
   document.querySelectorAll('[data-tbl]').forEach(el=>{const t=e[el.dataset.tbl];const r=t&&t[+el.dataset.r];if(!r)return;const v=num(el.value);r[+el.dataset.c]=v==null?0:(+el.dataset.c===1?Math.max(0,Math.round(v)):v);});
   for(const k of ['olyPlates','stdPlates','dbT','kbT'])if(e[k])e[k]=e[k].filter(r=>r[0]>0||document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.tbl===k).sort((x,y)=>y[0]-x[0]);
   if(e.dbT)e.dbT.sort((x,y)=>x[0]-y[0]);if(e.kbT)e.kbT.sort((x,y)=>x[0]-y[0]);
