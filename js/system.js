@@ -53,12 +53,19 @@ const SYS = (() => {
     const type = ctx.typeOn(date);
     const doneToday = sessions(S).some(s => s.date === date);
     const list = [];
-    if (type && type !== 'REST') list.push({ id: 'train', icon: 'sword', n: 'Misión principal', d: `Completa ${ctx.name(type)}`, xp: 50, done: doneToday });
-    else list.push({ id: 'walk', icon: 'shoe', n: 'Recuperación activa', d: `Camina ${stepsGoal(S).toLocaleString('es')} pasos`, xp: 30, done: stepsOk(S, h), prog: Math.min(1, steps(S, h) / stepsGoal(S)), ctl: 'steps' });
-    list.push({ id: 'water', icon: 'water', n: 'Hidratación', d: `${Math.min(12, water(h))} de 8 vasos de agua`, xp: 25, done: water(h) >= 8, prog: Math.min(1, water(h) / 8), ctl: 'water' });
-    list.push({ id: 'prot', icon: 'meat', n: 'Combustible', d: `${protG(S, h)} de ${protTarget(S)} g de proteína`, xp: 20, done: protOk(S, h), prog: Math.min(1, protG(S, h) / protTarget(S)), ctl: 'prot' });
-    list.push({ id: 'sleep', icon: 'moon', n: 'Regeneración', d: `${String(sleepH(h)).replace('.', ',')} de 7 horas de sueño`, xp: 20, done: sleepOk(h), prog: Math.min(1, sleepH(h) / 7), ctl: 'sleep' });
-    if (type && type !== 'REST') list.push({ id: 'steps', icon: 'shoe', n: 'Movimiento', d: `${steps(S, h).toLocaleString('es')} de ${stepsGoal(S).toLocaleString('es')} pasos`, xp: 15, done: stepsOk(S, h), prog: Math.min(1, steps(S, h) / stepsGoal(S)), ctl: 'steps' });
+    const today = sessions(S).filter(s => s.date === date);
+    const str = today.find(s => s.items && s.items.length);
+    const full = str ? str.items.every(it => (it.sets || []).length && it.sets.every(x => x.done)) : today.length > 0;
+    const prog = str ? (() => { let n = 0, t = 0; str.items.forEach(it => (it.sets || []).forEach(x => { t++; if (x.done) n++; })); return t ? n / t : 0; })() : null;
+    if (type && type !== 'REST') {
+      list.push({ id: 'train', icon: 'sword', n: 'Misión principal', d: `Completa ${ctx.name(type)}`, xp: 50, done: doneToday });
+      list.push({ id: 'full', icon: 'flame', n: 'Sin rendirse', d: 'Termina la sesión sin saltarte ninguna serie', xp: 25, done: doneToday && full, prog: doneToday ? prog : null });
+      list.push({ id: 'push', icon: 'up', n: 'Más allá del límite', d: 'Sube de carga o de repeticiones en un ejercicio', xp: 25, done: today.some(s => loadUps(s) > 0) });
+    } else {
+      list.push({ id: 'rest', icon: 'moon', n: 'Descanso del cazador', d: 'Hoy toca recuperar: el músculo crece descansando', xp: 20, done: true });
+      if (doneToday) list.push({ id: 'extra', icon: 'sword', n: 'Entreno extra', d: 'Entrenaste en tu día libre', xp: 30, done: true });
+    }
+    if (h.steps != null) list.push({ id: 'steps', icon: 'shoe', n: 'Movimiento', d: `${steps(S, h).toLocaleString('es')} de ${stepsGoal(S).toLocaleString('es')} pasos (sincronizado)`, xp: 15, done: stepsOk(S, h), prog: Math.min(1, steps(S, h) / stepsGoal(S)) });
     const claimed = ((S.sys && S.sys.claims) || {})[date] || {};
     list.forEach(m => m.claimed = !!claimed[m.id]);
     const allDone = list.every(m => m.done);
@@ -84,7 +91,7 @@ const SYS = (() => {
     while (d <= today) {
       const h = (S.habits || {})[d] || {};
       const habits = habitsOk(S, h) + (water(h) >= 8 ? 1 : 0);
-      const ok = byDate.has(d) || (ctx.typeOn(d) === 'REST' && habits >= 2) || habits >= 3;
+      const ok = byDate.has(d) || ctx.typeOn(d) === 'REST' || habits >= 3;
       if (ok) { run++; best = Math.max(best, run); } else if (d !== today) run = 0;
       d = ctx.addDays(d, 1);
     }
@@ -102,7 +109,7 @@ const SYS = (() => {
     { id: 'boss4', n: 'Azote de jefes', d: 'Derrota a 4 jefes', icon: 'skull', t: c => c.bosses >= 4 },
     { id: 'pr1', n: 'Rompe-límites', d: 'Sube de carga por primera vez', icon: 'up', t: c => c.loadUps >= 1 },
     { id: 'pr10', n: 'Más allá', d: 'Sube de carga 10 veces', icon: 'up', t: c => c.loadUps >= 10 },
-    { id: 'water7', n: 'Río interior', d: '7 días con 8 vasos de agua', icon: 'water', t: c => c.waterDays >= 7 },
+    { id: 'week4', n: 'Disciplina de hierro', d: '4 semanas perfectas', icon: 'star', t: c => c.perfectWeeks >= 4 },
     { id: 'streak7', n: 'Llama viva', d: 'Racha de 7 días', icon: 'flame', t: c => c.best >= 7 },
     { id: 'streak30', n: 'Fuego eterno', d: 'Racha de 30 días', icon: 'flame', t: c => c.best >= 30 },
     { id: 'scale', n: 'Ojo del Sistema', d: '12 pesajes registrados', icon: 'eye', t: c => c.weighs >= 12 },
@@ -137,7 +144,7 @@ const SYS = (() => {
     const stats = {
       FUE: 10 + strength + 2 * lu,
       RES: 10 + 2 * cardio + Math.floor(strength / 2),
-      VIT: 10 + Math.floor((hab + waterDays * 2) / 3),
+      VIT: 10 + Math.floor((hab + waterDays * 2) / 3) + Object.values(S.body || {}).filter(b => b.w).length + 2 * Object.values(((S.sys || {}).claims) || {}).filter(c => c.rest).length,
       DIS: 10 + st.best + Math.floor(claimedCount / 3),
     };
     const weeks = {}; ss.forEach(s => { (weeks[s.week] = weeks[s.week] || new Set()).add(s.type); });
