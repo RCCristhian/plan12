@@ -10,16 +10,16 @@
 <meta name="description" content="StatUp: entrena como en un anime shonen. Misiones, rangos de E a S, jefes semanales y rivales.">
 <meta name="theme-color" content="#05070F">
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-11-30m">
+<link rel="manifest" href="manifest.json?v=2026-11-30o">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-11-30m">
-<link rel="stylesheet" href="pin.css?v=2026-11-30m">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-11-30m">
+<meta name="statup-build" content="2026-11-30o">
+<link rel="stylesheet" href="pin.css?v=2026-11-30o">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-11-30o">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -643,6 +643,17 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
 .sndbtn{min-width:44px;padding:6px 10px;display:inline-grid;place-items:center}
 .sndbtn[aria-pressed="true"]{color:var(--bad);border-color:rgba(255,77,109,.5)}
 .sess-h .ttl{min-width:0;flex:1}
+
+/* ilustraciones de ejercicios: alterna inicio y final con un fundido suave */
+.artanim{position:relative;display:block;width:100%;height:100%;overflow:hidden;border-radius:10px;background:#0B1224}
+.artanim img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.artanim img.b{opacity:0}
+@media (prefers-reduced-motion: no-preference){.artanim img.b{animation:artflip 2.8s ease-in-out infinite}}
+@keyframes artflip{0%,30%{opacity:0}45%,80%{opacity:1}95%,100%{opacity:0}}
+.thumb:has(.artanim){width:96px;height:96px}
+.tthumb:has(.artanim){width:64px;height:64px}
+.excard .v:has(.artanim){aspect-ratio:1/1}
+.bigviz.isart{aspect-ratio:1/1;max-height:min(70vh,520px);margin:0 auto;width:100%}
 @media (prefers-reduced-motion: reduce){.fx-rays,.avatar::before,.flame .ico,.boss .bi,.vs .mid,.claim,.water-t .wave path{animation:none}}
 </style>
 </head>
@@ -685,14 +696,15 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-11-30m"></script>
+<script src="config.js?v=2026-11-30o"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-11-30m"></script>
-<script src="js/catalog.js?v=2026-11-30m"></script>
-<script src="js/figure3d.js?v=2026-11-30m"></script>
-<script src="js/system.js?v=2026-11-30m"></script>
-<script src="js/fx.js?v=2026-11-30m"></script>
-<script src="js/social.js?v=2026-11-30m"></script>
+<script src="pin.js?v=2026-11-30o"></script>
+<script src="js/catalog.js?v=2026-11-30o"></script>
+<script src="js/figure3d.js?v=2026-11-30o"></script>
+<script src="js/system.js?v=2026-11-30o"></script>
+<script src="js/fx.js?v=2026-11-30o"></script>
+<script src="js/art.js?v=2026-11-30o"></script>
+<script src="js/social.js?v=2026-11-30o"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -724,7 +736,9 @@ const weekAnchor=()=>{const st=S.profile.start;return st?addDays(st,-dowIdx(st))
 /* =========================================================
    2-3. Animaciones (js/figure3d.js) y catálogo (js/catalog.js)
    ========================================================= */
-const animSvg=(id,view)=>FIG.svg(id,view||(id==='sideplank'?'f':'q'));
+const hasArt=id=>typeof ART!=='undefined'&&ART.has(id);
+const artHTML=id=>`<span class="artanim"><img src="art/${id}_a.webp?v=1" alt="" loading="lazy" decoding="async"><img class="b" src="art/${id}_b.webp?v=1" alt="" loading="lazy" decoding="async"></span>`;
+const animSvg=(id,view)=>hasArt(id)&&(!view||view==='art')?artHTML(id):FIG.svg(id,view&&view!=='art'?view:(id==='sideplank'?'f':'q'));
 const mountAnims=root=>FIG.mount(root||document);
 const VIEW_NAMES=[['q','3/4'],['s','Lado'],['f','Frente'],['b','Espalda']];
 
@@ -1828,8 +1842,8 @@ function renderEjercicios(){
 function exDetailHTML(id,ctx){
   const e=EX[id],st=exState(id);const opts=loadOptions(id,st);
   let h=`<div class="row between"><h2>${esc(e.n)}</h2><button class="btn sm" data-act="modal-close">Cerrar</button></div>
-  <div class="bigviz">${animSvg(e.anim,UI.figView||(e.anim==='sideplank'?'f':'q'))}</div>
-  <div class="seg" role="group" aria-label="Vista">${VIEW_NAMES.map(([v,l])=>`<button data-act="fig-view" data-v="${v}" aria-pressed="${(UI.figView||(e.anim==='sideplank'?'f':'q'))===v}">${l}</button>`).join('')}</div>
+  ${(()=>{const dv=hasArt(e.anim)?'art':(e.anim==='sideplank'?'f':'q');let v=UI.figView||dv;if(v==='art'&&!hasArt(e.anim))v=dv;const vs=(hasArt(e.anim)?[['art','Dibujo']]:[]).concat(VIEW_NAMES);
+  return `<div class="bigviz ${v==='art'?'isart':''}">${animSvg(e.anim,v)}</div><div class="seg" role="group" aria-label="Vista">${vs.map(([x,l])=>`<button data-act="fig-view" data-v="${x}" aria-pressed="${v===x}">${l}</button>`).join('')}</div>`;})()}
   <p class="small"><b>Músculos:</b> ${esc(e.m)}</p>
   <div><span class="lbl">Técnica</span><ul class="cues" style="margin-top:6px">${e.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>
   <div><span class="lbl">Errores comunes</span><ul class="cues" style="margin-top:6px">${e.err.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>
@@ -2064,9 +2078,9 @@ document.addEventListener('click',e=>{
     case 'replace-draft':S.draft=null;UI.modal=null;openSession(b.dataset.type);break;
     case 'sess-close':if(d&&d.stage==='result'){S.draft=null;persist('draft');closeSession();UI.view='hoy';location.hash='hoy';render();break;}closeSession();break;
     case 'open-sess':UI.modal={kind:'sess',id:b.dataset.id};UI.confirmDel=null;renderModal();break;
-    case 'modal-close':UI.modal=null;renderModal();break;
+    case 'modal-close':UI.modal=(UI.modal&&UI.modal.back)||null;renderModal();break;
     case 'tech':UI.modal={kind:'ex',id:b.dataset.id,ctx:'sess'};renderModal();break;
-    case 'ex-detail':UI.modal={kind:'ex',id:b.dataset.id};renderModal();break;
+    case 'ex-detail':{const pv=UI.modal&&UI.modal.kind!=='ex'?UI.modal:(UI.modal&&UI.modal.back)||null;UI.modal={kind:'ex',id:b.dataset.id,back:pv};renderModal();const sh=document.querySelector('.modal .sheet');if(sh)sh.scrollTop=0;break;}
     case 'habit':{const t=todayStr();const h=S.habits[t]=S.habits[t]||{};h[b.dataset.k]=!h[b.dataset.k];persist();if(h[b.dataset.k]){gainFx(b,8);beep(988,.08);}keepScrollHome();sysCheck();break;}
     case 'prot':{const t=todayStr();const h=S.habits[t]=S.habits[t]||{};const tgt=SYS.protTarget(S);const prev=SYS.protG(S,h);const nx=b.dataset.d==='full'?Math.max(prev,tgt):Math.max(0,Math.min(400,prev+(+b.dataset.d)));h.protG=nx;delete h.prot;persist();
       if(nx>prev){FX.float(b,`+${nx-prev} g`,'gold');if(prev<tgt&&nx>=tgt){gainFx(b,8);beep(1175,.12);FX.system('Misión cumplida','Combustible completo: '+tgt+' g de proteína');}}keepScrollHome();sysCheck();break;}
