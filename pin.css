@@ -63,3 +63,5 @@
 #pin-lock svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.2; }
 #pin-lock .pin-done svg { stroke-width: 3; }
 #pin-lock.ok .pin-done { color: var(--pin-ok); background: rgba(52,199,89,.14); }
+#pin-lock.ok .pin-box { border-color: var(--pin-ok); box-shadow: 0 0 0 2px rgba(52,199,89,.14), 0 0 16px rgba(52,199,89,.35); }
+#pin-lock.ok .pin-lines line { stroke: var(--pin-ok); }

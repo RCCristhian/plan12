@@ -102,6 +102,9 @@ const Pin = (() => {
           root.classList.add('grid'); place(GRID);                       // 1. cuadrado con líneas
           await wait(800);
           root.classList.add('merge'); place(boxes.map(() => CENTER));   // 2. se funden en una
+          root.classList.add('ok');                                    //    y pasan a verde al juntarse
+          root.querySelector('.pin-title').textContent = o.successTitle || 'Verificado con éxito';
+          root.querySelector('.pin-sub').textContent = o.successText || 'Tu código es correcto.';
           await wait(200);
           root.classList.add('burst');                                   // 3. ✓ y partículas
           root.querySelector('.pin-burst').innerHTML = Array.from({ length: 36 }, () => {
