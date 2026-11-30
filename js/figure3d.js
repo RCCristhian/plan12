@@ -179,27 +179,39 @@ const FIG = (() => {
   function bodyPrims(B, out) {
     const k = ST.k, F = ST.fat, M = ST.mus;
     const leg = 1 + .62 * F + .14 * M, shin = 1 + .16 * F + .06 * M, arm = 1 + .35 * F + .45 * M, fore = 1 + .2 * F + .22 * M;
+    const unit = (a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], n = Math.hypot(...d) || 1; return d.map(v => v / n); };
+    // Piernas: cada pierna es una sola silueta (muslo, pantalón, gemelo, espinilla y zapatilla)
     for (const i of [1, 2]) {
-      const P = B['P' + i], K = B['K' + i], A = B['A' + i], T = B['T' + i];
-      out.push({ t: 'cap', a: P, b: K, ra: 6.8 * k * leg, rb: 5.2 * k * leg, c: 'tights', side: i });
-      out.push({ t: 'cap', a: P, b: mix(P, K, .5), ra: 7.6 * k * leg, rb: 6.9 * k * leg, c: 'short', side: i, bias: .6 });
-      out.push({ t: 'cap', a: K, b: A, ra: 5.1 * k * shin, rb: 3.6 * k * shin, c: 'tights', side: i });
-      out.push({ t: 'cap', a: A, b: T, ra: 3.9 * k, rb: 3.1 * k, c: 'shoe', side: i, bias: .3 });
+      const P = B['P' + i], K = B['K' + i], A = B['A' + i], T = B['T' + i], g = 'leg' + i;
+      out.push({ t: 'cap', a: P, b: K, ra: 6.9 * k * leg, rb: 4.6 * k * leg, c: 'tights', side: i, g });
+      out.push({ t: 'cap', a: mix(P, K, .15), b: mix(P, K, .62), ra: 7.2 * k * leg, rb: 5.9 * k * leg, c: 'tights', side: i, g });
+      out.push({ t: 'cap', a: P, b: mix(P, K, .4), ra: 7.4 * k * leg, rb: 6.6 * k * leg, c: 'short', side: i, g });
+      out.push({ t: 'cap', a: K, b: A, ra: 4.5 * k * shin, rb: 2.8 * k * shin, c: 'tights', side: i, g });
+      out.push({ t: 'cap', a: mix(K, A, .1), b: mix(K, A, .5), ra: 5.2 * k * shin, rb: 4.1 * k * shin, c: 'tights', side: i, g });
+      const td = unit(A, T);
+      out.push({ t: 'cap', a: p3(A, [0, -.6, 0]), b: p3(T, td.map(v => v * .6)), ra: 3.7 * k, rb: 2.6 * k, c: 'shoe', side: i, g });
     }
-    out.push({ t: 'poly', p: [B.R1, B.R2, B.P2, B.P1], c: 'shirt' });
-    out.push({ t: 'cap', a: B.H, b: B.S, ra: 9.6 * k * (1 + .95 * F), rb: 10.6 * k * (1 + .3 * F + .18 * M), c: 'shirt', bias: .1 });
-    if (F > .08) { const fw3 = [B.f[0] * (1.5 + 9 * F), B.f[1] * (1.5 + 9 * F), 0]; out.push({ t: 'cap', a: p3(mix(B.H, B.S, .18), fw3), b: p3(mix(B.H, B.S, .5), fw3.map(v => v * .55)), ra: 8 * k * (.55 + 1.1 * F), rb: 6.5 * k * (.5 + .9 * F), c: 'shirt', bias: .15 }); }
-    out.push({ t: 'cap', a: B.R1, b: B.R2, ra: 6.4 * k * (1 + .28 * M + .12 * F), rb: 6.4 * k * (1 + .28 * M + .12 * F), c: 'shirt', bias: .1 });
-    out.push({ t: 'cap', a: B.P1, b: B.P2, ra: 7.8 * k * (1 + .6 * F), rb: 7.8 * k * (1 + .6 * F), c: 'short', bias: .2 });
-    out.push({ t: 'cap', a: B.H, b: mix(B.H, B.S, .22), ra: 10 * k * (1 + .8 * F), rb: 10 * k * (1 + .8 * F), c: 'short', bias: .25 });
-    out.push({ t: 'cap', a: B.S, b: mix(B.S, B.Hd, .5), ra: 4.2 * k * (1 + .3 * F + .2 * M), rb: 4 * k * (1 + .3 * F), c: 'skin', bias: .15 });
+    // Torso: forma en V (hombros, pecho, cintura) en una sola silueta
+    const tg = 'torso', chest = 1 + .3 * F + .18 * M;
+    out.push({ t: 'poly', p: [B.R1, B.R2, B.P2, B.P1], c: 'shirt', g: tg });
+    out.push({ t: 'cap', a: mix(B.H, B.S, .34), b: mix(B.H, B.S, .72), ra: 8.2 * k * (1 + .7 * F), rb: 10.2 * k * chest, c: 'shirt', g: tg });
+    out.push({ t: 'cap', a: mix(B.H, B.S, .7), b: B.S, ra: 10.2 * k * chest, rb: 8.4 * k * chest, c: 'shirt', g: tg });
+    out.push({ t: 'cap', a: B.R1, b: B.R2, ra: 6 * k * (1 + .28 * M + .12 * F), rb: 6 * k * (1 + .28 * M + .12 * F), c: 'shirt', g: tg });
+    if (F > .35) { const fwd = [B.f[0] * 3 * F, B.f[1] * 3 * F, 0]; out.push({ t: 'cap', a: p3(mix(B.H, B.S, .3), fwd), b: p3(mix(B.H, B.S, .5), fwd), ra: 8 * k * (1 + .8 * F), rb: 7.6 * k * (1 + .6 * F), c: 'shirt', g: tg }); }
+    { const dn = unit(B.S, B.H), lat = unit(B.P2, B.P1), wF = 1 + .5 * F; const lo = (P, sg) => p3(P, [dn[0] * 4 + lat[0] * sg * 2.6 * wF, dn[1] * 4 + lat[1] * sg * 2.6 * wF, dn[2] * 4 + lat[2] * sg * 2.6 * wF]);
+      out.push({ t: 'poly', p: [mix(B.P1, B.R1, .16), mix(B.P2, B.R2, .16), lo(B.P2, -1), lo(B.P1, 1)], c: 'short', g: tg }); }
+    out.push({ t: 'cap', a: B.S, b: mix(B.S, B.Hd, .55), ra: 3.8 * k * (1 + .3 * F + .25 * M), rb: 3.4 * k * (1 + .3 * F), c: 'skin', bias: .15 });
     out.push({ t: 'head', p: B.Hd, f: B.f, s: B.S, bias: .2 });
+    // Brazos: deltoide, bíceps, antebrazo y mano en una sola silueta
     for (const i of [1, 2]) {
-      const R = B['R' + i], E = B['E' + i], W = B['W' + i];
-      out.push({ t: 'cap', a: R, b: E, ra: 4.9 * k * arm, rb: 3.9 * k * arm, c: 'shirt', side: i, arm: 1 });
-      out.push({ t: 'cap', a: R, b: mix(R, E, .45), ra: 5.8 * k * arm, rb: 5.1 * k * arm, c: 'shirt', side: i, arm: 1, bias: .4 });
-      out.push({ t: 'cap', a: E, b: W, ra: 3.9 * k * fore, rb: 3 * k * fore, c: 'shirt', side: i, arm: 1, bias: .1 });
-      out.push({ t: 'circ', p: W, r: 3.7, c: 'skin', side: i, arm: 1, bias: .5 });
+      const R = B['R' + i], E = B['E' + i], W = B['W' + i], g = 'arm' + i;
+      out.push({ t: 'cap', a: R, b: mix(R, E, .38), ra: 5.1 * k * arm, rb: 4.3 * k * arm, c: 'shirt', side: i, g });
+      out.push({ t: 'cap', a: R, b: E, ra: 4.2 * k * arm, rb: 3.1 * k * arm, c: 'shirt', side: i, g });
+      out.push({ t: 'cap', a: mix(R, E, .3), b: mix(R, E, .8), ra: 4 * k * arm, rb: 3.5 * k * arm, c: 'shirt', side: i, g });
+      out.push({ t: 'cap', a: E, b: W, ra: 3.6 * k * fore, rb: 2.3 * k * fore, c: 'shirt', side: i, g });
+      out.push({ t: 'cap', a: mix(E, W, .08), b: mix(E, W, .5), ra: 3.9 * k * fore, rb: 3.2 * k * fore, c: 'shirt', side: i, g });
+      const hd = unit(E, W);
+      out.push({ t: 'cap', a: p3(W, hd.map(v => -.4)), b: p3(W, hd.map(v => v * 3.2)), ra: 2.5 * k, rb: 2.1 * k, c: 'skin', side: i, g, hand: 1 });
     }
   }
 
@@ -233,7 +245,7 @@ const FIG = (() => {
     for (const q of prims) {
       let cls = q.c; if (q.side && farSide[q.side] && ['skin', 'shirt', 'short', 'tights'].includes(cls)) cls += 'F';
       const bias = q.bias || 0;
-      if (q.t === 'cap') { const a = proj(q.a, C), b = proj(q.b, C); out.push({ t: 'cap', a, b, ra: q.ra, rb: q.rb, c: cls, d: (a[2] + b[2]) / 2 + bias }); }
+      if (q.t === 'cap') { const a = proj(q.a, C), b = proj(q.b, C); out.push({ t: 'cap', a, b, ra: q.ra, rb: q.rb, c: cls, d: (a[2] + b[2]) / 2 + bias, g: q.g }); }
       else if (q.t === 'circ') { const c = proj(q.p, C); out.push({ t: 'circ', c, r: q.r, cls, d: c[2] + bias }); }
       else if (q.t === 'head') {
         const c = proj(q.p, C), fa = proj(p3(q.p, [q.f[0] * 10, q.f[1] * 10, q.f[2] * 10]), C);
@@ -244,7 +256,7 @@ const FIG = (() => {
         out.push({ t: 'head', c, fx, fy, fz, ux, uy, d: c[2] + bias });
       }
       else if (q.t === 'disc') { const c = proj(q.p, C); const rx = Math.max(q.w ? q.w / 2 : 1.6, q.r * Math.abs(C.c)); out.push({ t: 'ell', c, rx, ry: q.r, cls, d: c[2] + bias }); }
-      else if (q.t === 'poly') { const p = q.p.map(v => proj(v, C)); out.push({ t: 'poly', p, cls, d: p.reduce((s, v) => s + v[2], 0) / p.length + bias - .3 }); }
+      else if (q.t === 'poly') { const p = q.p.map(v => proj(v, C)); out.push({ t: 'poly', p, cls, d: p.reduce((s, v) => s + v[2], 0) / p.length + bias - .3, g: q.g }); }
       else if (q.t === 'box') {
         const [a, b] = [q.a, q.b]; const cs = [];
         for (const x of [a[0], b[0]]) for (const y of [a[1], b[1]]) for (const z of [a[2], b[2]]) cs.push(proj([x, y, z], C));
@@ -253,7 +265,11 @@ const FIG = (() => {
         out.push({ t: 'box', p: hull(cs), top, cls, d: (dmax + dmin) / 2 + bias - 1 });
       }
     }
-    return out;
+    // Agrupa las piezas de cada brazo, pierna y torso en una sola silueta (sin líneas internas)
+    const groups = {}, res = [];
+    for (const q of out) { if (q.g) (groups[q.g] = groups[q.g] || []).push(q); else res.push(q); }
+    for (const g in groups) { const it = groups[g]; const av = it.reduce((s, q) => s + q.d, 0) / it.length; const d = g === 'torso' ? av : g.startsWith("leg") ? Math.max(it[0].a[2] - 1.2, it[0].b[2] - 9) : Math.max(av + .6, Math.max(...it.map(q => q.d)) - .6); res.push({ t: 'grp', items: it, d }); }
+    return res;
   }
   /* Cabeza estilo anime: pelo en punta orientado según la vista y ojos grandes */
   function headSVG(q) {
@@ -306,10 +322,16 @@ const FIG = (() => {
     s += `<path d="M${pts.map(p => f1(p[0]) + ',' + f1(p[1])).join('L')}Z" class="hair"/>`;
     return s;
   }
+  function el(q) {
+    if (q.t === 'cap') return `<path d="${capPath(q.a, q.b, q.ra, q.rb)}" class="${q.c || q.cls}"/>`;
+    if (q.t === 'poly') return `<polygon points="${q.p.map(v => f1(v[0]) + ',' + f1(v[1])).join(' ')}" class="${q.cls || q.c}"/>`;
+    return '';
+  }
   function draw(list) {
     list.sort((a, b) => a.d - b.d);
     let s = '';
     for (const q of list) {
+      if (q.t === 'grp') { const parts = q.items.map(el).join(''); s += `<g class="sil"><g class="ol">${parts}</g><g class="fl">${parts}</g></g>`; continue; }
       if (q.t === 'cap') s += `<path d="${capPath(q.a, q.b, q.ra, q.rb)}" class="${q.c || q.cls}"/>`;
       else if (q.t === 'circ') s += `<circle cx="${f1(q.c[0])}" cy="${f1(q.c[1])}" r="${q.r}" class="${q.cls}"/>`;
       else if (q.t === 'head') s += headSVG(q);
@@ -353,7 +375,7 @@ const FIG = (() => {
     for (let i = 0; i < n; i++) for (const k of [0, .5]) {
       const p = k ? lerp(A.k[i], A.k[(i + 1) % n], .5) : A.k[i];
       const { B, prims } = prims3(A, p);
-      for (const q of project(prims, C, B)) {
+      for (const q0 of project(prims, C, B)) for (const q of (q0.t === 'grp' ? q0.items : [q0])) {
         if (q.t === 'cap') { ptb(q.a[0], q.a[1], q.ra); ptb(q.b[0], q.b[1], q.rb); }
         else if (q.t === 'circ') ptb(q.c[0], q.c[1], q.r);
         else if (q.t === 'ell') { ptb(q.c[0] - q.rx, q.c[1] - q.ry); ptb(q.c[0] + q.rx, q.c[1] + q.ry); }

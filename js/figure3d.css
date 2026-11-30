@@ -1,6 +1,6 @@
 /* StatUp: figura estilo anime (cel-shading con contorno) y equipo. Tema oscuro fijo. */
 :root{
-  --skin:#F2C29B;--skinF:#D9A07A;--shirt:#22306A;--shirtF:#1A2552;--trim:#3EC6FF;--short:#090B14;--shortF:#06070E;--tights:#1C2550;--tightsF:#151C40;
+  --skin:#F2C29B;--skinF:#D9A07A;--shirt:#22306A;--shirtF:#1A2552;--trim:#3EC6FF;--short:#1A2038;--shortF:#121729;--tights:#1C2550;--tightsF:#151C40;
   --shoe:#F4F7FF;--hair:#141428;--outline:#05070F;--eye:#0B1030;--eyehl:#FFFFFF;
   --m-metal:#B9C6D8;--m-plate:#24345C;--m-hub:#B9C6D8;--m-frame:#55657F;--m-frame-top:#6F82A0;--m-pad:#2A3352;--m-pad-top:#3A466B;--m-cable:#8FA6C6;--floor:rgba(62,198,255,.16)}
 svg.fig{filter:drop-shadow(0 0 1.4px rgba(62,198,255,.55))}
@@ -16,3 +16,6 @@ svg.fig .m-hub{fill:var(--m-hub);stroke:none} svg.fig .m-frame{fill:var(--m-fram
 svg.fig .m-pad{fill:var(--m-pad)} svg.fig .m-pad-top{fill:var(--m-pad-top)} svg.fig .m-cable{fill:var(--m-cable);stroke:none}
 svg.fig .m-metal-top,svg.fig .m-plate-top{fill:var(--m-metal)}
 svg.fig .floor{fill:var(--floor);stroke:none}
+svg.fig .sil .ol *{fill:var(--outline)!important;stroke:var(--outline)!important;stroke-width:2.1!important}
+svg.fig .sil .fl *{stroke:none!important}
+svg.fig .sil .fl .shirt,svg.fig .sil .fl .shirtF{stroke:none!important}
