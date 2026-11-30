@@ -16,4 +16,5 @@ for (y0,y1),name in zip(rows,names):
         w=480; h=round(c.size[1]*w/c.size[0])
         c=c.resize((w,h),Image.LANCZOS)
         c.save(os.path.join(out,f'{name}_{suf}.webp'),'WEBP',quality=80,method=6)
+import subprocess;subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'square.py')]+[os.path.join(out,f'{n}_{s}.webp') for n in names for s in 'ab'])
 print('ok',[f'{n}_a/b' for n in names])
