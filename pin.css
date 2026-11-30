@@ -60,3 +60,6 @@
 @keyframes pin-shake { 20%, 60% { translate: -7px 0; } 40%, 80% { translate: 7px 0; } }
 @media (max-width: 340px) { .pin-card { padding-inline: 12px; } }
 
+#pin-lock svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.2; }
+#pin-lock .pin-done svg { stroke-width: 3; }
+#pin-lock.ok .pin-done { color: var(--pin-ok); background: rgba(52,199,89,.14); }
