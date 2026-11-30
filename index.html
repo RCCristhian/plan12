@@ -10,16 +10,16 @@
 <meta name="description" content="StatUp: entrena como en un anime shonen. Misiones, rangos de E a S, jefes semanales y rivales.">
 <meta name="theme-color" content="#05070F">
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-11-30c">
+<link rel="manifest" href="manifest.json?v=2026-11-30d">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-11-30c">
-<link rel="stylesheet" href="pin.css?v=2026-11-30c">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-11-30c">
+<meta name="statup-build" content="2026-11-30d">
+<link rel="stylesheet" href="pin.css?v=2026-11-30d">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-11-30d">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -676,14 +676,14 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-11-30c"></script>
+<script src="config.js?v=2026-11-30d"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-11-30c"></script>
-<script src="js/catalog.js?v=2026-11-30c"></script>
-<script src="js/figure3d.js?v=2026-11-30c"></script>
-<script src="js/system.js?v=2026-11-30c"></script>
-<script src="js/fx.js?v=2026-11-30c"></script>
-<script src="js/social.js?v=2026-11-30c"></script>
+<script src="pin.js?v=2026-11-30d"></script>
+<script src="js/catalog.js?v=2026-11-30d"></script>
+<script src="js/figure3d.js?v=2026-11-30d"></script>
+<script src="js/system.js?v=2026-11-30d"></script>
+<script src="js/fx.js?v=2026-11-30d"></script>
+<script src="js/social.js?v=2026-11-30d"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1495,7 +1495,17 @@ function avatarHTML(size,id,lk){const a=AURAS[S.sys.aura]||AURAS.cyan;const av=i
 function faceSm(av,lk){return avImg(AVATARS[av]?av:'h1',lk||null,'class="facesm" alt=""');}
 function rankBadge(r,sm){const R=SYS.RANKS.find(x=>x.r===r)||SYS.RANKS[0];return `<span class="rankb ${sm?'sm':''}" style="--rc:${R.c}" title="Rango ${R.r}">${R.r}</span>`;}
 let pubT=null;
+/* Las misiones cumplidas se cobran solas (sin tocar nada) */
+function autoClaim(silent){if(!S.profile||!S.profile.start||!S.sys)return false;const t=todayStr();const dm=SYS.dailyMissions(S,t,SCTX);
+  S.sys.claims=S.sys.claims||{};const c=Object.assign({},S.sys.claims[t]||{});const got=dm.list.filter(x=>x.done&&!c[x.id]);got.forEach(x=>{c[x.id]=x.xp;});
+  const chest=dm.list.length&&dm.list.every(x=>x.done)&&!c._all?dm.bonusXP:0;if(chest)c._all=chest;
+  if(!got.length&&!chest)return false;S.sys.claims[t]=c;persist();
+  if(!silent){if(got.length){FX.system(got.length>1?'Misiones cumplidas':'Misión cumplida',got.map(x=>`${esc(x.n)} +${x.xp} XP`).join(' · '),'gold');beep(1046,.12);}
+    if(chest)setTimeout(()=>FX.chest('Cofre diario',`+${chest} XP · +${Math.floor(chest/4)} oro`),got.length?1200:0);}
+  if(!UI.inSession&&UI.view==='hoy'&&document.getElementById('missions'))setTimeout(()=>{if(!UI.inSession&&UI.view==='hoy')keepScrollHome();},50);
+  return true;}
 function sysCheck(silent){
+  autoClaim(silent);
   const m=me();const prevLv=S.sys.lv,prevRank=S.sys.rank;let changed=false;
   const nowAch={};m.ach.filter(a=>a.got).forEach(a=>{nowAch[a.id]=true;});
   if(prevLv==null){S.sys.lv=m.level;S.sys.rank=m.rank.r;m.ach.filter(a=>a.got&&!S.sys.ach[a.id]).forEach(a=>{S.sys.ach[a.id]=todayStr();});persist();return m;}
@@ -1537,9 +1547,9 @@ function renderMissions(){
   const done=dm.list.filter(x=>x.done).length;
   return `<section class="card stack" id="missions"><div class="row between"><span class="lbl">Misiones diarias</span><span class="chip ${dm.allDone?'ok':''}">${done}/${dm.list.length}</span></div>
   <div>${dm.list.map(x=>`<div class="mission ${x.done?'done':''}" id="m-${x.id}"><span class="mi">${FX.icon(x.icon)}</span><span style="min-width:0"><b>${esc(x.n)}</b><small>${esc(x.d)}</small>${x.prog!=null?`<div class="mbar ${x.done?'full':''}"><i style="width:${Math.round(x.prog*100)}%"></i></div>`:''}</span>
-    ${x.claimed?`<span class="chip ok">✓</span>`:x.done?`<button class="btn sm gold claim" data-act="claim" data-k="${x.id}" data-xp="${x.xp}">+${x.xp} XP</button>`:`<span class="xp">+${x.xp} XP</span>`}
+    ${x.claimed?`<span class="chip ok">✓ +${x.xp} XP</span>`:`<span class="xp">+${x.xp} XP</span>`}
 </div>`).join('')}</div>
-  ${dm.allDone&&!dm.bonusClaimed?`<button class="btn gold block claim" data-act="claim" data-k="_all" data-xp="${dm.bonusXP}">${FX.icon('chest')} Abrir cofre diario (+${dm.bonusXP} XP)</button>`:dm.bonusClaimed?`<p class="small muted">Cofre diario abierto. Vuelve mañana, cazador.</p>`:`<p class="small muted">Completa todas para abrir el cofre diario.</p>`}</section>`;
+  ${dm.bonusClaimed?`<p class="small muted">${FX.icon('chest')} Cofre diario abierto (+${dm.bonusXP} XP). Vuelve mañana, cazador.</p>`:`<p class="small muted">Se cumplen solas al terminar tu sesión. Complétalas todas para abrir el cofre diario (+${dm.bonusXP} XP).</p>`}</section>`;
 }
 function dayModal(d){
   const t=todayStr(),w=weekOf(d),ty=typeOn(d),P=PLAN[ty]||{n:ty},past=d<t;
