@@ -17,8 +17,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="pin.css">
-<link rel="stylesheet" href="js/figure3d.css">
+<meta name="statup-build" content="2026-11-30a">
+<link rel="stylesheet" href="pin.css?v=2026-11-30a">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-11-30a">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -594,14 +595,30 @@ td .locmk{position:static;transform:none;margin-left:2px;font-size:8px}
   </div>
 </div>
 
-<script src="config.js"></script>
+<script>
+/* Actualización: si hay una versión nueva publicada, recarga sin usar la copia guardada */
+(function(){
+  const cur=()=>(document.querySelector('meta[name="statup-build"]')||{}).content||'';
+  function check(){
+    if(typeof UI!=='undefined'&&UI.inSession)return;
+    fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+      const m=/name="statup-build" content="([^"]+)"/.exec(t);if(!m||m[1]===cur())return;
+      try{const k='statup-upd-'+m[1];if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}
+      location.replace(location.pathname+'?b='+encodeURIComponent(m[1])+location.hash);
+    }).catch(()=>{});
+  }
+  check();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
+})();
+</script>
+<script src="config.js?v=2026-11-30a"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js"></script>
-<script src="js/catalog.js"></script>
-<script src="js/figure3d.js"></script>
-<script src="js/system.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/social.js"></script>
+<script src="pin.js?v=2026-11-30a"></script>
+<script src="js/catalog.js?v=2026-11-30a"></script>
+<script src="js/figure3d.js?v=2026-11-30a"></script>
+<script src="js/system.js?v=2026-11-30a"></script>
+<script src="js/fx.js?v=2026-11-30a"></script>
+<script src="js/social.js?v=2026-11-30a"></script>
 <script>
 "use strict";
 /* =========================================================
