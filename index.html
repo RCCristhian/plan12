@@ -10,16 +10,16 @@
 <meta name="description" content="StatUp: entrena como en un anime shonen. Misiones, rangos de E a S, jefes semanales y rivales.">
 <meta name="theme-color" content="#05070F">
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-11-30w">
+<link rel="manifest" href="manifest.json?v=2026-11-30x">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-11-30w">
-<link rel="stylesheet" href="pin.css?v=2026-11-30w">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-11-30w">
+<meta name="statup-build" content="2026-11-30x">
+<link rel="stylesheet" href="pin.css?v=2026-11-30x">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-11-30x">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -654,6 +654,15 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
 .tthumb:has(.artanim){width:64px;height:64px}
 .excard .v:has(.artanim){aspect-ratio:1/1}
 .bigviz.isart{aspect-ratio:1/1;max-height:min(70vh,520px);margin:0 auto;width:100%}
+
+.fwk{border:1px solid rgba(62,198,255,.2);border-radius:12px;padding:8px 10px;background:rgba(10,17,36,.6)}
+.fwk summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px}
+.fwk summary b{display:block}.fwk summary small{display:block}
+.fwk-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.fwk-ex{display:flex;gap:10px;align-items:center}
+.fwk-ex small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.fwk-ex .tthumb{width:52px;height:52px}
+.trained{color:var(--ok);font-weight:600}
 @media (prefers-reduced-motion: reduce){.fx-rays,.avatar::before,.flame .ico,.boss .bi,.vs .mid,.claim,.water-t .wave path{animation:none}}
 </style>
 </head>
@@ -696,15 +705,15 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-11-30w"></script>
+<script src="config.js?v=2026-11-30x"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-11-30w"></script>
-<script src="js/catalog.js?v=2026-11-30w"></script>
-<script src="js/figure3d.js?v=2026-11-30w"></script>
-<script src="js/system.js?v=2026-11-30w"></script>
-<script src="js/fx.js?v=2026-11-30w"></script>
-<script src="js/art.js?v=2026-11-30w"></script>
-<script src="js/social.js?v=2026-11-30w"></script>
+<script src="pin.js?v=2026-11-30x"></script>
+<script src="js/catalog.js?v=2026-11-30x"></script>
+<script src="js/figure3d.js?v=2026-11-30x"></script>
+<script src="js/system.js?v=2026-11-30x"></script>
+<script src="js/fx.js?v=2026-11-30x"></script>
+<script src="js/art.js?v=2026-11-30x"></script>
+<script src="js/social.js?v=2026-11-30x"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1554,7 +1563,7 @@ function sysCheck(silent){
   if(m.level>prevLv){S.sys.lv=m.level;changed=true;if(!silent){beep(660,.12);setTimeout(()=>beep(880,.12),120);setTimeout(()=>beep(1175,.3),240);FX.levelUp(m.level,m.rank).then(()=>{if(RANK_ORDER.indexOf(m.rank.r)>RANK_ORDER.indexOf(prevRank||'E'))FX.rankUp(m.rank);});}}
   if(m.rank.r!==prevRank){S.sys.rank=m.rank.r;changed=true;}
   if(changed)persist();
-  clearTimeout(pubT);pubT=setTimeout(()=>{if(SOCIAL.ok())SOCIAL.publish(Object.assign(SYS.card(S,SCTX,me()),{avatar:curAvatar()}));},1500);
+  clearTimeout(pubT);pubT=setTimeout(()=>{if(SOCIAL.ok())SOCIAL.publish(myCardData());},1500);
   return m;
 }
 function gainFx(el,xp,gold){if(xp)FX.float(el,`+${xp} XP`);if(gold)setTimeout(()=>FX.float(el,`+${gold} oro`,'gold'),200);FX.burst(el);}
@@ -1564,7 +1573,22 @@ function rivalData(){
   const c=SOCIAL.cache;const f=c&&c.friends.find(x=>x.user_id===r);if(!f)return null;const k=f.profile.card||{};
   return Object.assign({id:r,name:f.profile.display_name||k.name||'Rival'},k);
 }
-function myCardData(){const m=me();return Object.assign(SYS.card(S,SCTX,m),{name:S.sys.name||'Tú',avatar:curAvatar(),look:lookColors()});}
+function recentSessions(n){if(S.profile.shareWorkouts===false)return [];
+  return Object.values(S.sessions).filter(x=>x&&x.date).sort((a,b)=>(b.endedAt||0)-(a.endedAt||0)||(a.date<b.date?1:-1)).slice(0,n||3).map(x=>{
+    const o={d:x.date,ty:x.type,n:(PLAN[x.type]||{}).n||x.type,min:x.endedAt&&x.startedAt?Math.round((x.endedAt-x.startedAt)/60000):null,feel:x.feel||null};
+    if(x.items&&x.items.length)o.items=x.items.map(it=>{const e=EX[it.exId]||{};const ss=(it.sets||[]).filter(z=>z.done&&!z.warm);return {id:it.exId,n:e.n||it.exId,a:e.anim||'',k:e.kind||'',s:ss.map(z=>[+z.load||0,+z.reps||0]),up:!!(it.res&&it.res.verdict==='load_up')};}).filter(it=>it.s.length);
+    if(x.cardio)o.cardio={min:x.cardio.min||null,km:x.cardio.km||null};
+    if(x.cond)o.cond={n:x.cond.n||'',rounds:x.cond.rounds||null};
+    return o;});}
+function myCardData(){const m=me();return Object.assign(SYS.card(S,SCTX,m),{name:S.sys.name||'Tú',avatar:curAvatar(),look:lookColors(),recent:recentSessions(3)});}
+function friendWorkoutsHTML(k){const R=k.recent||[];if(!R.length)return `<p class="small muted">${esc(k.name)} aún no comparte sus entrenos (necesita la app actualizada y entrenar una vez).</p>`;
+  const t=todayStr();const day=d=>d===t?'Hoy':d===addDays(t,-1)?'Ayer':`${DIAS_L[dowIdx(d)]} ${fmtDate(d)}`;
+  const fmtSet=(it,z)=>{const kg=z[0];const reps=it.k==='time'?z[1]+' s':z[1];return (kg>0&&it.k!=='bw'?`${String(kg).replace('.',',')} kg × `:it.k==='bw'&&kg>0?`+${String(kg).replace('.',',')} kg × `:'')+reps;};
+  return R.map((x,i)=>`<details class="fwk" ${i===0?'open':''}><summary><span><b>${esc(day(x.d))} · ${esc(x.n)}</b><small class="muted">${x.items?`${x.items.length} ejercicios · ${x.items.reduce((a,it)=>a+it.s.length,0)} series`:''}${x.min?` · ${x.min} min`:''}${x.feel?` · esfuerzo ${x.feel}/5`:''}</small></span></summary>
+    ${x.items?`<div class="fwk-list">${x.items.map(it=>`<div class="fwk-ex"><span class="tthumb">${hasArt(it.a)||FIG.has(it.a)?animSvg(it.a):''}</span><div style="min-width:0"><b>${esc(it.n)}${it.up?' <span class="chip ok">↑ carga</span>':''}</b><small>${it.s.length} serie${it.s.length>1?'s':''}: ${it.s.map(z=>fmtSet(it,z)).join(' · ')}</small></div></div>`).join('')}</div>`:''}
+    ${x.cardio?`<p class="small">Cardio: ${x.cardio.min||'—'} min${x.cardio.km?` · ${String(x.cardio.km).replace('.',',')} km`:''}</p>`:''}
+    ${x.cond?`<p class="small">${esc(x.cond.n||'Acondicionamiento')}${x.cond.rounds?` · ${x.cond.rounds} rondas`:''}</p>`:''}
+  </details>`).join('');}
 function compareHTML(a,b){
   const rows=[['Nivel',a.level,b.level],['XP',a.xp,b.xp],['Racha',a.streak,b.streak],['Semana',a.weekDone,b.weekDone],['Sesiones',a.total,b.total],['FUE',(a.stats||{}).FUE,(b.stats||{}).FUE],['RES',(a.stats||{}).RES,(b.stats||{}).RES],['VIT',(a.stats||{}).VIT,(b.stats||{}).VIT],['DIS',(a.stats||{}).DIS,(b.stats||{}).DIS]];
   return `<div class="stack" style="gap:8px">${rows.map(([k,x,y])=>{x=+x||0;y=+y||0;const mx=Math.max(1,x,y);return `<div class="cmp"><span class="v l ${x>y?'win':''}">${x.toLocaleString('es')}</span><span class="bl"><i style="width:${x/mx*100}%"></i></span><span class="k">${k}</span><span class="br"><i style="width:${y/mx*100}%"></i></span><span class="v ${y>x?'win':''}">${y.toLocaleString('es')}</span></div>`;}).join('')}</div>`;
@@ -1688,7 +1712,7 @@ function renderAmigos(){
   h+=`<section class="card stack"><span class="lbl">Añadir cazador</span><div class="row" style="flex-wrap:nowrap"><input type="text" id="addq" placeholder="Código SU-XXXXXX o correo" aria-label="Código o correo del amigo"><button class="btn primary" data-act="add-friend">Enviar</button></div><p class="small muted">Comparte tu código para que te añadan.</p></section>`;
   if(c.incoming.length)h+=`<section class="card stack"><span class="lbl">Solicitudes</span>${c.incoming.map(x=>`<div class="fr">${rankBadge((x.profile.card||{}).rank||'E',true)}<span><b>${esc(x.profile.display_name)}</b><br><small>quiere unirse a tu gremio</small></span><span class="row"><button class="btn sm primary" data-act="fr-accept" data-id="${x.id}">Aceptar</button><button class="btn sm" data-act="fr-remove" data-id="${x.id}">✕</button></span></div>`).join('')}</section>`;
   const list=[...c.friends].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0));
-  h+=`<section class="card stack"><span class="lbl">Clasificación del gremio</span>${[{me:1,profile:{display_name:a.name,card:a}},...list].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0)).map((x,i)=>{const k=x.profile.card||{};return `<div class="fr"><span class="row" style="gap:6px"><b class="num" style="width:18px">${i+1}</b>${faceSm(k.avatar,k.look)}${rankBadge(k.rank||'E',true)}</span><span style="min-width:0"><b>${esc(x.me?a.name+' (tú)':x.profile.display_name)}</b><br><small>Nv. ${k.level||1} · ${(k.xp||0).toLocaleString('es')} XP · ${k.weekDone||0}/${k.weekPlanned||0} esta semana</small></span>${x.me?'':`<span class="row"><button class="btn sm" data-act="friend-view" data-id="${x.user_id}">Perfil</button>${S.sys.rival===x.user_id?'<span class="chip" style="color:var(--rival)">Rival</span>':`<button class="btn sm" data-act="set-rival" data-id="${x.user_id}">Fijar rival</button>`}</span>`}</div>`;}).join('')}
+  h+=`<section class="card stack"><span class="lbl">Clasificación del gremio</span>${[{me:1,profile:{display_name:a.name,card:a}},...list].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0)).map((x,i)=>{const k=x.profile.card||{};return `<div class="fr"><span class="row" style="gap:6px"><b class="num" style="width:18px">${i+1}</b>${faceSm(k.avatar,k.look)}${rankBadge(k.rank||'E',true)}</span><span style="min-width:0"><b>${esc(x.me?a.name+' (tú)':x.profile.display_name)}</b><br><small>Nv. ${k.level||1} · ${(k.xp||0).toLocaleString('es')} XP · ${k.weekDone||0}/${k.weekPlanned||0} esta semana</small>${!x.me&&(k.recent||[]).some(r=>r.d===todayStr())?'<br><small class="trained">✓ Entrenó hoy</small>':''}</span>${x.me?'':`<span class="row"><button class="btn sm" data-act="friend-view" data-id="${x.user_id}">Perfil</button>${S.sys.rival===x.user_id?'<span class="chip" style="color:var(--rival)">Rival</span>':`<button class="btn sm" data-act="set-rival" data-id="${x.user_id}">Fijar rival</button>`}</span>`}</div>`;}).join('')}
     ${S.sys.rival&&S.sys.rival!=='shadow'?'<button class="btn sm" data-act="set-rival" data-id="shadow">Volver a Sombra como rival</button>':''}</section>`;
   if(c.outgoing.length)h+=`<section class="card stack"><span class="lbl">Enviadas</span>${c.outgoing.map(x=>`<div class="fr">${rankBadge('E',true)}<span><b>${esc(x.profile.display_name)}</b><br><small>pendiente</small></span><button class="btn sm" data-act="fr-remove" data-id="${x.id}">Cancelar</button></div>`).join('')}</section>`;
   return h;
@@ -1699,6 +1723,7 @@ function friendModal(id){
   return `<div class="row between"><span class="lbl">Perfil de cazador</span><button class="btn sm" data-act="modal-close">Cerrar</button></div>
   <div class="row" style="gap:12px">${rankBadge(k.rank||'E')}<div><div class="hname">${esc(k.name)}</div><div class="htitle">${esc(k.title||'')}</div><small class="muted">Nv. ${k.level||1} · ${(k.xp||0).toLocaleString('es')} XP · racha ${k.streak||0} días</small></div></div>
   <div class="grid2"><div class="stat"><b>${k.weekDone||0}/${k.weekPlanned||0}</b><small>sesiones esta semana</small></div><div class="stat"><b>${k.total||0}</b><small>sesiones totales</small></div><div class="stat"><b class="txt">${esc((GOALS[k.goal]||{}).n||'—')}</b><small>objetivo</small></div><div class="stat"><b class="txt">${k.where==='gym'?'Gimnasio':'Casa'}</b><small>entrena en</small></div></div>
+  <span class="lbl">Entrenos de ${esc(k.name)}</span>${friendWorkoutsHTML(k)}
   <span class="lbl">Tú contra ${esc(k.name)}</span>${vsHTML(a,k,true)}${compareHTML(a,k)}
   <small class="muted">Actualizado ${k.updated?new Date(k.updated).toLocaleString('es'):'—'}</small>
   <div class="row">${S.sys.rival===id?'<span class="chip" style="color:var(--rival)">Es tu rival</span>':`<button class="btn primary" data-act="set-rival" data-id="${id}">Fijar como rival</button>`}<button class="btn danger" data-act="fr-remove" data-id="${f.id}">Quitar del gremio</button></div>`;
@@ -1916,6 +1941,7 @@ function renderAjustes(){
   ${exc.length?`<section class="card stack"><h3>Ejercicios quitados</h3><p class="small muted">Los quitaste porque no podías hacerlos. Toca para recuperarlos.</p><div class="row">${exc.map(k=>`<button class="btn sm" data-act="unexclude" data-id="${k}">↺ ${esc(EX[k].n)}</button>`).join('')}</div></section>`:''}
   <section class="card stack"><h3>Durante la sesión</h3>
     <button class="habit" data-act="toggle-pref" data-k="autoRest" aria-pressed="${!!p.autoRest}"><span class="box">${p.autoRest?'✓':''}</span>Iniciar descanso al marcar una serie</button>
+    <button class="habit" data-act="toggle-share" aria-pressed="${p.shareWorkouts!==false}"><span class="box">${p.shareWorkouts!==false?'✓':''}</span>Compartir mis entrenos con mis amigos (series, pesos y repeticiones)</button>
     <button class="habit" data-act="toggle-pref" data-k="sound" aria-pressed="${!!p.sound}"><span class="box">${p.sound?'✓':''}</span>Sonido al terminar el descanso</button></section>
   <button class="btn primary block" data-act="save-settings">Guardar ajustes</button><p class="small muted" style="text-align:center;margin-top:-6px">Los cambios también se guardan solos al salir de cada casilla.</p>
   <section class="card stack"><h3>Cuenta y seguridad</h3><p class="small muted">${USER?`Conectado como <b>${esc(USER.email||'tu cuenta')}</b>.`:'Usando la app sin cuenta, solo en este dispositivo.'}</p><div class="row"><button class="btn" data-act="change-pin">${hasPin()?'Cambiar código de 4 dígitos':'Crear código de 4 dígitos'}</button>${USER?'<button class="btn" data-act="sync-now">Sincronizar ahora</button><button class="btn danger" data-act="logout">Cerrar sesión</button>':(SB?'<button class="btn primary" data-act="go-login">Entrar con mi cuenta</button>':'')}</div></section>
@@ -2138,6 +2164,7 @@ document.addEventListener('click',e=>{
     case 'del-sess':{const id=b.dataset.id;if(UI.confirmDel!==id){UI.confirmDel=id;renderModal();break;}delete S.sessions[id];persist('del:'+id);UI.confirmDel=null;UI.modal=null;if(S.progress.lastEval&&S.progress.lastEval.id===id){S.progress.lastEval=null;persist('progress');}render();toast('Sesión borrada (las cargas actuales no cambian)');break;}
     case 'ed-save':{const id=b.dataset.id;const st=exState(id);const e=EX[id];const bar=$('#edBar');if(bar)st.bar=bar.value;const l=$('#edLoad');if(l){st.load=num(l.value);if(e.kind==='bb')st.load=nearestLoad(id,st.load);}const t=num($('#edTarget').value);st.target=t!=null?Math.round(t):null;persist('progress');UI.modal=null;render();toast('Ejercicio actualizado');break;}
     case 'swap-plan':{const from=b.dataset.from,to=b.dataset.to;for(const ty of STRENGTH)slotsFor(ty).forEach(s=>{if(s.exId===from&&slotOptions(ty,s.slot).includes(to))setSwap(ty,s.slot,to);});persist('progress');UI.modal={kind:'ex',id:to};render();toast(`Cambiado por ${EX[to].n}`);break;}
+    case 'toggle-share':{saveSettings(true);S.profile.shareWorkouts=S.profile.shareWorkouts===false;persist();cloudSave();render();if(SOCIAL.ok())SOCIAL.publish(myCardData());toast(S.profile.shareWorkouts?'Tus amigos verán tus entrenos':'Tus entrenos ya no se comparten');break;}
     case 'toggle-pref':saveSettings(true);S.profile[b.dataset.k]=!S.profile[b.dataset.k];persist();cloudSave();render();break;
     case 'save-settings':saveSettings();break;
     case 'preview':UI.modal={kind:'preview',type:b.dataset.type};renderModal();break;
