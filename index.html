@@ -10,16 +10,16 @@
 <meta name="description" content="StatUp: entrena como en un anime shonen. Misiones, rangos de E a S, jefes semanales y rivales.">
 <meta name="theme-color" content="#05070F">
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-11-30v">
+<link rel="manifest" href="manifest.json?v=2026-11-30w">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-11-30v">
-<link rel="stylesheet" href="pin.css?v=2026-11-30v">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-11-30v">
+<meta name="statup-build" content="2026-11-30w">
+<link rel="stylesheet" href="pin.css?v=2026-11-30w">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-11-30w">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -696,15 +696,15 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-11-30v"></script>
+<script src="config.js?v=2026-11-30w"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-11-30v"></script>
-<script src="js/catalog.js?v=2026-11-30v"></script>
-<script src="js/figure3d.js?v=2026-11-30v"></script>
-<script src="js/system.js?v=2026-11-30v"></script>
-<script src="js/fx.js?v=2026-11-30v"></script>
-<script src="js/art.js?v=2026-11-30v"></script>
-<script src="js/social.js?v=2026-11-30v"></script>
+<script src="pin.js?v=2026-11-30w"></script>
+<script src="js/catalog.js?v=2026-11-30w"></script>
+<script src="js/figure3d.js?v=2026-11-30w"></script>
+<script src="js/system.js?v=2026-11-30w"></script>
+<script src="js/fx.js?v=2026-11-30w"></script>
+<script src="js/art.js?v=2026-11-30w"></script>
+<script src="js/social.js?v=2026-11-30w"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1284,9 +1284,12 @@ function openSession(type){
 }
 function closeSession(){UI.inSession=false;wakeOff();stopRest();clearInterval(IT.iv);IT.running=false;render();}
 function discardDraft(){S.draft=null;persist('draft');closeSession();toast('Sesión descartada');}
-function swapInSession(i,newId){
+function swapCands(type,it){const slot=it.slotKey||((PLAN[type].items||[])[it.slot]||{}).slot;const inSess=new Set(S.draft.items.map(x=>x.exId));
+  const base=slotOptions(type,slot).filter(x=>EX[x]&&x!==it.exId&&canDo(x));const g=muscleGroup(EX[it.exId]);
+  const more=Object.keys(EX).filter(x=>!base.includes(x)&&!inSess.has(x)&&canDo(x)&&EX[x].kind!=='cardio'&&muscleGroup(EX[x])===g);return {base,more};}
+function swapInSession(i,newId,permanent){
   const d=S.draft,item=d.items[i],e=EX[newId];const slot=slotsFor(d.type).find(x=>x.slot===item.slotKey)||slotsFor(d.type)[item.slot];
-  setSwap(d.type,slot.slot,newId);
+  if(permanent)setSwap(d.type,slot.slot,newId);
   const p=prescribe(Object.assign({},slot,{exId:newId}),d.week);
   d.items[i]=Object.assign({},item,{exId:newId,presc:p,sets:Array.from({length:p.sets},()=>({load:isLoaded(e)?p.load:0,reps:'',done:false}))});
   persist('progress');saveDraft(true);
@@ -1959,7 +1962,7 @@ function renderStrengthWork(){
       <label><span>${e.kind==='time'?'seg':'reps'}</span><input type="number" inputmode="numeric" id="r-${i}-${j}" data-k="reps" data-i="${i}" data-j="${j}" value="${s.reps}" placeholder="${s.warm?s.target:p.target}" aria-label="Repeticiones serie ${j+1}"></label>
       <button class="chk" data-act="set-done" data-i="${i}" data-j="${j}" aria-pressed="${s.done}" aria-label="${s.done?'Desmarcar':'Marcar'} ${s.warm?'serie de aproximación':'serie'} como hecha">${CHECK}</button></div>`).join('')}</div>
     ${it.sets.some(x=>x.warm)?`<p class="small muted warmhint">C = series de aproximación: calientan con menos peso y no cuentan para la progresión.</p>`:''}
-    <div class="ex-f"><button class="btn sm" data-act="rest-ex" data-i="${i}">Descansar ${fmtSec(p.rest)}</button><button class="btn sm" data-act="add-set" data-i="${i}">+ Serie</button><button class="btn sm" data-act="del-set" data-i="${i}" ${workSets(it).length<=1?'disabled':''}>− Serie</button>${(e.alts||[]).length?`<button class="btn sm" data-act="swap-menu" data-i="${i}">Cambiar</button>`:''}</div>
+    <div class="ex-f"><button class="btn sm" data-act="rest-ex" data-i="${i}">Descansar ${fmtSec(p.rest)}</button><button class="btn sm" data-act="add-set" data-i="${i}">+ Serie</button><button class="btn sm" data-act="del-set" data-i="${i}" ${workSets(it).length<=1?'disabled':''}>− Serie</button>${true?`<button class="btn sm" data-act="swap-menu" data-i="${i}">Cambiar${where()==='gym'?' (ocupada)':''}</button>`:''}</div>
     </article>`;
   });
   const total=sum(d.items.map(it=>workSets(it).length)),done=sum(d.items.map(it=>workSets(it).filter(s=>s.done).length));
@@ -2035,7 +2038,14 @@ function renderModal(){
   let c='';
   if(M.kind==='ex')c=exDetailHTML(M.id,M.ctx);
   else if(M.kind==='sess'){const s=S.sessions[M.id];c=`<div class="row between"><h2>Detalle</h2><button class="btn sm" data-act="modal-close">Cerrar</button></div>`+(s?sessionDetail(s,false):'<p>No encontrada.</p>');}
-  else if(M.kind==='swap'){const it=S.draft.items[M.i];const e=EX[it.exId];c=`<div class="row between"><h2>Cambiar ${esc(e.n)}</h2><button class="btn sm" data-act="modal-close">Cerrar</button></div><p class="muted small">Se cambia en esta sesión y en las siguientes. Puedes volver al original desde Ejercicios.</p><div class="stack">${slotOptions(S.draft.type,it.slotKey||(PLAN[S.draft.type].items[it.slot]||{}).slot).filter(x=>x!==it.exId&&EX[x]).map(a=>`<button class="btn block" data-act="swap-do" data-i="${M.i}" data-to="${a}" style="justify-content:flex-start;gap:12px"><span style="width:64px;height:48px;display:block;flex:none">${animSvg(EX[a].anim)}</span>${esc(EX[a].n)}</button>`).join('')}</div>`;}
+  else if(M.kind==='swap'){const it=S.draft.items[M.i];const e=EX[it.exId];const mode=UI.swapMode||(where()==='gym'?'hoy':'siempre');const {base,more}=swapCands(S.draft.type,it);
+    const btn=a=>`<button class="btn block" data-act="swap-do" data-i="${M.i}" data-to="${a}" style="justify-content:flex-start;gap:12px;text-align:left"><span style="width:56px;height:56px;display:block;flex:none">${animSvg(EX[a].anim)}</span><span style="min-width:0"><b style="display:block">${esc(EX[a].n)}</b><small class="muted">${esc((EX[a].m||'').split(',')[0])}</small></span></button>`;
+    c=`<div class="row between"><h2>Cambiar ${esc(e.n)}</h2><button class="btn sm" data-act="modal-close">Cerrar</button></div>
+    <div class="seg" role="group" aria-label="Duración del cambio"><button data-act="swap-mode" data-v="hoy" aria-pressed="${mode==='hoy'}">Solo hoy</button><button data-act="swap-mode" data-v="siempre" aria-pressed="${mode==='siempre'}">Desde ahora</button></div>
+    <p class="muted small">${mode==='hoy'?'Para cuando la máquina está ocupada o no la tienes hoy: la próxima sesión vuelve el ejercicio original.':'Se queda en esta sesión y en las siguientes. Puedes volver al original desde Ejercicios.'}</p>
+    ${base.length?`<span class="lbl">Misma función</span><div class="stack">${base.map(btn).join('')}</div>`:''}
+    ${more.length?`<span class="lbl">Otros para ${esc(muscleGroup(e))}</span><div class="stack">${more.map(btn).join('')}</div>`:''}
+    ${!base.length&&!more.length?'<p>No hay alternativas con el equipo disponible.</p>':''}`;}
   else if(M.kind==='preview'){const P=PLAN[M.type];const w2=Math.max(1,Math.min(12,weekOf(todayStr())||1));
     c=`<div class="row between"><div><span class="lbl">Vista previa</span><h2>${esc(P.n)}</h2><p class="small muted">${esc(P.sub)} · ≈ ${sessionMinutes(M.type)} min</p></div><button class="btn sm" data-act="modal-close">Cerrar</button></div>
     <ul class="tlist">${slotsFor(M.type).map(it=>{const e=EX[it.exId];const p=prescribe(it,w2);return `<li><button class="tthumb" data-act="ex-detail" data-id="${it.exId}" aria-label="Ver técnica">${animSvg(e.anim)}</button><span class="tn"><b>${esc(e.n)}</b><small>${esc(SLOTS[it.slot].n)} · ${p.sets} × ${fmtTarget(it.exId,p.target)}${isLoaded(e)&&(e.kind!=='bw'||p.load>0)?' · '+fmtLoad(it.exId,p.load):''}</small></span><button class="btn sm" data-act="slot-swap" data-type="${M.type}" data-slot="${it.slot}">Cambiar</button></li>`;}).join('')}</ul>
@@ -2188,7 +2198,8 @@ document.addEventListener('click',e=>{
     case 'add-set':{const it=d.items[i];const ws=workSets(it);const last=ws[ws.length-1];it.sets.push({load:last?last.load:it.presc.load,reps:'',done:false});learnSets(it);saveDraft();keepScroll();break;}
     case 'del-set':{const it=d.items[i];if(workSets(it).length>1)it.sets.pop();learnSets(it);saveDraft();keepScroll();break;}
     case 'swap-menu':UI.modal={kind:'swap',i};renderModal();break;
-    case 'swap-do':swapInSession(+b.dataset.i,b.dataset.to);UI.modal=null;keepScroll();toast(`Cambiado por ${EX[b.dataset.to].n}`);break;
+    case 'swap-mode':UI.swapMode=b.dataset.v;renderModal();break;
+    case 'swap-do':{const perm=(UI.swapMode||(where()==='gym'?'hoy':'siempre'))==='siempre';swapInSession(+b.dataset.i,b.dataset.to,perm);UI.modal=null;keepScroll();toast(`Cambiado por ${EX[b.dataset.to].n}${perm?'':' (solo hoy)'}`);break;}
     case 'sess-finish':stopRest();itPause();d.stage='eval';UI.confirmDiscard=false;saveDraft(true);render();$('#sessScroll').scrollTop=0;break;
     case 'eval-back':d.stage='work';saveDraft(true);render();if(d.cond||d.cardio){IT.shownIdx=-1;itRender();}break;
     case 'feel':d.ev.feel=+b.dataset.v;saveDraft();keepScroll();break;
