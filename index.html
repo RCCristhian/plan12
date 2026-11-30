@@ -10,16 +10,16 @@
 <meta name="description" content="StatUp: entrena como en un anime shonen. Misiones, rangos de E a S, jefes semanales y rivales.">
 <meta name="theme-color" content="#05070F">
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-11-30d">
+<link rel="manifest" href="manifest.json?v=2026-11-30e">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-11-30d">
-<link rel="stylesheet" href="pin.css?v=2026-11-30d">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-11-30d">
+<meta name="statup-build" content="2026-11-30e">
+<link rel="stylesheet" href="pin.css?v=2026-11-30e">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-11-30e">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -676,14 +676,14 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-11-30d"></script>
+<script src="config.js?v=2026-11-30e"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-11-30d"></script>
-<script src="js/catalog.js?v=2026-11-30d"></script>
-<script src="js/figure3d.js?v=2026-11-30d"></script>
-<script src="js/system.js?v=2026-11-30d"></script>
-<script src="js/fx.js?v=2026-11-30d"></script>
-<script src="js/social.js?v=2026-11-30d"></script>
+<script src="pin.js?v=2026-11-30e"></script>
+<script src="js/catalog.js?v=2026-11-30e"></script>
+<script src="js/figure3d.js?v=2026-11-30e"></script>
+<script src="js/system.js?v=2026-11-30e"></script>
+<script src="js/fx.js?v=2026-11-30e"></script>
+<script src="js/social.js?v=2026-11-30e"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -873,7 +873,7 @@ function mergeDefaults(){const d=defaults();for(const k of Object.keys(d)){if(S[
   if(!S.program.excluded)S.program.excluded={};
   S.sys=Object.assign(defaults().sys,S.sys||{});S.sys.inv=Object.assign({auras:['cyan'],outfits:['azul'],freeze:0},S.sys.inv||{});
   for(const d of Object.keys(S.habits||{})){const h=S.habits[d];if(h.agua===true)h.agua=8;else if(h.agua===false)h.agua=0;}if(!S.gym.missing)S.gym.missing={};
-  buildPlan();
+  buildPlan();reconcileAll();
   if(typeof applyAvatarStyle==='function')applyAvatarStyle();
 }
 let cloudT=null,cloudBusy=false,cloudAgain=false;
@@ -1115,6 +1115,14 @@ function weekOf(dateStr){const st=S.profile.start;if(!st||dateStr<st)return 0;re
 function dateFor(w,d){return addDays(weekAnchor(),(w-1)*7+d);}
 function sessionsList(){return Object.values(S.sessions).sort((a,b)=>(b.date+b.endedAt||'').localeCompare(a.date+a.endedAt||''));}
 function doneIn(w,type){return Object.values(S.sessions).find(s=>s.week===w&&s.type===type);}
+function sessOnDate(d){const l=Object.values(S.sessions).filter(x=>x.date===d);return l.find(x=>x.items&&x.items.length)||l[0]||null;}
+/* Si entrenas un día una sesión distinta a la prevista, ese día pasa a ser esa sesión
+   y la que tocaba se mueve al día de la semana donde estaba la que hiciste. */
+function reconcileDay(date,type){if(!S.profile.start||date<S.profile.start||!PLAN[type])return false;const cur=typeOn(date);if(cur===type)return false;
+  const w=weekOf(date);const other=[0,1,2,3,4,5,6].map(i=>dateFor(w,i)).find(x=>x!==date&&!preStart(x)&&typeOn(x)===type&&!sessOnDate(x));
+  const set=(x,t)=>{const o=Object.assign({},S.dayOv[x]||{});if(t!==DOW[planIdx(x)])o.t=t;else delete o.t;if(o.t||o.w)S.dayOv[x]=o;else delete S.dayOv[x];};
+  set(date,type);if(other)set(other,cur);return true;}
+function reconcileAll(){if(!S.profile.start)return false;let ch=false;const seen=new Set();Object.values(S.sessions).sort((a,b)=>a.date<b.date?-1:1).forEach(x=>{if(!x.date||seen.has(x.date))return;const f=sessOnDate(x.date);seen.add(x.date);if(f&&reconcileDay(f.date,f.type))ch=true;});return ch;}
 const preStart=d=>!!(S.profile.start&&d<S.profile.start);
 function nextMonday(){const t=todayStr();const m=mondayOf(t);return m===t?t:addDays(m,7);}
 
@@ -1275,7 +1283,7 @@ function finishStrength(){
   const rec={id:d.id,type:d.type,date:d.date,week:d.week,startedAt:d.startedAt,endedAt:Date.now(),feel,notes:ev.notes||'',hardest:ev.hardest,easiest:ev.easiest,
     items:d.items.map((it,i)=>({exId:it.exId,presc:it.presc,sets:it.sets,fb:ev.fb[i]||0,res:results[i]})),
     summary:{comp,vol,cls,msg,fatigueNext:S.progress.fatigue>prevF||S.progress.fatigue===2&&(feel>=4)}};
-  S.sessions[d.id]=rec;S.progress.lastEval={id:d.id,date:d.date,msg,cls};
+  S.sessions[d.id]=rec;S.progress.lastEval={id:d.id,date:d.date,msg,cls};reconcileDay(d.date,d.type);
   S.draft=null;persist('sess:'+d.id,'progress','draft');
   return rec;
 }
@@ -1299,7 +1307,7 @@ function finishOther(){
     cond:d.cond?{key:d.cond.key,n:d.cond.n,rounds:d.cond.rounds||0,blocksDone:IT.done?d.cond.blocks.length:IT.idx}:null,
     cardio:d.cardio?{min:+d.cardio.mins||Math.round((Date.now()-d.startedAt)/60000),km:+String(d.cardio.km).replace(',','.')||null,hr:+d.cardio.hr||null,mob:Object.keys(d.cardio.done||{}).length}:null,
     summary:{cls,msg}};
-  S.sessions[d.id]=rec;S.progress.lastEval={id:d.id,date:d.date,msg,cls};
+  S.sessions[d.id]=rec;S.progress.lastEval={id:d.id,date:d.date,msg,cls};reconcileDay(d.date,d.type);
   S.draft=null;persist('sess:'+d.id,'progress','draft');return rec;
 }
 
@@ -1381,8 +1389,8 @@ function renderHoy(){
   else if(w>12){html+=`<section class="card stack"><span class="lbl">Ciclo terminado</span><h2>¡Completaste las 12 semanas!</h2><p>Compara tus pruebas y empieza un nuevo ciclo conservando tus cargas actuales.</p><div class="row"><button class="btn primary" data-act="goto-tests">Ver pruebas</button><button class="btn" data-act="new-cycle">Nuevo ciclo desde el lunes</button></div></section>`;}
   else{
     html+=`<section class="stack"><div class="row between"><div class="row"><span class="plate ${phaseCls(W)}"></span><b class="num" style="font-size:18px">Semana ${w} · ${phaseLabel(W)}</b></div><span class="chip">RIR ${W.rir}</span></div>
-      <div class="weekstrip">${[0,1,2,3,4,5,6].map(i=>{const d=dateFor(w,i);if(preStart(d))return `<div class="wd pre" aria-hidden="true"><div class="d">${DIAS[dowIdx(d)]}</div><div class="t">·</div></div>`;const ty=typeOn(d);const dn=ty!=='REST'&&doneIn(w,ty);const cls=[dn?'done':'',d===t?'today':'',ty==='REST'?'rest':'',!dn&&ty!=='REST'&&d<t?'miss':''].join(' ');return `<button class="wd ${cls}" data-act="day-edit" data-d="${d}" aria-label="${DIAS_L[dowIdx(d)]} ${fmtDate(d)}: ${esc(PLAN[ty].n)}${whereOn(d)==='gym'?' en el gimnasio':''}. Cambiar"><div class="d">${DIAS[dowIdx(d)]}</div><div class="t">${dn?'✓':PLAN[ty].ab}</div>${ty!=='REST'&&whereOn(d)!==S.program.where?`<i class="locmk">${whereOn(d)==='gym'?'GYM':'CASA'}</i>`:''}</button>`;}).join('')}</div><p class="small muted" style="margin:0">Toca un día para moverlo o para entrenar ese día en el gimnasio o en casa.</p></section>`;
-    const P=PLAN[type];const already=type!=='REST'&&doneIn(w,type);
+      <div class="weekstrip">${[0,1,2,3,4,5,6].map(i=>{const d=dateFor(w,i);if(preStart(d))return `<div class="wd pre" aria-hidden="true"><div class="d">${DIAS[dowIdx(d)]}</div><div class="t">·</div></div>`;const so=sessOnDate(d);const ty=so&&PLAN[so.type]?so.type:typeOn(d);const dn=so;const cls=[dn?'done':'',d===t?'today':'',ty==='REST'?'rest':'',!dn&&ty!=='REST'&&d<t?'miss':''].join(' ');return `<button class="wd ${cls}" data-act="day-edit" data-d="${d}" aria-label="${DIAS_L[dowIdx(d)]} ${fmtDate(d)}: ${esc(PLAN[ty].n)}${whereOn(d)==='gym'?' en el gimnasio':''}. Cambiar"><div class="d">${DIAS[dowIdx(d)]}</div><div class="t">${dn?'✓':PLAN[ty].ab}</div>${ty!=='REST'&&whereOn(d)!==S.program.where?`<i class="locmk">${whereOn(d)==='gym'?'GYM':'CASA'}</i>`:''}</button>`;}).join('')}</div><p class="small muted" style="margin:0">Toca un día para moverlo o para entrenar ese día en el gimnasio o en casa.</p></section>`;
+    const P=PLAN[type];const already=type!=='REST'&&Object.values(S.sessions).find(x=>x.date===t&&x.type===type);
     html+=`<section class="card today-card stack"><div><span class="lbl">Misión principal · ${DIAS_L[dowIdx(t)]} ${fmtDate(t)}</span><h1>${esc(P.n)}</h1><p class="muted">${esc(P.sub)}</p></div>`;
     if(!P.rest&&!already)html+=`<div class="row between" style="gap:8px;flex-wrap:wrap"><small class="muted">¿Dónde entrenas hoy?</small><div class="seg">${['casa','gym'].map(v=>`<button data-act="day-where" data-d="${t}" data-v="${v}" aria-pressed="${whereOn(t)===v}">${v==='gym'?'Gimnasio':'Casa'}</button>`).join('')}</div></div>`;
     if(P.items){const sl=slotsFor(type);html+=`<p class="small muted">≈ ${sessionMinutes(type)} min · ${where()==='gym'?'Gimnasio':'Casa'}</p><ul class="exlist">${sl.map(it=>presRow(type,it,w)).join('')}</ul><button class="btn sm" data-act="preview" data-type="${type}" style="background:transparent;color:inherit;align-self:flex-start">Ver ejercicios y cambiar</button>`;
@@ -1691,7 +1699,7 @@ function renderPlanConfig(){
 function renderPlan(){
   if(!S.profile.start)return renderPlanConfig()+`<section class="card"><p>Configura tu fecha de inicio en Hoy para ver el calendario.</p></section>`;
   const t=todayStr(),cw=weekOf(t);
-  let rows='';for(let w=1;w<=12;w++){const W=wk(w);rows+=`<tr class="${w===cw?'curw':''}"><th class="wk" title="${phaseLabel(W)} · RIR ${W.rir}"><span class="plate ${phaseCls(W)}"></span><b>S${w}</b></th>${[0,1,2,3,4,5,6].map(i=>{const d=dateFor(w,i);if(preStart(d))return `<td class="pre" aria-hidden="true"></td>`;const ty=typeOn(d);const s=ty!=='REST'&&doneIn(w,ty);const cls=[s?'done':'',ty==='REST'?'rest':'',d===t?'today':'',!s&&ty!=='REST'&&d<t?'miss':'',w===cw?'cur':'',!s&&ty!=='REST'?'pv':''].join(' ');return `<td class="${cls}" ${s?`data-act="open-sess" data-id="${s.id}" tabindex="0" role="button" aria-label="Ver ${PLAN[ty].n}, ${DIAS_L[dowIdx(d)]} ${fmtDate(d)}"`:ty!=='REST'?`data-act="preview" data-type="${ty}" tabindex="0" role="button" aria-label="Ver ejercicios de ${PLAN[ty].n}, ${DIAS_L[dowIdx(d)]} ${fmtDate(d)}"`:''} title="${fmtDate(d)} · ${PLAN[ty].n}"><span class="dn">${parseYmd(d).getDate()}</span>${s?'✓':ty==='REST'?'·':PLAN[ty].ab}${ty!=='REST'&&whereOn(d)!==S.program.where?`<i class="locmk">${whereOn(d)==='gym'?'G':'C'}</i>`:''}</td>`;}).join('')}</tr>`;}
+  let rows='';for(let w=1;w<=12;w++){const W=wk(w);rows+=`<tr class="${w===cw?'curw':''}"><th class="wk" title="${phaseLabel(W)} · RIR ${W.rir}"><span class="plate ${phaseCls(W)}"></span><b>S${w}</b></th>${[0,1,2,3,4,5,6].map(i=>{const d=dateFor(w,i);if(preStart(d))return `<td class="pre" aria-hidden="true"></td>`;const so=sessOnDate(d);const ty=so&&PLAN[so.type]?so.type:typeOn(d);const s=so;const cls=[s?'done':'',ty==='REST'?'rest':'',d===t?'today':'',!s&&ty!=='REST'&&d<t?'miss':'',w===cw?'cur':'',!s&&ty!=='REST'?'pv':''].join(' ');return `<td class="${cls}" ${s?`data-act="open-sess" data-id="${s.id}" tabindex="0" role="button" aria-label="Ver ${PLAN[ty].n}, ${DIAS_L[dowIdx(d)]} ${fmtDate(d)}"`:ty!=='REST'?`data-act="preview" data-type="${ty}" tabindex="0" role="button" aria-label="Ver ejercicios de ${PLAN[ty].n}, ${DIAS_L[dowIdx(d)]} ${fmtDate(d)}"`:''} title="${fmtDate(d)} · ${PLAN[ty].n}"><span class="dn">${parseYmd(d).getDate()}</span>${s?'✓':ty==='REST'?'·':PLAN[ty].ab}${ty!=='REST'&&whereOn(d)!==S.program.where?`<i class="locmk">${whereOn(d)==='gym'?'G':'C'}</i>`:''}</td>`;}).join('')}</tr>`;}
   const totalDone=Object.values(S.sessions).filter(s=>s.week>=1&&s.week<=12).length;
   return renderPlanConfig()+`<section class="stack"><div class="row between"><h2>12 semanas</h2><span class="chip acc">${totalDone} / ${plannedPerWeek()*12} sesiones</span></div>
     <table class="plan plan7"><thead><tr><th class="wk"></th>${DIAS.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
@@ -2205,7 +2213,7 @@ function saveSettings(silent){
   document.querySelectorAll('[data-tbl]').forEach(el=>{const t=e[el.dataset.tbl];const r=t&&t[+el.dataset.r];if(!r)return;const v=num(el.value);r[+el.dataset.c]=v==null?0:(+el.dataset.c===1?Math.max(0,Math.round(v)):v);});
   for(const k of ['olyPlates','stdPlates','dbT','kbT'])if(e[k])e[k]=e[k].filter(r=>r[0]>0||document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.tbl===k).sort((x,y)=>y[0]-x[0]);
   if(e.dbT)e.dbT.sort((x,y)=>x[0]-y[0]);if(e.kbT)e.kbT.sort((x,y)=>x[0]-y[0]);
-  buildPlan();persist();cloudSave();applyAvatarStyle();
+  buildPlan();reconcileAll();persist();cloudSave();applyAvatarStyle();
   const pv=$('#loadsPrev');if(pv)pv.textContent=loadsPrevTxt();
   if(!silent){render();toast(USER?'Ajustes guardados en la nube':'Ajustes guardados');}
 }
