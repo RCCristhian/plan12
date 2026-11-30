@@ -3,9 +3,9 @@
 Chat de Gemini: "Descripción detallada de ejercicio anime" (referencia de formato: art_src/ex_squat.jpg).
 Al terminar cada una: `art_src/grab.sh <anim>` y `python3 art_src/build_list.py`.
 
-Rehacer: calf (talones más elevados al final), swing (la pesa rusa entre las piernas con las dos manos al inicio; la que hubo la tenía a un lado), legraise (pies bien separados del suelo al inicio).
+Rehacer: calf (talones más elevados al final), legraise (pies bien separados del suelo al inicio).
 Hechos en Flow (Nano Banana 2, 16:9): hipthrust, rdl (rehecho). Flujo Flow: escribir en la sesión del agente (no hacer clic en las imágenes: abre el editor), genera 2 imágenes por petición; descargar con fetch del src y <a download> como flow_<anim>.png y luego art_src/grabflow.sh <anim>.
-Faltan: swing, bridge, deadbug,
+Faltan: bridge, deadbug,
 sideplank, climber, burpee, shouldertap, negative, bike, treadmill,
 leg_press, smith, leg_ext, leg_curl, abductor, adductor, seated_calf, chest_press, pec_deck,
 shoulder_press, lat_pulldown, cable_row, triceps_cable, cable_curl, face_pull, cable_fly.
