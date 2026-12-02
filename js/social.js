@@ -48,5 +48,34 @@ const SOCIAL = (() => {
   async function request(userId) { const { error } = await db().from('plan12_friendships').insert({ requester: me().id, addressee: userId }); if (error) throw error; }
   async function accept(id) { const { error } = await db().from('plan12_friendships').update({ status: 'accepted' }).eq('id', id); if (error) throw error; }
   async function remove(id) { const { error } = await db().from('plan12_friendships').delete().eq('id', id); if (error) throw error; }
-  return { ok, codeOf, publish, load, find, request, accept, remove, get cache() { return cache; }, get error() { return err; } };
+  /* ---- Gremios ---- */
+  let guild = null;
+  async function loadGuild() {
+    if (!ok()) return null;
+    const uid = me().id;
+    const { data: rows, error } = await db().from('plan12_guild_members').select('guild_id, user_id, status, invited_by, joined_at').eq('user_id', uid);
+    if (error) { err = error; throw error; }
+    const mine = (rows || []).find(r => r.status === 'member');
+    const invites = (rows || []).filter(r => r.status === 'invited');
+    const ids = [...new Set((rows || []).map(r => r.guild_id))];
+    let gs = [];
+    if (ids.length) { const r2 = await db().from('plan12_guilds').select('id, name, motto, emblem, created_by, created_at').in('id', ids); if (r2.error) throw r2.error; gs = r2.data || []; }
+    const byG = Object.fromEntries(gs.map(g => [g.id, g]));
+    let g = null;
+    if (mine && byG[mine.guild_id]) {
+      const { data: roster, error: e3 } = await db().rpc('plan12_guild_roster', { g: mine.guild_id });
+      if (e3) throw e3;
+      g = Object.assign({}, byG[mine.guild_id], { roster: roster || [] });
+    }
+    guild = { g, invites: invites.map(i => Object.assign({}, i, { guild: byG[i.guild_id] || null })).filter(i => i.guild), at: Date.now() };
+    return guild;
+  }
+  async function createGuild(name, motto, emblem) { const { data, error } = await db().rpc('plan12_create_guild', { p_name: name, p_motto: motto || '', p_emblem: emblem || {} }); if (error) throw error; return data; }
+  async function updateGuild(id, patch) { const { error } = await db().from('plan12_guilds').update(patch).eq('id', id); if (error) throw error; }
+  async function inviteGuild(gid, userId) { const { error } = await db().from('plan12_guild_members').insert({ guild_id: gid, user_id: userId, status: 'invited', invited_by: me().id }); if (error) throw error; }
+  async function cancelInvite(gid, userId) { const { error } = await db().from('plan12_guild_members').delete().eq('guild_id', gid).eq('user_id', userId); if (error) throw error; }
+  async function joinGuild(gid) { const { error } = await db().rpc('plan12_join_guild', { g: gid }); if (error) throw error; }
+  async function leaveGuild(gid) { const { error } = await db().rpc('plan12_leave_guild', { g: gid }); if (error) throw error; }
+  return { ok, codeOf, publish, load, find, request, accept, remove,
+    loadGuild, createGuild, updateGuild, inviteGuild, cancelInvite, joinGuild, leaveGuild, get guild() { return guild; }, set guild(v) { guild = v; }, get cache() { return cache; }, get error() { return err; } };
 })();

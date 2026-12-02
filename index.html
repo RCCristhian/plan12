@@ -646,6 +646,58 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
 .sndbtn{min-width:44px;padding:6px 10px;display:inline-grid;place-items:center}
 .sndbtn[aria-pressed="true"]{color:var(--bad);border-color:rgba(255,77,109,.5)}
 .sess-h .ttl{min-width:0;flex:1}
+/* ---- Gremio ---- */
+.emblem{display:block;flex:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
+.emblem.float{animation:gfloat 4s ease-in-out infinite}
+@keyframes gfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.emblem.spin-in{animation:gspin .9s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes gspin{from{transform:scale(.4) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.gbanner{position:relative;overflow:hidden;text-align:center;padding:22px 16px 18px;border-radius:18px;border:1px solid color-mix(in srgb,var(--grim) 55%,transparent);background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--grim) 22%,transparent),transparent 70%),linear-gradient(180deg,rgba(10,14,30,.95),rgba(6,9,20,.98));box-shadow:0 0 30px color-mix(in srgb,var(--grim) 18%,transparent)}
+.gglow{position:absolute;left:50%;top:80px;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:conic-gradient(from 0deg,transparent,color-mix(in srgb,var(--grim) 45%,transparent),transparent 40%,color-mix(in srgb,var(--gac) 35%,transparent),transparent 75%);filter:blur(18px);animation:grot 9s linear infinite;pointer-events:none}
+@keyframes grot{to{transform:rotate(1turn)}}
+.gemb{position:relative;display:grid;place-items:center;margin-bottom:6px}
+.gname{position:relative;font-family:var(--display);font-size:clamp(22px,7vw,30px);letter-spacing:.04em;text-transform:uppercase;margin:4px 0 0;background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--grim) 70%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
+.gmotto{position:relative;margin:4px 0 0;color:var(--muted);font-style:italic;font-size:14px}
+.gstats{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.gstats>div{display:grid;justify-items:center;gap:4px;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.gstats b{font-family:var(--display);font-size:18px}.gstats small{font-size:11.5px;color:var(--muted);line-height:1.2}
+.gnext{position:relative;margin-top:12px;display:grid;gap:4px}.gnext small{color:var(--muted);font-size:12px}
+.gbanner .bar,.gbar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.gbanner .bar i,.gbar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--grim,#3EC6FF),var(--gac,#8B5CFF));animation:gfill 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gfill{from{width:0}}
+.gthrone{position:relative;border-color:rgba(255,200,61,.45)!important;background:linear-gradient(180deg,rgba(255,200,61,.10),transparent 60%),var(--surface)!important;padding-top:26px}
+.gcrown{position:absolute;top:-17px;left:50%;transform:translateX(-50%);animation:gcrown 2.6s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(255,200,61,.7))}
+@keyframes gcrown{0%,100%{transform:translateX(-50%) translateY(0) rotate(-4deg)}50%{transform:translateX(-50%) translateY(-4px) rotate(4deg)}}
+.gleader{display:flex;gap:12px;align-items:center;cursor:pointer}
+.glav{width:72px;height:72px;border-radius:16px;object-fit:cover;border:2px solid var(--gold);box-shadow:0 0 18px rgba(255,200,61,.45);flex:none}
+.gwhy{margin:10px 0 0}
+.gtoday{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.gdot{position:relative;opacity:.45;filter:grayscale(1)}.gdot.on{opacity:1;filter:none}
+.gdot i{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:var(--ok,#3DF5A8);color:#05070F;font-size:10px;font-style:normal;font-weight:900;display:grid;place-items:center}
+.gdot:not(.on) i{display:none}
+.glist{display:grid;gap:8px}
+.gm{display:grid;grid-template-columns:28px auto minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:14px;border:1px solid rgba(62,198,255,.14);background:rgba(255,255,255,.03);color:inherit;font:inherit;cursor:pointer;animation:gin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+.gm:active{transform:scale(.98)}
+.gm.me{border-color:rgba(62,198,255,.55);background:rgba(62,198,255,.07)}
+.gm.lead{border-color:rgba(255,200,61,.6);background:rgba(255,200,61,.07)}
+@keyframes gin{from{opacity:0;transform:translateX(-14px)}}
+.gpos{font-family:var(--display);font-size:16px;text-align:center}.gm.lead .gpos{color:var(--gold);font-size:20px}
+.gmi{display:grid;gap:4px;min-width:0}.gmi b{font-family:var(--display);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmi small{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gmi .rankb.sm{width:22px;height:25px;font-size:12px}
+.gxpbar{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.gxpbar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#3EC6FF,#8B5CFF);animation:gfill 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+.gm.lead .gxpbar i{background:linear-gradient(90deg,#FFC83D,#FF8A3D)}
+.gup{color:var(--ok,#3DF5A8);font-size:11px}.gdown{color:#FF4D5E;font-size:11px}
+.gempty{display:flex;gap:14px;align-items:center}.gempty h2{margin:0 0 4px}
+.ginvrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.ginvrow small{display:block}
+.gprev{display:flex;gap:14px;align-items:center}.gprev h2{margin:0;overflow-wrap:anywhere}
+.gpick{display:flex;flex-wrap:wrap;gap:8px}
+.gpick button{padding:4px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);cursor:pointer;line-height:0}
+.gpick button[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,200,61,.35)}
+.gsw{display:block;width:36px;height:36px;border-radius:50%;border:3px solid}
+@media (prefers-reduced-motion:reduce){.emblem.float,.gglow,.gcrown,.gm,.gxpbar i,.gbanner .bar i,.gbar i{animation:none}}
 @media (max-width:420px){.sess-h{display:grid;grid-template-columns:auto 1fr auto auto;row-gap:6px;column-gap:8px}.sess-h .ttl{grid-column:1/-1;grid-row:2;text-align:center}.sess-h .ttl b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sess-h .ttl small{font-size:12px}.sess-h>.btn[data-act="sess-close"]{grid-column:1;justify-self:start}.sess-h>.sndbtn{grid-column:3}.sess-h>[data-act="sess-finish"]{grid-column:4}}
 @media (max-width:420px){.top{gap:8px}.top .brand{min-width:0;flex:1}.top .brand>div{min-width:0}.top .brand small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}.top .sync{font-size:11px;padding:3px 7px;max-width:42%;overflow:hidden;text-overflow:ellipsis;flex-shrink:1}}
 @media (max-width:360px){.top .brand small{white-space:normal;line-height:1.25}}
@@ -732,6 +784,7 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
 <script src="js/fx.js?v=2026-12-02b"></script>
 <script src="js/art.js?v=2026-12-02b"></script>
 <script src="js/social.js?v=2026-12-02b"></script>
+<script src="js/guild.js?v=2026-12-02b"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1810,7 +1863,9 @@ function renderTransform(){
 }
 
 /* ---------- Amigos y rival ---------- */
-function renderAmigos(){
+function renderAmigos(){const sub=UI.amsub||'gremio';
+  return `<div class="seg" role="tablist"><button data-act="amsub" data-k="gremio" aria-pressed="${sub==='gremio'}">Gremio</button><button data-act="amsub" data-k="amigos" aria-pressed="${sub==='amigos'}">Amigos</button></div>`+(sub==='gremio'?renderGuild():renderFriends());}
+function renderFriends(){
   const a=myCardData();const r=rivalData();const cloud=SOCIAL.ok();const c=SOCIAL.cache;
   if(cloud&&!c&&!UI.socLoading){UI.socLoading=true;SOCIAL.load().then(()=>{UI.socLoading=false;if(UI.view==='amigos')render();}).catch(()=>{UI.socLoading=false;UI.socErr=true;if(UI.view==='amigos')render();});}
   let h=`<section class="card stack"><span class="lbl">Licencia de cazador</span><div class="hero">${avatarHTML(96)}<div class="stack" style="gap:6px;min-width:0"><div class="row" style="gap:8px;flex-wrap:nowrap">${rankBadge(a.rank)}<div><div class="hname">${esc(a.name)}</div><small class="muted">Nv. ${a.level} · ${a.xp.toLocaleString('es')} XP</small></div></div>
@@ -1819,11 +1874,11 @@ function renderAmigos(){
     ${r.shadow?'<p class="small muted">Sombra avanza al ritmo de alguien que cumple el plan cada día. Si le ganas, vas mejor que lo previsto.</p>':`<button class="btn" data-act="friend-view" data-id="${r.id}">Ver perfil de ${esc(r.name)}</button>`}</section>`;
   if(!cloud){h+=`<section class="card stack"><span class="lbl">Amigos</span><p>Para añadir amigos y fijar a uno como rival necesitas entrar con tu cuenta (los amigos también se registran en StatUp).</p>${SB?'<button class="btn primary" data-act="go-login">Entrar con mi cuenta</button>':''}</section>`;return h;}
   if(UI.socErr&&!c)return h+`<section class="card stack"><span class="lbl">Amigos</span><p>No se pudo cargar la lista de amigos. Si es la primera vez, falta activar las tablas de amigos en la nube.</p><button class="btn" data-act="soc-reload">Reintentar</button></section>`;
-  if(!c)return h+`<section class="card"><p class="muted">Cargando gremio…</p></section>`;
+  if(!c)return h+`<section class="card"><p class="muted">Cargando amigos…</p></section>`;
   h+=`<section class="card stack"><span class="lbl">Añadir cazador</span><div class="row" style="flex-wrap:nowrap"><input type="text" id="addq" placeholder="Código SU-XXXXXX o correo" aria-label="Código o correo del amigo"><button class="btn primary" data-act="add-friend">Enviar</button></div><p class="small muted">Comparte tu código para que te añadan.</p></section>`;
-  if(c.incoming.length)h+=`<section class="card stack"><span class="lbl">Solicitudes</span>${c.incoming.map(x=>`<div class="fr">${rankBadge((x.profile.card||{}).rank||'E',true)}<span><b>${esc(x.profile.display_name)}</b><br><small>quiere unirse a tu gremio</small></span><span class="row"><button class="btn sm primary" data-act="fr-accept" data-id="${x.id}">Aceptar</button><button class="btn sm" data-act="fr-remove" data-id="${x.id}">✕</button></span></div>`).join('')}</section>`;
+  if(c.incoming.length)h+=`<section class="card stack"><span class="lbl">Solicitudes</span>${c.incoming.map(x=>`<div class="fr">${rankBadge((x.profile.card||{}).rank||'E',true)}<span><b>${esc(x.profile.display_name)}</b><br><small>quiere ser tu amigo</small></span><span class="row"><button class="btn sm primary" data-act="fr-accept" data-id="${x.id}">Aceptar</button><button class="btn sm" data-act="fr-remove" data-id="${x.id}">✕</button></span></div>`).join('')}</section>`;
   const list=[...c.friends].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0));
-  h+=`<section class="card stack"><span class="lbl">Clasificación del gremio</span>${[{me:1,profile:{display_name:a.name,card:a}},...list].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0)).map((x,i)=>{const k=x.profile.card||{};return `<div class="fr"><span class="row" style="gap:6px"><b class="num" style="width:18px">${i+1}</b>${faceSm(k.avatar,k.look)}${rankBadge(k.rank||'E',true)}</span><span style="min-width:0"><b>${esc(x.me?a.name+' (tú)':x.profile.display_name)}</b><br><small>Nv. ${k.level||1} · ${(k.xp||0).toLocaleString('es')} XP · ${k.weekDone||0}/${k.weekPlanned||0} esta semana</small>${!x.me&&(k.recent||[]).some(r=>r.d===todayStr())?'<br><small class="trained">✓ Entrenó hoy</small>':''}</span>${x.me?'':`<span class="row"><button class="btn sm" data-act="friend-view" data-id="${x.user_id}">Perfil</button>${S.sys.rival===x.user_id?'<span class="chip" style="color:var(--rival)">Rival</span>':`<button class="btn sm" data-act="set-rival" data-id="${x.user_id}">Fijar rival</button>`}</span>`}</div>`;}).join('')}
+  h+=`<section class="card stack"><span class="lbl">Clasificación de amigos</span>${[{me:1,profile:{display_name:a.name,card:a}},...list].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0)).map((x,i)=>{const k=x.profile.card||{};return `<div class="fr"><span class="row" style="gap:6px"><b class="num" style="width:18px">${i+1}</b>${faceSm(k.avatar,k.look)}${rankBadge(k.rank||'E',true)}</span><span style="min-width:0"><b>${esc(x.me?a.name+' (tú)':x.profile.display_name)}</b><br><small>Nv. ${k.level||1} · ${(k.xp||0).toLocaleString('es')} XP · ${k.weekDone||0}/${k.weekPlanned||0} esta semana</small>${!x.me&&(k.recent||[]).some(r=>r.d===todayStr())?'<br><small class="trained">✓ Entrenó hoy</small>':''}</span>${x.me?'':`<span class="row"><button class="btn sm" data-act="friend-view" data-id="${x.user_id}">Perfil</button>${S.sys.rival===x.user_id?'<span class="chip" style="color:var(--rival)">Rival</span>':`<button class="btn sm" data-act="set-rival" data-id="${x.user_id}">Fijar rival</button>`}</span>`}</div>`;}).join('')}
     ${S.sys.rival&&S.sys.rival!=='shadow'?'<button class="btn sm" data-act="set-rival" data-id="shadow">Volver a Sombra como rival</button>':''}</section>`;
   if(c.outgoing.length)h+=`<section class="card stack"><span class="lbl">Enviadas</span>${c.outgoing.map(x=>`<div class="fr">${rankBadge('E',true)}<span><b>${esc(x.profile.display_name)}</b><br><small>pendiente</small></span><button class="btn sm" data-act="fr-remove" data-id="${x.id}">Cancelar</button></div>`).join('')}</section>`;
   return h;
@@ -1837,7 +1892,7 @@ function friendModal(id){
   <span class="lbl">Entrenos de ${esc(k.name)}</span>${friendWorkoutsHTML(k)}
   <span class="lbl">Tú contra ${esc(k.name)}</span>${vsHTML(a,k,true)}${compareHTML(a,k)}
   <small class="muted">Actualizado ${k.updated?new Date(k.updated).toLocaleString('es'):'—'}</small>
-  <div class="row">${S.sys.rival===id?'<span class="chip" style="color:var(--rival)">Es tu rival</span>':`<button class="btn primary" data-act="set-rival" data-id="${id}">Fijar como rival</button>`}<button class="btn danger" data-act="fr-remove" data-id="${f.id}">Quitar del gremio</button></div>`;
+  <div class="row">${S.sys.rival===id?'<span class="chip" style="color:var(--rival)">Es tu rival</span>':`<button class="btn primary" data-act="set-rival" data-id="${id}">Fijar como rival</button>`}<button class="btn danger" data-act="fr-remove" data-id="${f.id}">Quitar de amigos</button></div>`;
 }
 
 /* ---------- Plan: calendario + ejercicios ---------- */
@@ -2198,6 +2253,8 @@ function renderModal(){
     ${cur?`<button class="btn" data-act="exclude" data-id="${cur.exId}" data-back="${M.type}">No puedo hacer «${esc(EX[cur.exId].n)}» (${where()==='gym'?'no hay esa máquina':'no tengo el equipo'})</button>`:''}
     <p class="small muted">Las opciones salen de tu equipo${where()==='gym'?' y de las máquinas marcadas en Ajustes':''}.</p>`;}
   else if(M.kind==='friend')c=friendModal(M.id);
+  else if(M.kind==='gform')c=guildFormModal(M.edit);
+  else if(M.kind==='gmember')c=guildMemberModal(M.id);
   else if(M.kind==='steps')c=stepsHelpHTML();
   else if(M.kind==='day')c=dayModal(M.d);
   else if(M.kind==='week')c=weekCfgModal(M.c);
@@ -2222,7 +2279,9 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   const a=b.dataset.act,i=b.dataset.i!=null?+b.dataset.i:null,j=b.dataset.j!=null?+b.dataset.j:null;
   const d=S.draft;
+  if(a.startsWith('g-')){guildAct(a,b);return;}
   switch(a){
+    case 'amsub':UI.amsub=b.dataset.k;render();break;
     case 'set-start':case 'set-start-now':{const v=a==='set-start'?($('#startDate').value||nextMonday()):todayStr();S.profile.start=v;persist('profile');cloudSave();render();toast(`Inicio: ${DIAS_L[dowIdx(v)]} ${fmtDate(v)}`);break;}
     case 'start-now':S.profile.start=todayStr();persist('profile');render();break;
     case 'new-cycle':S.profile.start=nextMonday();S.progress.fatigue=0;persist('profile','progress');render();toast('Nuevo ciclo programado');break;
@@ -2289,7 +2348,7 @@ document.addEventListener('click',e=>{
     case 'copy-code':{const code=SOCIAL.codeOf(USER.id);try{navigator.clipboard.writeText(code).then(()=>toast('Código copiado'),()=>toast(code));}catch(e){toast(code);}break;}
     case 'soc-reload':UI.socErr=false;SOCIAL.load().then(()=>render()).catch(()=>{UI.socErr=true;render();});render();break;
     case 'add-friend':{const q=$('#addq').value.trim();if(!q){toast('Escribe un código o correo');break;}b.disabled=true;SOCIAL.find(q).then(u=>{if(!u){toast('No encontré a ese cazador');b.disabled=false;return;}return SOCIAL.request(u.user_id).then(()=>SOCIAL.load()).then(()=>{toast(`Solicitud enviada a ${u.display_name}`);render();});}).catch(e=>{toast('No se pudo enviar: '+(e.message||'error'));b.disabled=false;});break;}
-    case 'fr-accept':SOCIAL.accept(+b.dataset.id).then(()=>SOCIAL.load()).then(()=>{FX.system('Gremio','Nuevo aliado en tu gremio');render();}).catch(e=>toast(e.message||'Error'));break;
+    case 'fr-accept':SOCIAL.accept(+b.dataset.id).then(()=>SOCIAL.load()).then(()=>{FX.system('Nuevo amigo','Ya podéis veros los entrenos e invitaros al gremio');render();}).catch(e=>toast(e.message||'Error'));break;
     case 'fr-remove':SOCIAL.remove(+b.dataset.id).then(()=>SOCIAL.load()).then(()=>{UI.modal=null;render();}).catch(e=>toast(e.message||'Error'));break;
     case 'friend-view':UI.modal={kind:'friend',id:b.dataset.id};renderModal();break;
     case 'set-rival':S.sys.rival=b.dataset.id;persist();UI.modal=null;render();FX.system('Rival fijado',b.dataset.id==='shadow'?'Sombra vuelve a ser tu rival':'Que empiece la competencia');break;
