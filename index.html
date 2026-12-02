@@ -10,16 +10,16 @@
 <meta name="description" content="StatUp: entrena como en un anime shonen. Misiones, rangos de E a S, jefes semanales y rivales.">
 <meta name="theme-color" content="#05070F">
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-02c">
+<link rel="manifest" href="manifest.json?v=2026-12-02d">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-02c">
-<link rel="stylesheet" href="pin.css?v=2026-12-02c">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-02c">
+<meta name="statup-build" content="2026-12-02d">
+<link rel="stylesheet" href="pin.css?v=2026-12-02d">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-02d">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -775,16 +775,16 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-02c"></script>
+<script src="config.js?v=2026-12-02d"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-02c"></script>
-<script src="js/catalog.js?v=2026-12-02c"></script>
-<script src="js/figure3d.js?v=2026-12-02c"></script>
-<script src="js/system.js?v=2026-12-02c"></script>
-<script src="js/fx.js?v=2026-12-02c"></script>
-<script src="js/art.js?v=2026-12-02c"></script>
-<script src="js/social.js?v=2026-12-02c"></script>
-<script src="js/guild.js?v=2026-12-02c"></script>
+<script src="pin.js?v=2026-12-02d"></script>
+<script src="js/catalog.js?v=2026-12-02d"></script>
+<script src="js/figure3d.js?v=2026-12-02d"></script>
+<script src="js/system.js?v=2026-12-02d"></script>
+<script src="js/fx.js?v=2026-12-02d"></script>
+<script src="js/art.js?v=2026-12-02d"></script>
+<script src="js/social.js?v=2026-12-02d"></script>
+<script src="js/guild.js?v=2026-12-02d"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1018,9 +1018,13 @@ async function boot(){
   else{const c=lsLoad();if(c)S=c;mergeDefaults();setSync('local');}
   await enterApp();
 }
+// Entreno empezado y sin terminar (de las últimas 5 h): no se pide el código para no cortarlo
+function workoutLive(){const d=S.draft;return !!(d&&d.startedAt&&d.stage!=='result'&&Date.now()-d.startedAt<5*3600e3);}
 async function enterApp(){
   UI.unlocked=false;$('#app').innerHTML='<div class="lockbg"></div>';
-  await requirePin();UI.unlocked=true;if(UI.needSave){UI.needSave=false;persist();cloudSave();}sysCheck(S.sys.lv==null);render();
+  const live=hasPin()&&workoutLive();
+  if(!live)await requirePin();UI.unlocked=true;if(UI.needSave){UI.needSave=false;persist();cloudSave();}sysCheck(S.sys.lv==null);render();
+  if(live&&PLAN[S.draft.type]){openSession(S.draft.type);toast('Entreno en curso: seguimos donde lo dejaste');}
   if(UI.pendingSteps!=null){const v=UI.pendingSteps;UI.pendingSteps=null;setTimeout(()=>setSteps(v,'sincronizado desde Atajos',null),400);}
   if(!ANIM_ON){ANIM_ON=true;FIG.start();}
 }
@@ -1109,7 +1113,7 @@ async function changePin(){
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){hiddenAt=Date.now();return;}
-  if(hiddenAt&&Date.now()-hiddenAt>5*60*1000&&UI.unlocked&&hasPin()&&!UI.inSession&&!Pin.isOpen()){UI.unlocked=false;requirePin().then(()=>{UI.unlocked=true;});}
+  if(hiddenAt&&Date.now()-hiddenAt>5*60*1000&&UI.unlocked&&hasPin()&&!UI.inSession&&!workoutLive()&&!Pin.isOpen()){UI.unlocked=false;requirePin().then(()=>{UI.unlocked=true;});}
 });
 function routeOf(h){if(h==='progreso'){UI.esub='progreso';return 'estado';}if(h==='ejercicios'){UI.plsub='ejercicios';return 'plan';}return ['hoy','plan','estado','amigos','ajustes'].includes(h)?h:'hoy';}
 window.addEventListener('hashchange',()=>{{const m=/pasos=(\d{1,6})/.exec(location.hash||'');if(m){history.replaceState(null,'',location.pathname+'#hoy');if(UI.unlocked)setSteps(+m[1],'sincronizado desde Atajos',null);else UI.pendingSteps=+m[1];return;}}const v=routeOf((location.hash||'').slice(1));if(v!==UI.view){UI.view=v;render();window.scrollTo(0,0);}});
