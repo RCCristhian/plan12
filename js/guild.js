@@ -11,6 +11,12 @@ const G_SHAPES = {
   circulo: 'M50 3 A47 47 0 1 1 49.9 3 Z',
   hexagono: 'M50 3 L92 27 V73 L50 97 L8 73 V27 Z',
   diamante: 'M50 2 L96 50 L50 98 L4 50 Z',
+  puntiagudo: 'M8 6 H92 V40 C92 66 74 84 50 98 C26 84 8 66 8 40 Z',
+  octogono: 'M31 3 H69 L97 31 V69 L69 97 H31 L3 69 V31 Z',
+  estrella: 'M50 2 L61 22 L84 16 L78 39 L98 50 L78 61 L84 84 L61 78 L50 98 L39 78 L16 84 L22 61 L2 50 L22 39 L16 16 L39 22 Z',
+  sello: 'M50 2 L58 9 L68 5 L73 14 L84 14 L85 25 L94 31 L90 41 L97 50 L90 59 L94 69 L85 75 L84 86 L73 86 L68 95 L58 91 L50 98 L42 91 L32 95 L27 86 L16 86 L15 75 L6 69 L10 59 L3 50 L10 41 L6 31 L15 25 L16 14 L27 14 L32 5 L42 9 Z',
+  pentagono: 'M50 3 L96 37 L78 95 H22 L4 37 Z',
+  estandarte: 'M10 4 H90 V92 L50 76 L10 92 Z',
 };
 // fg = color principal del icono, ac = acento, bg = fondo (para huecos)
 const G_ICONS = {
@@ -53,14 +59,95 @@ const G_ICONS = {
     <path d="M50 30 C40 20 24 18 6 22 C18 26 22 32 20 38 C28 36 34 38 36 44 C28 46 24 52 26 60 C34 54 40 56 44 62 L44 84 L50 94 L56 84 L56 62 C60 56 66 54 74 60 C76 52 72 46 64 44 C66 38 72 36 80 38 C78 32 82 26 94 22 C76 18 60 20 50 30 Z" fill="${fg}"/>
     <path d="M50 14 C56 14 60 19 60 25 L66 28 L58 31 C56 34 53 35 50 35 C45 35 41 31 41 25 C41 19 45 14 50 14 Z" fill="${fg}"/>
     <path d="M60 25 L68 28 L59 31 Z" fill="${ac}"/><circle cx="52.5" cy="23.5" r="2.2" fill="${bg}"/>` },
-};
-const G_COLORS = [
-  { n: 'Negro', bg: '#0B0B10', fg: '#E9E4D8', ac: '#E23B3B', rim: '#C9A24A' },
+  pesa: { n: 'Pesa', d: (fg, ac) => `
+    <rect x="8" y="34" width="10" height="32" rx="3" fill="${fg}"/><rect x="82" y="34" width="10" height="32" rx="3" fill="${fg}"/>
+    <rect x="19" y="26" width="12" height="48" rx="3" fill="${fg}"/><rect x="69" y="26" width="12" height="48" rx="3" fill="${fg}"/>
+    <rect x="31" y="45" width="38" height="10" rx="2" fill="${ac}"/>` },
+  kettlebell: { n: 'Pesa rusa', d: (fg, ac, bg) => `
+    <path d="M34 40 C30 14 70 14 66 40" fill="none" stroke="${fg}" stroke-width="9"/>
+    <path d="M50 34 C72 34 84 50 84 66 C84 80 76 90 64 92 H36 C24 90 16 80 16 66 C16 50 28 34 50 34 Z" fill="${fg}"/>
+    <path d="M38 62 H62" stroke="${ac}" stroke-width="6" stroke-linecap="round"/>` },
+  trebol: { n: 'Trébol', d: (fg, ac) => `
+    <circle cx="50" cy="28" r="17" fill="${fg}"/><circle cx="29" cy="52" r="17" fill="${fg}"/><circle cx="71" cy="52" r="17" fill="${fg}"/><circle cx="50" cy="72" r="17" fill="${fg}"/>
+    <path d="M50 54 Q56 78 70 94" fill="none" stroke="${fg}" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="7" fill="${ac}"/>` },
+  estrella: { n: 'Estrella', d: (fg, ac) => `
+    <path d="M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z" fill="${fg}"/>
+    <path d="M50 30 L56 45 L72 46 L59 56 L64 72 L50 63 L36 72 L41 56 L28 46 L44 45 Z" fill="${ac}"/>` },
+  luna: { n: 'Luna', d: (fg, ac) => `
+    <path d="M62 6 C34 8 14 30 14 54 C14 78 34 96 60 94 C40 86 30 70 30 52 C30 32 42 14 62 6 Z" fill="${fg}"/>
+    <path d="M70 30 L73 39 L82 42 L73 45 L70 54 L67 45 L58 42 L67 39 Z" fill="${ac}"/><circle cx="80" cy="66" r="4" fill="${ac}"/>` },
+  sol: { n: 'Sol', d: (fg, ac) => `
+    ${Array.from({ length: 12 }, (_, i) => `<path d="M50 4 L55 22 H45 Z" fill="${fg}" transform="rotate(${i * 30} 50 50)"/>`).join('')}
+    <circle cx="50" cy="50" r="24" fill="${fg}"/><circle cx="50" cy="50" r="13" fill="${ac}"/>` },
+  montana: { n: 'Montaña', d: (fg, ac) => `
+    <path d="M4 88 L36 30 L52 58 L66 40 L96 88 Z" fill="${fg}"/>
+    <path d="M36 30 L46 48 L40 44 L34 52 L28 44 Z M66 40 L74 53 L68 50 L62 55 L60 50 Z" fill="${ac}"/>
+    <circle cx="78" cy="16" r="8" fill="${ac}"/>` },
+  hacha: { n: 'Hachas', d: (fg, ac) => {
+    const ax = `<path d="M48 8 H53 V92 H48 Z" fill="${ac}"/><path d="M53 12 C70 10 84 20 86 38 C76 32 64 32 53 36 Z" fill="${fg}"/><path d="M48 12 C31 10 17 20 15 38 C25 32 37 32 48 36 Z" fill="${fg}"/>`;
+    return `<g transform="rotate(-30 50 50)">${ax}</g><g transform="rotate(30 50 50)">${ax}</g>`; } },
+  tridente: { n: 'Tridente', d: (fg, ac) => `
+    <path d="M47 30 H53 V94 H47 Z" fill="${fg}"/>
+    <path d="M22 8 L28 20 L28 34 Q28 44 50 44 Q72 44 72 34 L72 20 L78 8 L80 36 Q80 54 50 54 Q20 54 20 36 Z" fill="${fg}"/>
+    <path d="M50 4 L56 18 H44 Z" fill="${fg}"/><path d="M44 62 H56 V70 H44 Z" fill="${ac}"/>` },
+  garra: { n: 'Garras', d: (fg, ac) => `
+    <path d="M22 10 Q38 46 28 92 Q48 52 30 10 Z" fill="${fg}"/>
+    <path d="M44 6 Q58 46 48 94 Q68 50 52 6 Z" fill="${ac}"/>
+    <path d="M66 10 Q80 46 72 92 Q90 52 74 10 Z" fill="${fg}"/>` },
+  ojo: { n: 'Ojo', d: (fg, ac, bg) => `
+    <path d="M4 50 Q50 4 96 50 Q50 96 4 50 Z" fill="${fg}"/>
+    <circle cx="50" cy="50" r="20" fill="${bg}"/><circle cx="50" cy="50" r="13" fill="${ac}"/>
+    <path d="M50 38 C47 46 47 54 50 62 C53 54 53 46 50 38 Z" fill="${bg}"/>` },
+  gema: { n: 'Gema', d: (fg, ac, bg) => `
+    <path d="M24 12 H76 L96 38 L50 94 L4 38 Z" fill="${fg}"/>
+    <path d="M4 38 H96 M24 12 L36 38 L50 94 L64 38 L76 12 M36 38 L50 12 L64 38" fill="none" stroke="${bg}" stroke-width="2.5" opacity=".7"/>
+    <path d="M36 38 L50 12 L64 38 Z" fill="${ac}" opacity=".85"/>` },
+  alas: { n: 'Alas', d: (fg, ac) => `
+    <path d="M46 40 C34 20 16 14 2 18 C10 24 12 30 10 36 C18 34 24 36 26 42 C18 44 14 50 16 58 C24 52 30 54 34 60 C30 66 32 72 38 76 C40 66 44 58 46 54 Z" fill="${fg}"/>
+    <path d="M54 40 C66 20 84 14 98 18 C90 24 88 30 90 36 C82 34 76 36 74 42 C82 44 86 50 84 58 C76 52 70 54 66 60 C70 66 68 72 62 76 C60 66 56 58 54 54 Z" fill="${fg}"/>
+    <path d="M50 30 L58 46 L50 62 L42 46 Z" fill="${ac}"/>` },
+  dragon: { n: 'Dragón', d: (fg, ac, bg) => `
+    <path d="M30 20 L40 34 L52 30 L44 16 L58 24 L70 22 L64 34 C80 38 92 50 92 62 L74 60 L82 74 L64 68 L60 84 L50 72 C40 80 26 82 14 76 C24 72 30 66 32 58 C22 58 14 52 10 44 C20 46 28 44 34 40 Z" fill="${fg}"/>
+    <path d="M58 44 L70 46 L62 50 Z" fill="${ac}"/><path d="M76 60 L86 62" stroke="${bg}" stroke-width="2"/>` },
+  leon: { n: 'León', d: (fg, ac, bg) => `
+    ${Array.from({ length: 14 }, (_, i) => `<path d="M50 4 L58 22 H42 Z" fill="${fg}" transform="rotate(${i * 360 / 14} 50 52)"/>`).join('')}
+    <circle cx="50" cy="52" r="30" fill="${fg}"/>
+    <path d="M30 40 Q50 30 70 40 L66 64 Q50 80 34 64 Z" fill="${bg}" opacity=".35"/>
+    <path d="M36 46 L46 50 L37 53 Z M64 46 L54 50 L63 53 Z" fill="${ac}"/>
+    <path d="M44 62 L56 62 L50 69 Z" fill="${bg}"/><path d="M50 69 V74 M50 74 Q44 78 40 74 M50 74 Q56 78 60 74" stroke="${bg}" stroke-width="2" fill="none"/>` },
+  serpiente: { n: 'Serpiente', d: (fg, ac, bg) => `
+    <path d="M66 14 C86 14 90 40 68 44 L36 50 C20 53 20 74 38 74 L70 74 C78 74 80 84 72 88 L30 92" fill="none" stroke="${fg}" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="64" cy="14" r="11" fill="${fg}"/><circle cx="61" cy="12" r="2.6" fill="${ac}"/>
+    <path d="M54 16 L44 14 M44 14 L40 10 M44 14 L40 18" stroke="${ac}" stroke-width="2.2" stroke-linecap="round"/>` },
+  fenix: { n: 'Fénix', d: (fg, ac) => `
+    <path d="M50 22 C38 4 20 4 6 14 C20 16 26 24 28 34 C18 36 12 44 12 54 C22 48 32 50 38 56 C34 66 36 76 44 84 L50 96 L56 84 C64 76 66 66 62 56 C68 50 78 48 88 54 C88 44 82 36 72 34 C74 24 80 16 94 14 C80 4 62 4 50 22 Z" fill="${fg}"/>
+    <path d="M50 30 C56 42 60 50 56 62 C54 70 46 70 44 62 C40 50 44 42 50 30 Z" fill="${ac}"/>` },
+  cuernos: { n: 'Oni', d: (fg, ac, bg) => `
+    <path d="M24 30 C16 18 18 8 26 2 C26 14 32 20 38 24 Z M76 30 C84 18 82 8 74 2 C74 14 68 20 62 24 Z" fill="${ac}"/>
+    <path d="M50 18 C28 18 18 34 20 54 C22 74 34 92 50 92 C66 92 78 74 80 54 C82 34 72 18 50 18 Z" fill="${fg}"/>
+    <path d="M30 46 L46 52 L32 56 Z M70 46 L54 52 L68 56 Z" fill="${ac}"/>
+    <path d="M34 70 Q50 62 66 70 L62 80 Q50 74 38 80 Z" fill="${bg}"/>
+    <path d="M40 70 L42 76 M60 70 L58 76" stroke="${fg}" stroke-width="2.5"/>` },
+};const G_COLORS = [
+  { n: 'Negro y oro', bg: '#0B0B10', fg: '#E9E4D8', ac: '#E23B3B', rim: '#C9A24A' },
   { n: 'Cian', bg: '#071A2B', fg: '#E8F7FF', ac: '#3EC6FF', rim: '#3EC6FF' },
   { n: 'Violeta', bg: '#150B2A', fg: '#EDE4FF', ac: '#B48CFF', rim: '#8B5CFF' },
   { n: 'Carmesí', bg: '#2A0709', fg: '#FFE7E2', ac: '#FFC83D', rim: '#FF4D5E' },
   { n: 'Esmeralda', bg: '#06231A', fg: '#E6FFF4', ac: '#3DF5A8', rim: '#3DF5A8' },
   { n: 'Oro', bg: '#1E1606', fg: '#FFF3D1', ac: '#FF8A3D', rim: '#FFC83D' },
+  { n: 'Hielo', bg: '#0A1C2A', fg: '#F2FBFF', ac: '#9BE8FF', rim: '#CFF4FF' },
+  { n: 'Lava', bg: '#1A0603', fg: '#FFB14A', ac: '#FF3D00', rim: '#FF6A1A' },
+  { n: 'Sombra', bg: '#08080A', fg: '#9AA0AE', ac: '#B48CFF', rim: '#3A3F4D' },
+  { n: 'Sangre', bg: '#120204', fg: '#D7263D', ac: '#F5F5F5', rim: '#8A0F1E' },
+  { n: 'Bosque', bg: '#0C1A0C', fg: '#C8E6A0', ac: '#F2C14E', rim: '#6BA34A' },
+  { n: 'Océano', bg: '#04132A', fg: '#7FD1FF', ac: '#FFFFFF', rim: '#1E6FD9' },
+  { n: 'Rosa neón', bg: '#1E0618', fg: '#FFE0F4', ac: '#FF3DB4', rim: '#FF3DB4' },
+  { n: 'Tóxico', bg: '#0E1606', fg: '#D6FF3D', ac: '#0E1606', rim: '#9BE21E' },
+  { n: 'Plata', bg: '#121418', fg: '#E6E9EF', ac: '#3EC6FF', rim: '#AEB6C4' },
+  { n: 'Real', bg: '#140A2E', fg: '#FFD86B', ac: '#E23B3B', rim: '#FFC83D' },
+  { n: 'Blanco', bg: '#EEF1F6', fg: '#141824', ac: '#E23B3B', rim: '#141824' },
+  { n: 'Atardecer', bg: '#2A0E1C', fg: '#FFD0A0', ac: '#FF5E7E', rim: '#FF9A3D' },
 ];
 const G_DEFAULT = { shape: 'escudo', icon: 'toro', color: 0 };
 let gUid = 0;
@@ -172,7 +259,7 @@ function guildFormModal(edit) {
   <div class="gprev">${emblemSVG(em, 112, 'float')}<div style="min-width:0"><h2 id="gfn">${esc(f.name || 'Tu gremio')}</h2><small class="muted" id="gfm">${esc(f.motto || '')}</small></div></div>
   <label class="field"><span>Nombre</span><input type="text" id="gf-name" maxlength="32" value="${esc(f.name)}" placeholder="Ej. Los Imparables"></label>
   <label class="field"><span>Lema (opcional)</span><input type="text" id="gf-motto" maxlength="80" value="${esc(f.motto)}" placeholder="Ej. Nunca nos rendimos"></label>
-  <span class="lbl">Emblema</span>
+  <div class="row between"><span class="lbl">Emblema</span><button class="btn sm" data-act="g-rand">🎲 Al azar</button></div>
   <div class="gpick">${Object.entries(G_ICONS).map(([k, v]) => `<button data-act="g-em" data-k="icon" data-v="${k}" aria-pressed="${!em.img && em.icon === k}" aria-label="${v.n}">${emblemSVG(Object.assign({}, em, { icon: k, img: null }), 46)}</button>`).join('')}</div>
   <span class="lbl">Forma</span>
   <div class="gpick">${Object.keys(G_SHAPES).map(k => `<button data-act="g-em" data-k="shape" data-v="${k}" aria-pressed="${em.shape === k}" aria-label="${k}">${emblemSVG(Object.assign({}, em, { shape: k }), 40)}</button>`).join('')}</div>
@@ -203,6 +290,8 @@ function guildAct(a, b) {
     case 'g-new': UI.gForm = null; UI.modal = { kind: 'gform' }; renderModal(); break;
     case 'g-edit': UI.gForm = null; UI.modal = { kind: 'gform', edit: true }; renderModal(); break;
     case 'g-member': UI.modal = { kind: 'gmember', id: b.dataset.id }; renderModal(); break;
+    case 'g-rand': { const f = UI.gForm; if (!f) break; const pick = o => o[Math.floor(Math.random() * o.length)];
+      f.em = { icon: pick(Object.keys(G_ICONS)), shape: pick(Object.keys(G_SHAPES)), color: Math.floor(Math.random() * G_COLORS.length) }; renderModal(); break; }
     case 'g-em': { const f = UI.gForm; if (!f) break; const k = b.dataset.k; f.em[k] = k === 'color' ? +b.dataset.v : (b.dataset.v || null); if (k === 'icon') f.em.img = null; renderModal(); break; }
     case 'g-create': case 'g-save': {
       const f = UI.gForm; f.name = ($('#gf-name').value || '').trim(); f.motto = ($('#gf-motto').value || '').trim();
