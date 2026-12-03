@@ -146,6 +146,8 @@ const SYS = (() => {
       RES: 10 + 2 * cardio + Math.floor(strength / 2),
       VIT: 10 + Math.floor((hab + waterDays * 2) / 3) + Object.values(S.body || {}).filter(b => b.w).length + 2 * Object.values(((S.sys || {}).claims) || {}).filter(c => c.rest).length,
       DIS: 10 + st.best + Math.floor(claimedCount / 3),
+      AGI: 10 + 3 * ss.filter(s => s.cond).length + ss.filter(s => s.type === 'EXTRA').length + Math.floor(ss.reduce((a, s) => a + ((s.cardio && s.cardio.mob) || 0), 0) / 3),
+      SAB: 10 + Math.floor(ss.filter(s => s.feel).length / 2) + ss.filter(s => s.notes || s.hardest || s.easiest).length + (S.tests ? Object.values(S.tests).filter(t => t && Object.keys(t).length >= 3).length * 5 : 0) + Object.values(S.body || {}).filter(b => b.cintura).length,
     };
     const weeks = {}; ss.forEach(s => { (weeks[s.week] = weeks[s.week] || new Set()).add(s.type); });
     const perfectWeeks = Object.values(weeks).filter(set => set.size >= ctx.planned()).length;
@@ -159,7 +161,7 @@ const SYS = (() => {
   function shadow(S, ctx) {
     const st = S.profile.start; const days = st ? Math.max(0, ctx.daysBetween(st, ctx.today()) + 1) : 0;
     const xp = Math.round(days * 175); const lv = levelOf(xp);
-    return { name: 'Sombra', shadow: true, xp, ...lv, rank: rankOf(lv.level), streak: { cur: days, best: days }, weekDone: Math.min(ctx.planned(), Math.ceil(((days - 1) % 7 + 1) * ctx.planned() / 7)), total: Math.round(days * ctx.planned() / 7), stats: { FUE: 10 + Math.round(days * .55), RES: 10 + Math.round(days * .3), VIT: 10 + Math.round(days * .4), DIS: 10 + Math.round(days * .6) }, title: { n: 'Eco del Monarca' } };
+    return { name: 'Sombra', shadow: true, xp, ...lv, rank: rankOf(lv.level), streak: { cur: days, best: days }, weekDone: Math.min(ctx.planned(), Math.ceil(((days - 1) % 7 + 1) * ctx.planned() / 7)), total: Math.round(days * ctx.planned() / 7), stats: { FUE: 10 + Math.round(days * .55), RES: 10 + Math.round(days * .3), VIT: 10 + Math.round(days * .4), DIS: 10 + Math.round(days * .6), AGI: 10 + Math.round(days * .2), SAB: 10 + Math.round(days * .35) }, title: { n: 'Eco del Monarca' } };
   }
 
   /* ---------- ficha pública ---------- */
