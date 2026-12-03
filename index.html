@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")==="2"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-03d">
+<link rel="manifest" href="manifest.json?v=2026-12-03e">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-03d">
-<link rel="stylesheet" href="pin.css?v=2026-12-03d">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03d">
+<meta name="statup-build" content="2026-12-03e">
+<link rel="stylesheet" href="pin.css?v=2026-12-03e">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03e">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -951,7 +951,7 @@ html[data-style="2"] .s2-day .prog i{display:block;height:100%;background:linear
 .qtab sup{font-size:10px;opacity:.8}
 .qtab[aria-pressed="true"]{background:var(--ink);color:#141210;border-color:var(--ink)}
 .qlist{display:grid;gap:12px}
-.q{position:relative;overflow:hidden;isolation:isolate;border-radius:14px;border:1px solid var(--line);min-height:140px;display:flex;align-items:flex-end;padding:14px 16px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);animation:qin .5s cubic-bezier(.2,.8,.2,1) both;transition:transform .2s}
+.q{position:relative;overflow:hidden;isolation:isolate;border-radius:14px;border:1px solid var(--line);min-height:140px;display:flex;align-items:flex-end;padding:48px 16px 14px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);animation:qin .5s cubic-bezier(.2,.8,.2,1) both;transition:transform .2s}
 button.q{cursor:pointer}button.q:active{transform:scale(.985)}
 .q.main{min-height:176px}
 @keyframes qin{from{opacity:0;transform:translateY(12px)}}
@@ -975,6 +975,27 @@ button.q{cursor:pointer}button.q:active{transform:scale(.985)}
 html[data-style="2"] .tlist .tn b{font-family:var(--display);font-weight:800;font-size:17px}
 html[data-style="2"] .tlist li{border-bottom:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.q{animation:none}}
+/* Hoy: otra sesión como botón, peso en la ficha, extra opcional */
+.othersess>summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;cursor:pointer;padding:12px 14px;margin:-4px;border-radius:12px;border:1px solid var(--accent);background:var(--accent-soft)}
+.othersess>summary::-webkit-details-marker{display:none}
+.othersess .osico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}.othersess .osico .ico{width:20px;height:20px}
+.othersess .ostx{display:grid;gap:2px}.othersess .ostx b{font-size:16px}
+.othersess .oschev{font-size:18px;color:var(--accent);transition:transform .2s}.othersess[open] .oschev{transform:rotate(180deg)}
+.bwrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.bwrow .bwl{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0}.bwrow .bwl b{font-size:15px}.bwrow .bwl small{font-size:12px}
+.bwrow input{min-height:44px;text-align:center;font-family:var(--display);font-weight:700;font-size:18px;width:100%}
+.q.opt{min-height:118px;border-style:dashed;border-color:#5A4A3A;background:transparent}
+.q.opt .qbg.qico{background:radial-gradient(140px 140px at 85% 40%,rgba(232,178,58,.12),transparent 70%)}
+.q.opt .qst{border-color:#6A5016;background:rgba(59,44,12,.9);color:var(--gold)}
+.qchk.qplus{background:transparent;border:2px dashed rgba(238,230,212,.5);color:var(--ink);font-size:24px;font-weight:700}
+.seg button.segimp{color:var(--gold);font-weight:800}
+.seg button.segimp .ico{width:15px;height:15px;vertical-align:-2px}
+.seg button.segimp[aria-pressed="true"]{background:var(--gold);color:#1A1205;border-color:var(--gold)}
+.seg.seg4{display:flex;flex-wrap:nowrap;width:100%}
+.seg.seg4 button{flex:1 1 auto;min-width:0;padding:6px 5px;white-space:nowrap;font-size:14px}
+@media (max-width:380px){.seg.seg4 button{font-size:13px;padding:6px 3px}.seg.seg4 button.segimp .ico{display:none}}
+html[data-style="2"] .seg button.segimp{color:var(--gold);font-weight:800}
+html[data-style="2"] .seg button.segimp[aria-pressed="true"]{background:var(--gold);color:#1A1205;border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -1016,16 +1037,16 @@ html[data-style="2"] .tlist li{border-bottom:1px solid var(--line)}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-03d"></script>
+<script src="config.js?v=2026-12-03e"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-03d"></script>
-<script src="js/catalog.js?v=2026-12-03d"></script>
-<script src="js/figure3d.js?v=2026-12-03d"></script>
-<script src="js/system.js?v=2026-12-03d"></script>
-<script src="js/fx.js?v=2026-12-03d"></script>
-<script src="js/art.js?v=2026-12-03d"></script>
-<script src="js/social.js?v=2026-12-03d"></script>
-<script src="js/guild.js?v=2026-12-03d"></script>
+<script src="pin.js?v=2026-12-03e"></script>
+<script src="js/catalog.js?v=2026-12-03e"></script>
+<script src="js/figure3d.js?v=2026-12-03e"></script>
+<script src="js/system.js?v=2026-12-03e"></script>
+<script src="js/fx.js?v=2026-12-03e"></script>
+<script src="js/art.js?v=2026-12-03e"></script>
+<script src="js/social.js?v=2026-12-03e"></script>
+<script src="js/guild.js?v=2026-12-03e"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1177,7 +1198,7 @@ function defaults(){return {
   progress:{ex:{},swaps:{},fatigue:0,lastEval:null},
   draft:null,habits:{},body:{},tests:{},sessions:{}};}
 let S=defaults();
-const UI={view:'hoy',psub:'semana',exSel:null,toast:null,sync:'local',confirmDel:null,modal:null};
+const UI={view:'hoy',psub:'resumen',exSel:null,toast:null,sync:'local',confirmDel:null,modal:null};
 const LSK='plan12-acyz-v1';
 /* --- Nube (Supabase) + copia en el dispositivo --- */
 const CFG=window.PLAN12_CONFIG||{};
@@ -1779,12 +1800,13 @@ function s2Quests(t,type,P,already,W){
   else if(P.items){sub=`${sl.length} ejercicios · ≈ ${sessionMinutes(type)} min · ${where()==='gym'?'Gimnasio':'Casa'}`;act=`data-act="preview" data-type="${type}"`;}
   else if(P.cond){const c=condPlan(W);sub=`${c.n} · ${c.desc}`;act=`data-act="start" data-type="${type}"`;}
   else if(P.cardio){const z=z2Plan(W);sub=`${z.min} min en Zona 2 · ${hrZone().txt}`;act=`data-act="start" data-type="${type}"`;}
-  const mainDone=!!(already||exDone);
-  const Q=[{done:mainDone,h:qcard({main:true,art:arts[0],chip:`${FX.icon('flame')} ${m.streak.cur}`,title:P.n,sub:(P.sub&&!P.rest?P.sub+' · ':'')+sub,act,done:mainDone})}];
+  const mainDone=!!already;
+  const Q=P.rest?[]:[{done:mainDone,h:qcard({main:true,art:arts[0],chip:`${FX.icon('flame')} ${m.streak.cur}`,title:P.n,sub:(P.sub?P.sub+' · ':'')+sub,act,done:mainDone})}];
+  const opt=P.rest&&!exDone?`<button class="q opt" data-act="extra-open"><span class="qbg qico">${FX.icon('bolt')}</span><span class="qst">Opcional · +30 XP</span><span class="qtx"><b class="qh">Entreno extra suave</b><small>Solo si te apetece. No cuenta como pendiente: si lo haces, sumas XP y agilidad.</small></span><span class="qchk qplus" aria-hidden="true">+</span></button>`:'';
   dm.list.forEach((x,i)=>Q.push({done:x.done,h:qcard({id:'m-'+x.id,art:arts.length?arts[(i+1)%arts.length]:null,icon:x.icon,chip:x.claimed?`✓ +${x.xp} XP`:`+${x.xp} XP`,title:x.n,sub:x.d,prog:x.prog,done:x.done})}));
   const tab=UI.qtab||'pend';const pend=Q.filter(q=>!q.done),dn=Q.filter(q=>q.done);const show=tab==='pend'?pend:tab==='done'?dn:Q;
   return `<section class="s2q" id="missions"><div class="qtabs" role="group" aria-label="Filtrar misiones">${[['pend','Pendientes',pend.length],['done','Hechas',dn.length],['all','Todas',Q.length]].map(([k,n,c])=>`<button class="qtab" data-act="qtab" data-v="${k}" aria-pressed="${tab===k}">${n} <sup>${c}</sup></button>`).join('')}</div>
-  <div class="qlist">${show.length?show.map(q=>q.h).join(''):`<div class="qempty">${tab==='pend'?'Todo hecho por hoy. Buen trabajo, cazador.':'Aún nada por aquí.'}</div>`}</div>
+  <div class="qlist">${show.length?show.map(q=>q.h).join(''):`<div class="qempty">${tab==='pend'?(P.rest?'Hoy toca descansar. Nada pendiente.':'Todo hecho por hoy. Buen trabajo, cazador.'):'Aún nada por aquí.'}</div>`}${opt}</div>
   <p class="small muted" style="margin:8px 2px 0">${dm.bonusClaimed?`Cofre diario abierto (+${dm.bonusXP} XP). Vuelve mañana.`:`Las misiones se cumplen solas al terminar tu sesión. Complétalas todas para abrir el cofre diario (+${dm.bonusXP} XP).`}</p></section>`;}
 function renderHoy(){
   const t=todayStr();
@@ -1796,7 +1818,7 @@ function renderHoy(){
       <p class="small muted">Antes de empezar, haz las pruebas de la Semana 0 en Progreso → Pruebas: peso, medidas, dominadas y más.</p></section>`+renderNutri();}
   const w=weekOf(t);const W=wk(w);const type=typeOn(t);
   const s2h=isS2()&&w>=1&&w<=BL();
-  let html=s2h?'':renderHero()+renderMissions();
+  let html=s2h?'':renderHero(true)+renderMissions();
   if(S.draft&&S.draft.stage==='result'){S.draft=null;persist('draft');}
   if(S.draft)html+=`<section class="card" style="border-color:var(--accent)"><div class="row between"><div><span class="lbl">Sesión en curso</span><h3>${esc(PLAN[S.draft.type].n)}</h3><p class="small muted">Empezada ${fmtDate(S.draft.date)} · ${S.draft.items?S.draft.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0)+' series hechas':''}</p></div><button class="btn primary" data-act="resume">Continuar</button></div></section>`;
   if(w===0){html+=`<section class="card stack"><span class="lbl">Semana 0</span><h2>Empiezas el ${DIAS_L[dowIdx(S.profile.start)]} ${fmtDate(S.profile.start)}</h2><p>Haz ahora tus pruebas iniciales para comparar en la semana 12.</p><div class="row"><button class="btn primary" data-act="goto-tests">Hacer pruebas iniciales</button><button class="btn" data-act="start-now">Empezar ya esta semana</button></div></section>`;}
@@ -1808,7 +1830,7 @@ function renderHoy(){
       ${paused?`<p class="small muted" style="margin:0">Esta semana no cuenta: el bloque se alarga una semana para que completes tus ${BL()} semanas de entreno.</p>`:''}
       <div class="weekstrip">${[0,1,2,3,4,5,6].map(i=>{const d=calDateFor(cw,i);if(preStart(d))return `<div class="wd pre" aria-hidden="true"><div class="d">${DIAS[dowIdx(d)]}</div><div class="t">·</div></div>`;const so=sessOnDate(d);const ty=so&&PLAN[so.type]?so.type:typeOn(d);const dn=so;const cls=[dn?'done':'',d===t?'today':'',ty==='REST'?'rest':'',!dn&&ty!=='REST'&&d<t?'miss':''].join(' ');return `<button class="wd ${cls}" data-act="day-edit" data-d="${d}" aria-label="${DIAS_L[dowIdx(d)]} ${fmtDate(d)}: ${esc(PLAN[ty].n)}${whereOn(d)==='gym'?' en el gimnasio':''}. Cambiar"><div class="d">${DIAS[dowIdx(d)]}</div><div class="t">${dn?'✓':PLAN[ty].ab}</div>${ty!=='REST'&&whereOn(d)!==S.program.where?`<i class="locmk">${whereOn(d)==='gym'?'GYM':'CASA'}</i>`:''}</button>`;}).join('')}</div><p class="small muted" style="margin:0">Toca un día para ver su entreno, decidir si entrenas o descansas, moverlo o cambiar casa/gimnasio.</p>${blockProgHTML()}</section>`;
     const P=PLAN[type];const already=type!=='REST'&&Object.values(S.sessions).find(x=>x.date===t&&x.type===type);
-    if(isS2())html=s2Top(t,w,W)+s2Quests(t,type,P,already,W)+html;
+    if(isS2())html=s2Top(t,w,W)+s2Quests(t,type,P,already,W)+renderHero(true)+html;
     if(!isS2()){
     const artId=isS2()&&P.items?(slotsFor(type).map(it=>EX[it.exId]&&EX[it.exId].anim).find(hasArt)||null):null;
     html+=`<section class="card today-card stack${artId?' hasart':''}">${artId?`<span class="tc-art" aria-hidden="true" style="background-image:url(art/${artId}_a.webp?v=2)"></span>`:''}<div><span class="lbl">Misión principal · ${DIAS_L[dowIdx(t)]} ${fmtDate(t)}</span><h1>${esc(P.n)}</h1><p class="muted">${esc(P.sub)}</p></div>`;
@@ -1821,14 +1843,10 @@ function renderHoy(){
     if(!P.rest)html+=already?`<div class="row"><span class="chip ok">Hecha hoy ✓</span><button class="btn sm" data-act="open-sess" data-id="${already.id}" style="background:transparent;color:inherit">Ver resultado</button></div>`:`<button class="btn primary block" data-act="start" data-type="${type}">${FX.icon('gate')} Entrar a la mazmorra: ${esc(P.n)}</button>`;
     html+=`</section>`;
     }
-    html+=(isS2()?renderHero():'')+renderBoss()+renderRivalMini()+renderTomorrow(t);
-    html+=`<details class="card"><summary class="row between" style="cursor:pointer"><b>Hacer otra sesión</b><span class="muted small">Si cambias el orden de la semana</span></summary><div class="grid2" style="margin-top:12px">${[...new Set(DOW)].filter(t=>t!=='REST').map(ty=>{const dn=doneIn(w,ty);return `<button class="btn" data-act="start" data-type="${ty}">${esc(PLAN[ty].n)}${dn?' ✓':''}</button>`;}).join('')}</div></details>`;
+    html+=renderBoss()+renderRivalMini()+renderTomorrow(t);
+    html+=`<details class="card othersess"><summary><span class="osico" aria-hidden="true">${FX.icon('gate')}</span><span class="ostx"><b>Hacer otra sesión</b><small class="muted">Si cambias el orden de la semana</small></span><span class="oschev" aria-hidden="true">▾</span></summary><div class="grid2" style="margin-top:12px">${[...new Set(DOW)].filter(t=>t!=='REST').map(ty=>{const dn=doneIn(w,ty);return `<button class="btn" data-act="start" data-type="${ty}">${esc(PLAN[ty].n)}${dn?' ✓':''}</button>`;}).join('')}</div></details>`;
   }
   {const pend=barsPending();if(pend&&pend.length)html+=`<section class="card stack" style="border-color:var(--warn)"><div class="row between"><div><span class="lbl">Falta un dato</span><h3>¿Cuánto pesan tus barras?</h3><p class="small muted">${esc(pend.join(', '))}: confírmalo para que las cargas recomendadas sean exactas.</p></div><button class="btn primary" data-act="goto-bars">Indicar pesos</button></div></section>`;}
-  if(S.progress.lastEval){const le=S.progress.lastEval;html+=`<section class="card stack"><div class="row between"><span class="lbl">Última evaluación · ${fmtDate(le.date)}</span><button class="btn sm ghost" data-act="open-sess" data-id="${le.id}">Ver detalle</button></div><div class="rec ${le.cls}"><span class="dot"></span><span>${esc(le.msg)}</span></div></section>`;}
-  if(w>=1&&w<=BL()){const r=weekReport(w);html+=`<section class="card stack"><span class="lbl">Recomendaciones de la semana</span>${r.recs.slice(0,4).map(x=>`<div class="rec ${x.c}"><span class="dot"></span><span>${esc(x.t)}</span></div>`).join('')}<button class="btn sm" data-act="goto-week">Ver informe semanal</button></section>`;}
-  const bw=S.body[t]&&S.body[t].w;
-  html+=`<section class="card stack"><div class="row between"><div><span class="lbl">Peso de hoy</span><p class="small muted">En ayunas, 3 veces por semana.</p></div>${bw?`<span class="chip ok">${fmtNum(bw)} kg</span>`:''}</div><div class="row" style="flex-wrap:nowrap"><input type="number" inputmode="decimal" step="0.1" id="bwToday" placeholder="${fmtNum(lastBW()||S.profile.weight0)}" value="${bw||''}" aria-label="Peso de hoy en kg"><button class="btn primary" data-act="save-bw">Guardar</button></div></section>`;
   html+=renderNutri();
   return html;
 }
@@ -2009,13 +2027,15 @@ function vsHTML(a,b,big){
 }
 
 /* ---------- Hoy: héroe, misiones, jefe, rival, hábitos ---------- */
-function renderHero(){
+function bwRowHTML(){const t=todayStr();const bw=S.body[t]&&S.body[t].w;
+  return `<div class="bwrow"><div class="bwl"><b>Peso de hoy</b><small class="muted">${bw?`Guardado: ${fmtNum(bw)} kg`:'En ayunas, 3 veces por semana'}</small></div><input type="number" inputmode="decimal" step="0.1" id="bwToday" placeholder="${fmtNum(lastBW()||S.profile.weight0)}" value="${bw||''}" aria-label="Peso de hoy en kg"><button class="btn primary" data-act="save-bw">${bw?'✓':'Guardar'}</button></div>`;}
+function renderHero(withBW){
   const m=me();const nr=m.next;const t=todayStr();
   return `<section class="card"><div class="hero">${avatarHTML()}<div class="stack" style="gap:8px;min-width:0">
     <div class="row" style="gap:10px;flex-wrap:nowrap">${rankBadge(m.rank.r)}<div style="min-width:0"><div class="hname">${esc(S.sys.name||'Cazador')}</div><div class="htitle">${m.title?'« '+esc(m.title.n)+' »':esc(m.rank.n)}</div></div></div>
     <div><div class="row between small"><b class="num">NV. ${m.level}</b><span class="muted">${m.into} / ${m.need} XP</span></div><div class="xpbar"><i style="width:${Math.round(m.pct*100)}%"></i></div>${nr?`<small class="muted">Rango ${nr.r} al nivel ${nr.min}</small>`:'<small class="gold">Rango máximo</small>'}</div>
     <div class="hstats"><span class="flame">${FX.icon('flame')} ${m.streak.cur} días</span><span class="gold">${FX.icon('coin')} ${goldOf(m).toLocaleString('es')}</span><span>${FX.icon('star')} ${m.ach.filter(a=>a.got).length}/${m.ach.length}</span></div>
-  </div></div></section>`;
+  </div></div>${withBW&&S.profile.start?bwRowHTML():''}</section>`;
 }
 function renderMissions(){
   const t=todayStr();const dm=SYS.dailyMissions(S,t,SCTX);
@@ -2162,7 +2182,7 @@ function renderRivalMini(){
 }
 function renderEstado(){
   const sub=UI.esub||'estado';
-  const tabs=[['estado','Estado'],['logros','Títulos'],['tienda','Tienda'],['progreso','Progreso']];
+  const tabs=[['estado','Estado'],['progreso','Progreso'],['logros','Títulos'],['tienda','Tienda']];
   let b='';const m=me();
   if(sub==='estado'){
     const SC=Object.fromEntries(STATS6.map(([k,n,c])=>[k,[n,c]]));const mx=Math.max(40,...Object.values(m.stats));
@@ -2188,7 +2208,7 @@ function renderEstado(){
       <h3>Atuendos</h3><div class="shop">${Object.entries(OUTFITS).map(([k,v])=>item('outfit',k,v)).join('')}</div>
       <h3>Objetos</h3><div class="shop"><div class="item"><span class="ico" style="width:46px;height:46px;color:#7DDCFF">${FX.I.snow}</span><b>Congelar racha</b><small class="muted">Protege tu racha un día. Tienes ${inv.freeze}.</small><button class="btn sm gold" data-act="buy" data-t="freeze" data-k="freeze" ${g<200?'disabled':''}>${FX.icon('coin')} 200</button></div></div></section>`;
   }else b=renderProgreso();
-  return `<div class="seg" role="tablist">${tabs.map(([k,l])=>`<button data-act="esub" data-k="${k}" aria-pressed="${sub===k}">${l}</button>`).join('')}</div>${b}`;
+  return `<div class="seg seg4" role="tablist">${tabs.map(([k,l])=>`<button data-act="esub" data-k="${k}" aria-pressed="${sub===k}"${k==='progreso'?' class="segimp"':''}>${k==='progreso'?FX.icon('up')+' ':''}${l}</button>`).join('')}</div>${b}`;
 }
 
 function renderTransform(){
@@ -2290,11 +2310,21 @@ function renderPlan(){
 
 /* ---------- Progreso ---------- */
 function renderProgreso(){
-  const tabs=[['semana','Semana'],['peso','Peso y medidas'],['ejercicio','Ejercicios'],['pruebas','Pruebas'],['historial','Historial']];
+  const tabs=[['resumen','Resumen'],['semana','Semana'],['peso','Peso y medidas'],['ejercicio','Ejercicios'],['pruebas','Pruebas'],['historial','Historial']];
   let body='';
-  if(UI.psub==='semana')body=renderWeekly();else if(UI.psub==='peso')body=renderPeso();else if(UI.psub==='ejercicio')body=renderExProg();else if(UI.psub==='pruebas')body=renderTests();else body=renderHist();
+  if(UI.psub==='resumen')body=renderResumen();else if(UI.psub==='semana')body=renderWeekly();else if(UI.psub==='peso')body=renderPeso();else if(UI.psub==='ejercicio')body=renderExProg();else if(UI.psub==='pruebas')body=renderTests();else body=renderHist();
   return `<div class="seg" role="tablist">${tabs.map(([k,l])=>`<button data-act="psub" data-k="${k}" aria-pressed="${UI.psub===k}">${l}</button>`).join('')}</div>${body}`;
 }
+function renderResumen(){
+  if(!S.profile.start)return `<section class="card"><p>Configura tu fecha de inicio en Hoy.</p></section>`;
+  const t=todayStr();const w=weekOf(t);const inB=w>=1&&w<=BL();let h='';
+  if(inB){const W=wk(w);h+=`<section class="card stack"><span class="lbl">Bloque ${BLK().n} · Semana ${w} de ${BL()} · ${esc(phaseLabel(W))}</span>${blockProgHTML()}</section>`;}
+  if(S.progress.lastEval){const le=S.progress.lastEval;h+=`<section class="card stack"><div class="row between"><span class="lbl">Última evaluación · ${fmtDate(le.date)}</span><button class="btn sm" data-act="open-sess" data-id="${le.id}">Ver detalle</button></div><div class="rec ${le.cls}"><span class="dot"></span><span>${esc(le.msg)}</span></div></section>`;}
+  if(inB){const r=weekReport(w);h+=`<section class="card stack"><span class="lbl">Recomendaciones de la semana</span>${r.recs.slice(0,4).map(x=>`<div class="rec ${x.c}"><span class="dot"></span><span>${esc(x.t)}</span></div>`).join('')}<button class="btn sm" data-act="psub" data-k="semana" style="align-self:flex-start">Ver informe semanal completo</button></section>`;}
+  const ds=Object.keys(S.body).filter(d=>S.body[d].w).sort();if(ds.length){const f=+S.body[ds[0]].w,l=+S.body[ds[ds.length-1]].w,d=l-f;
+    h+=`<section class="card stack"><div class="row between"><span class="lbl">Peso</span><button class="btn sm" data-act="psub" data-k="peso">Ver gráfico</button></div><div class="grid2"><div class="stat"><b>${fmtNum(l)} kg</b><small>último (${fmtDate(ds[ds.length-1])})</small></div><div class="stat"><b>${d>0?'+':''}${fmtNum(Math.round(d*10)/10)} kg</b><small>desde ${fmtDate(ds[0])}</small></div></div></section>`;}
+  h+=`<section class="card stack"><span class="lbl">Más detalle</span><div class="grid2"><button class="btn" data-act="psub" data-k="ejercicio">Cargas por ejercicio</button><button class="btn" data-act="psub" data-k="pruebas">Pruebas</button><button class="btn" data-act="psub" data-k="historial">Historial de sesiones</button><button class="btn" data-act="psub" data-k="semana">Informe semanal</button></div></section>`;
+  return h;}
 function renderWeekly(){
   if(!S.profile.start)return `<section class="card"><p>Configura tu fecha de inicio en Hoy.</p></section>`;
   const cw=Math.min(Math.max(weekOf(todayStr()),1),BL());UI.repW=UI.repW||cw;const w=UI.repW;const r=weekReport(w);
