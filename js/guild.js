@@ -173,6 +173,11 @@ const G_RANKS = [
   { r: 'A', n: 'Gremio legendario', min: 35000 }, { r: 'S', n: 'Gremio de rango S', min: 80000 },
 ];
 const gRank = p => [...G_RANKS].reverse().find(x => p >= x.min) || G_RANKS[0];
+/* Cara grande (líder / ficha): foto propia si la subió (la grande primero), si no el personaje con su pelo */
+function gFace(k) {
+  const lk = (k && k.look) || {}; const src = okPh(lk.pf) ? lk.pf : okPh(lk.ph) ? lk.ph : '';
+  return src ? `<img class="glav" src="${esc(src)}" alt="">` : faceSm(k && k.avatar, lk).replace('class="facesm"', 'class="glav"');
+}
 function guildMembers(g) {
   const uid = USER && USER.id;
   return (g.roster || []).filter(m => m.status === 'member').map(m => {
@@ -226,7 +231,7 @@ function renderGuild() {
   </section>`;
   // Líder
   h += `<section class="card gthrone"><div class="gcrown" aria-hidden="true"><svg viewBox="0 0 100 60" width="56" height="34"><path d="M8 52 L14 12 L32 34 L50 4 L68 34 L86 12 L92 52 Z" fill="#FFC83D"/><circle cx="50" cy="40" r="5" fill="#E23B3B"/></svg></div>
-    <div class="gleader" data-act="g-member" data-id="${L.id}">${avImg(AVATARS[L.k.avatar] ? L.k.avatar : 'h1', L.k.look || null, 'class="glav" alt=""')}<div style="min-width:0"><span class="lbl" style="color:var(--gold)">Líder del gremio</span><div class="hname">${esc(L.name)}${L.me && L.name !== 'Tú' ? ' (tú)' : ''}</div><small class="muted">${rankBadge(L.k.rank || 'E', true)} Nv. ${L.k.level || 1} · ${L.xp.toLocaleString('es')} XP</small></div></div>
+    <div class="gleader" data-act="g-member" data-id="${L.id}">${gFace(L.k)}<div style="min-width:0"><span class="lbl" style="color:var(--gold)">Líder del gremio</span><div class="hname">${esc(L.name)}${L.me && L.name !== 'Tú' ? ' (tú)' : ''}</div><small class="muted">${rankBadge(L.k.rank || 'E', true)} Nv. ${L.k.level || 1} · ${L.xp.toLocaleString('es')} XP</small></div></div>
     <p class="small gwhy">${iAmL ? (ms[1] ? `Mandas tú. Le sacas <b>${(L.xp - ms[1].xp).toLocaleString('es')} XP</b> a ${esc(ms[1].name)}: no aflojes.` : 'Mandas tú. Invita a tus amigos para tener a quién liderar.') : `El más fuerte manda. Te faltan <b>${(L.xp - ms[meI].xp + 1).toLocaleString('es')} XP</b> para quitarle el mando a ${esc(L.name)}.`}</p></section>`;
   // Misión semanal de gremio
   const wpct = wp ? Math.round(wd / wp * 100) : 0;
@@ -274,7 +279,7 @@ function guildMemberModal(id) {
   const k = Object.assign({ name: m.name }, m.k); const a = myCardData();
   const fr = SOCIAL.cache && SOCIAL.cache.friends.find(x => x.user_id === id);
   return `<div class="row between"><span class="lbl">${i === 0 ? '♛ Líder de ' : 'Miembro de '}${esc(G.name)}</span><button class="btn sm" data-act="modal-close">Cerrar</button></div>
-  <div class="row" style="gap:12px;flex-wrap:nowrap">${faceSm(k.avatar, k.look).replace('class="facesm"', 'class="glav"')}<div style="min-width:0"><div class="hname">${esc(k.name)}${m.me && m.name !== 'Tú' ? ' (tú)' : ''}</div><div class="htitle">${esc(k.title || '')}</div><small class="muted">${rankBadge(k.rank || 'E', true)} Nv. ${k.level || 1} · ${(k.xp || 0).toLocaleString('es')} XP</small></div></div>
+  <div class="row" style="gap:12px;flex-wrap:nowrap">${gFace(k)}<div style="min-width:0"><div class="hname">${esc(k.name)}${m.me && m.name !== 'Tú' ? ' (tú)' : ''}</div><div class="htitle">${esc(k.title || '')}</div><small class="muted">${rankBadge(k.rank || 'E', true)} Nv. ${k.level || 1} · ${(k.xp || 0).toLocaleString('es')} XP</small></div></div>
   ${friendPhotos(k.look)}
   <div class="grid2"><div class="stat"><b>#${i + 1}</b><small>en el gremio</small></div><div class="stat"><b>${k.streak || 0}</b><small>días de racha</small></div><div class="stat"><b>${k.weekDone || 0}/${k.weekPlanned || 0}</b><small>sesiones esta semana</small></div><div class="stat"><b>${k.total || 0}</b><small>sesiones totales</small></div></div>
   ${m.me ? '' : `${friendWorkoutsBox(k)}<span class="lbl">Tú contra ${esc(k.name)}</span>${vsHTML(a, k, true)}${compareHTML(a, k)}`}
