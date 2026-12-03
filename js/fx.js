@@ -59,7 +59,7 @@ const FX = (() => {
   function system(title, body, tone = '') {
     toastQ = toastQ.then(() => new Promise(res => {
       const d = document.createElement('div'); d.className = 'fx-sys ' + tone; d.setAttribute('role', 'status');
-      d.innerHTML = `<div class="fx-sys-h">[ ${title} ]</div><div class="fx-sys-b">${body}</div>`;
+      d.innerHTML = `<div class="fx-sys-h">${document.documentElement.dataset.style === '2' ? title : `[ ${title} ]`}</div><div class="fx-sys-b">${body}</div>`;
       layer().appendChild(d); requestAnimationFrame(() => d.classList.add('in'));
       setTimeout(() => { d.classList.remove('in'); setTimeout(() => { d.remove(); res(); }, 350); }, 2600);
     }));
