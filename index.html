@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")==="2"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-03b">
+<link rel="manifest" href="manifest.json?v=2026-12-03c">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-03b">
-<link rel="stylesheet" href="pin.css?v=2026-12-03b">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03b">
+<meta name="statup-build" content="2026-12-03c">
+<link rel="stylesheet" href="pin.css?v=2026-12-03c">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03c">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -730,6 +730,7 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
 .fwk{border:1px solid rgba(62,198,255,.2);border-radius:12px;padding:8px 10px;background:rgba(10,17,36,.6)}
 .fwk summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px}
 .fwk summary b{display:block}.fwk summary small{display:block}
+.fwkall>summary{align-items:center}.fwkchev{transition:transform .2s;color:var(--muted)}.fwkall[open]>summary .fwkchev{transform:rotate(180deg)}
 .fwk-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .fwk-ex{display:flex;gap:10px;align-items:center}
 .fwk-ex small{display:block;color:var(--muted);overflow-wrap:anywhere}
@@ -976,16 +977,16 @@ html[data-style="2"] .s2-day .prog i{display:block;height:100%;background:linear
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-03b"></script>
+<script src="config.js?v=2026-12-03c"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-03b"></script>
-<script src="js/catalog.js?v=2026-12-03b"></script>
-<script src="js/figure3d.js?v=2026-12-03b"></script>
-<script src="js/system.js?v=2026-12-03b"></script>
-<script src="js/fx.js?v=2026-12-03b"></script>
-<script src="js/art.js?v=2026-12-03b"></script>
-<script src="js/social.js?v=2026-12-03b"></script>
-<script src="js/guild.js?v=2026-12-03b"></script>
+<script src="pin.js?v=2026-12-03c"></script>
+<script src="js/catalog.js?v=2026-12-03c"></script>
+<script src="js/figure3d.js?v=2026-12-03c"></script>
+<script src="js/system.js?v=2026-12-03c"></script>
+<script src="js/fx.js?v=2026-12-03c"></script>
+<script src="js/art.js?v=2026-12-03c"></script>
+<script src="js/social.js?v=2026-12-03c"></script>
+<script src="js/guild.js?v=2026-12-03c"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1898,7 +1899,7 @@ function myCardData(){const m=me();return Object.assign(SYS.card(S,SCTX,m),{name
 function friendWorkoutsHTML(k){const R=k.recent||[];if(!R.length)return `<p class="small muted">${esc(k.name)} aún no comparte sus entrenos (necesita la app actualizada y entrenar una vez).</p>`;
   const t=todayStr();const day=d=>d===t?'Hoy':d===addDays(t,-1)?'Ayer':`${DIAS_L[dowIdx(d)]} ${fmtDate(d)}`;
   const fmtSet=(it,z)=>{const kg=z[0];const reps=it.k==='time'?z[1]+' s':z[1];return (kg>0&&it.k!=='bw'?`${String(kg).replace('.',',')} kg × `:it.k==='bw'&&kg>0?`+${String(kg).replace('.',',')} kg × `:'')+reps;};
-  return R.map((x,i)=>`<details class="fwk" ${i===0?'open':''}><summary><span><b>${esc(day(x.d))} · ${esc(x.n)}</b><small class="muted">${x.items?`${x.items.length} ejercicios · ${x.items.reduce((a,it)=>a+it.s.length,0)} series`:''}${x.min?` · ${x.min} min`:''}${x.feel?` · esfuerzo ${x.feel}/5`:''}</small></span></summary>
+  return R.map((x,i)=>`<details class="fwk"><summary><span><b>${esc(day(x.d))} · ${esc(x.n)}</b><small class="muted">${x.items?`${x.items.length} ejercicios · ${x.items.reduce((a,it)=>a+it.s.length,0)} series`:''}${x.min?` · ${x.min} min`:''}${x.feel?` · esfuerzo ${x.feel}/5`:''}</small></span></summary>
     ${x.items?`<div class="fwk-list">${x.items.map(it=>`<div class="fwk-ex"><span class="tthumb">${hasArt(it.a)||FIG.has(it.a)?animSvg(it.a):''}</span><div style="min-width:0"><b>${esc(it.n)}${it.up?' <span class="chip ok">↑ carga</span>':''}</b><small>${it.s.length} serie${it.s.length>1?'s':''}: ${it.s.map(z=>fmtSet(it,z)).join(' · ')}</small></div></div>`).join('')}</div>`:''}
     ${x.cardio?`<p class="small">Cardio: ${x.cardio.min||'—'} min${x.cardio.km?` · ${String(x.cardio.km).replace('.',',')} km`:''}</p>`:''}
     ${x.cond?`<p class="small">${esc(x.cond.n||'Acondicionamiento')}${x.cond.rounds?` · ${x.cond.rounds} rondas`:''}</p>`:''}
@@ -1908,6 +1909,7 @@ const STATS6=[['FUE','Fuerza','#FF4D6D'],['AGI','Agilidad','#3EC6FF'],['RES','Re
 /* Estilo visual: 1 = Sistema (neón), 2 = Reset (cálido). Solo cambia el aspecto; los datos son los mismos. */
 const isS2=()=>document.documentElement.dataset.style==='2';
 const meColor=()=>isS2()?'#FF6A1A':'#3EC6FF';
+const rivColor=()=>isS2()?'#8FB8DE':'#FF4D6D';
 function applyStyle(v){v=v==='2'?'2':'1';const h=document.documentElement;if(v==='2')h.dataset.style='2';else delete h.dataset.style;
   try{localStorage.setItem('statup.style',v);}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='2'?'#0A0908':'#05070F';}
 function radarSVG(series,o){o=o||{};const S0=320,C=S0/2,R=104;const N=STATS6.length;
@@ -1932,7 +1934,7 @@ function radarSVG(series,o){o=o||{};const S0=320,C=S0/2,R=104;const N=STATS6.len
 function compareHTML(a,b){
   const st=(x,k)=>(x.stats||{})[k];
   const rows=[['Nivel',a.level,b.level],['XP',a.xp,b.xp],['Racha',a.streak,b.streak],['Semana',a.weekDone,b.weekDone],['Sesiones',a.total,b.total],...STATS6.map(([k])=>[k,st(a,k),st(b,k)])];
-  return radarSVG([{n:a.name||'Tú',stats:a.stats,color:meColor()},{n:b.name||'Rival',stats:b.stats,color:'#FF4D6D'}])+`<div class="stack" style="gap:8px">${rows.map(([k,x,y])=>{x=+x||0;y=+y||0;const mx=Math.max(1,x,y);return `<div class="cmp"><span class="v l ${x>y?'win':''}">${x.toLocaleString('es')}</span><span class="bl"><i style="width:${x/mx*100}%"></i></span><span class="k">${k}</span><span class="br"><i style="width:${y/mx*100}%"></i></span><span class="v ${y>x?'win':''}">${y.toLocaleString('es')}</span></div>`;}).join('')}</div>`;
+  return radarSVG([{n:a.name||'Tú',stats:a.stats,color:meColor()},{n:b.name||'Rival',stats:b.stats,color:rivColor()}])+`<div class="stack" style="gap:8px">${rows.map(([k,x,y])=>{x=+x||0;y=+y||0;const mx=Math.max(1,x,y);return `<div class="cmp"><span class="v l ${x>y?'win':''}">${x.toLocaleString('es')}</span><span class="bl"><i style="width:${x/mx*100}%"></i></span><span class="k">${k}</span><span class="br"><i style="width:${y/mx*100}%"></i></span><span class="v ${y>x?'win':''}">${y.toLocaleString('es')}</span></div>`;}).join('')}</div>`;
 }
 function vsHTML(a,b,big){
   const face=x=>x.shadow?`<span class="facev shadowf">${FX.I.skull}</span>`:`<span class="facev">${faceSm(x.avatar,x.look)}${rankBadge(x.rank,true)}</span>`;
@@ -2088,7 +2090,7 @@ function renderBoss(){
 function renderRivalMini(){
   const r=rivalData();if(!r)return '';const a=myCardData();
   const diff=a.xp-r.xp;
-  return `<section class="card stack"><div class="row between"><span class="lbl">Tu rival</span><button class="btn sm" data-act="goto-amigos">Ver</button></div>${vsHTML(a,r)}
+  return `<section class="card stack"><div class="row between"><span class="lbl">Tu rival</span><button class="btn sm" data-act="goto-amigos">Ver</button></div>${vsHTML(a,r)}${radarSVG([{n:a.name||'Tú',stats:a.stats,color:meColor()},{n:r.name||'Rival',stats:r.stats,color:rivColor()}])}
   <p class="small ${diff>=0?'':'muted'}" style="text-align:center">${diff>=0?`Vas <b class="gold">${diff.toLocaleString('es')} XP</b> por delante.`:`Te faltan <b style="color:var(--rival)">${(-diff).toLocaleString('es')} XP</b> para alcanzar a ${esc(r.name)}.`}</p></section>`;
 }
 function renderEstado(){
@@ -2162,7 +2164,7 @@ function friendModal(id){
   return `<div class="row between"><span class="lbl">Perfil de cazador</span><button class="btn sm" data-act="modal-close">Cerrar</button></div>
   <div class="row" style="gap:12px">${rankBadge(k.rank||'E')}<div><div class="hname">${esc(k.name)}</div><div class="htitle">${esc(k.title||'')}</div><small class="muted">Nv. ${k.level||1} · ${(k.xp||0).toLocaleString('es')} XP · racha ${k.streak||0} días</small></div></div>
   <div class="grid2"><div class="stat"><b>${k.weekDone||0}/${k.weekPlanned||0}</b><small>sesiones esta semana</small></div><div class="stat"><b>${k.total||0}</b><small>sesiones totales</small></div><div class="stat"><b class="txt">${esc((GOALS[k.goal]||{}).n||'—')}</b><small>objetivo</small></div><div class="stat"><b class="txt">${k.where==='gym'?'Gimnasio':'Casa'}</b><small>entrena en</small></div></div>
-  <span class="lbl">Entrenos de ${esc(k.name)}</span>${friendWorkoutsHTML(k)}
+  <details class="fwk fwkall"><summary><span><b>Entrenos de ${esc(k.name)}</b><small class="muted">${(k.recent||[]).length?`${k.recent.length} recientes · toca para ver`:'Toca para ver'}</small></span><span class="fwkchev" aria-hidden="true">▾</span></summary><div class="stack" style="gap:8px;margin-top:10px">${friendWorkoutsHTML(k)}</div></details>
   <span class="lbl">Tú contra ${esc(k.name)}</span>${vsHTML(a,k,true)}${compareHTML(a,k)}
   <small class="muted">Actualizado ${k.updated?new Date(k.updated).toLocaleString('es'):'—'}</small>
   <div class="row">${S.sys.rival===id?'<span class="chip" style="color:var(--rival)">Es tu rival</span>':`<button class="btn primary" data-act="set-rival" data-id="${id}">Fijar como rival</button>`}<button class="btn danger" data-act="fr-remove" data-id="${f.id}">Quitar de amigos</button></div>`;
