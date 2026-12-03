@@ -1106,7 +1106,7 @@ const weekAnchor=()=>{const st=S.profile.start;return st?addDays(st,-dowIdx(st))
    ========================================================= */
 const hasArt=id=>typeof ART!=='undefined'&&ART.has(id);
 /* Ejercicios con animación de video (art/vid/<id>.webp, bucle de una repetición) */
-const ART_VID=new Set(['bench','lat_pulldown','leg_press','squat','deadlift','ohp','cable_row','curl_bb']);
+const ART_VID=new Set(['bench','lat_pulldown','leg_press','squat','deadlift','ohp','cable_row','curl_bb','bench_db','incline_db','incline_bb','row_bb','rdl','hipthrust','skull']);
 const artHTML=id=>ART_VID.has(id)?`<span class="artanim vid"><picture><source media="(prefers-reduced-motion: reduce)" srcset="art/${id}_a.webp?v=4"><img src="art/vid/${id}.webp?v=2" alt="" loading="lazy" decoding="async"></picture></span>`
   :`<span class="artanim"><img src="art/${id}_a.webp?v=2" alt="" loading="lazy" decoding="async"><img class="b" src="art/${id}_b.webp?v=2" alt="" loading="lazy" decoding="async"></span>`;
 const animSvg=(id,view)=>hasArt(id)&&(!view||view==='art')?artHTML(id):FIG.svg(id,view&&view!=='art'?view:(id==='sideplank'?'f':'q'));
