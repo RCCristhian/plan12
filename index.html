@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-03f">
+<link rel="manifest" href="manifest.json?v=2026-12-03g">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-03f">
-<link rel="stylesheet" href="pin.css?v=2026-12-03f">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03f">
+<meta name="statup-build" content="2026-12-03g">
+<link rel="stylesheet" href="pin.css?v=2026-12-03g">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03g">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -998,6 +998,7 @@ html[data-style="2"] .seg button.segimp{color:var(--gold);font-weight:800}
 html[data-style="2"] .seg button.segimp[aria-pressed="true"]{background:var(--gold);color:#1A1205;border-color:var(--gold)}
 .hairpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ownph{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.fphotos{display:flex;gap:10px;align-items:flex-end}.fphotos img{border-radius:14px;object-fit:cover;object-position:top;border:1px solid var(--line);background:var(--sunk)}.fpb{width:132px;height:330px}.fpf{width:110px;height:110px}.fphotos .fpf:only-child{width:150px;height:150px}
 .ownprev{width:96px;height:96px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;overflow:hidden;background:var(--sunk)}
 .ownprev.full{height:150px}
 .ownprev img{width:100%;height:100%;object-fit:cover;object-position:top}
@@ -1044,16 +1045,16 @@ html[data-style="2"] .seg button.segimp[aria-pressed="true"]{background:var(--go
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-03f"></script>
+<script src="config.js?v=2026-12-03g"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-03f"></script>
-<script src="js/catalog.js?v=2026-12-03f"></script>
-<script src="js/figure3d.js?v=2026-12-03f"></script>
-<script src="js/system.js?v=2026-12-03f"></script>
-<script src="js/fx.js?v=2026-12-03f"></script>
-<script src="js/art.js?v=2026-12-03f"></script>
-<script src="js/social.js?v=2026-12-03f"></script>
-<script src="js/guild.js?v=2026-12-03f"></script>
+<script src="pin.js?v=2026-12-03g"></script>
+<script src="js/catalog.js?v=2026-12-03g"></script>
+<script src="js/figure3d.js?v=2026-12-03g"></script>
+<script src="js/system.js?v=2026-12-03g"></script>
+<script src="js/fx.js?v=2026-12-03g"></script>
+<script src="js/art.js?v=2026-12-03g"></script>
+<script src="js/social.js?v=2026-12-03g"></script>
+<script src="js/guild.js?v=2026-12-03g"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1907,9 +1908,9 @@ const hairOk=(id,hc)=>hc===BASE_HC[id]||AV_HAIR_OK.has(id+'_'+hc);
 function hairOf(id){id=id||curAvatar();const h=((S.sys&&S.sys.hair)||{})[id];return h&&hairOk(id,h)?h:BASE_HC[id];}
 function avFile(id,hc,suf){hc=hc||BASE_HC[id];return (hc===BASE_HC[id]||!hairOk(id,hc)?id:id+'_'+hc)+(suf||'');}
 const myPhoto=k=>{const P=S.sys&&S.sys.photo;return P&&P[k]||'';};
-function resizeImg(file,W,H,square){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+function resizeImg(file,W,H,square,q){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
   let sx=0,sy=0,sw=im.naturalWidth,sh=im.naturalHeight;if(square){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=Math.max(0,(sh-m)/3);sw=sh=m;}
-  const k=Math.min(1,W/sw,H/sh);const cv=document.createElement('canvas');cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cv.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.82));};im.src=r.result;};r.readAsDataURL(file);});}
+  const k=Math.min(1,W/sw,H/sh);const cv=document.createElement('canvas');cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cv.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',q||.82));};im.src=r.result;};r.readAsDataURL(file);});}
 const BASE_HAIR={spiky:['c','l'],swept:['c','l'],wavy:['c','r'],long:['l','l'],ponytail:['l','l'],bob:['c','l'],curlylong:['l','r']};
 function lookOf(id){const a=AVATARS[id||curAvatar()];const L={};const base=BASE_HAIR[a.style]||['c','l'];
   const hc=hairOf(id);const len=hc[0],tex=hc[1];let style=a.style;
@@ -1926,7 +1927,7 @@ function renderHairPick(){const id=curAvatar();const opts=HAIRS.filter(([k])=>ha
   return `<section class="card stack" id="hairpick"><span class="lbl">Pelo de ${esc(AVATARS[id].n)}</span><div class="hairpick">${opts.map(([k,n])=>`<button class="avopt" data-act="pick-hair" data-k="${k}" aria-pressed="${cur===k}">${avImg(avFile(id,k),null,'alt=""')}<b>${n}</b></button>`).join('')}</div><p class="small muted">Se aplica a tu foto de perfil, a tu cuerpo entero y a las etapas de tu transformación.</p></section>`;}
 function renderOwnPhoto(){const f=myPhoto('face'),b=myPhoto('full');
   const box=(k,src,t,d)=>`<div class="ownph"><div class="ownprev ${k}">${src?`<img src="${src}" alt="">`:`<span class="muted small">Sin foto</span>`}</div><div class="stack" style="gap:6px;min-width:0"><b>${t}</b><small class="muted">${d}</small><label class="btn sm">${src?'Cambiar foto':'Subir foto'}<input type="file" accept="image/*" data-photo="${k}" hidden></label>${src?`<button class="btn sm danger" data-act="photo-del" data-k="${k}">Quitar</button>`:''}</div></div>`;
-  return `<section class="card stack" id="ownphoto"><span class="lbl">Tu propia foto (opcional)</span><p class="small muted" style="margin:0">Si subes una foto, se usa en lugar del personaje. Se guarda en tu cuenta; tus amigos y tu gremio ven tu foto de perfil en pequeño.</p>
+  return `<section class="card stack" id="ownphoto"><span class="lbl">Tu propia foto (opcional)</span><p class="small muted" style="margin:0">Si subes una foto, se usa en lugar del personaje. Se guarda en tu cuenta; tus amigos y tu gremio ven tus fotos en tu perfil.</p>
   ${box('face',f,'Foto de perfil','Cuadrada: tu cara o lo que quieras.')}${box('full',b,'Cuerpo casi completo','Vertical, de pie. Se muestra en Estado.')}</section>`;}
 function renderLook(){const lk=lookOf();const sw=(arr,cur,act)=>arr.map(([c,n])=>`<button class="swatch" data-act="${act}" data-k="${c}" style="--c:${c}" aria-pressed="${cur.toLowerCase()===c.toLowerCase()}" aria-label="${n}" title="${n}"></button>`).join('');
   const seg=(k,v,opts)=>`<div class="seg">${opts.map(([x,n])=>`<button data-act="look-${k}" data-k="${x}" aria-pressed="${v===x}">${n}</button>`).join('')}</div>`;
@@ -1963,7 +1964,10 @@ function avImg(file,lk,attrs){const key=avKey(file,lk);const ready=key&&AVP.done
 function paintAvatars(root){(root||document).querySelectorAll('img[data-av]').forEach(el=>{const file=el.dataset.av;let lk=null;try{lk=JSON.parse(el.dataset.look);}catch(e){}
   avPaint(file,lk).then(u=>{if(el.isConnected){el.src=u;}}).catch(()=>{}).finally(()=>{el.style.opacity='';el.removeAttribute('data-av');});});}
 function avatarHTML(size,id){const a=AURAS[S.sys.aura]||AURAS.cyan;const av=id||curAvatar();const ph=!id&&myPhoto('face');return `<div class="avatar face" style="--aura:${a[1]};${size?`width:${size}px;height:${size}px`:''}">${ph?`<img src="${ph}" alt="Tu foto">`:avImg(avFile(av,id?null:hairOf(av)),null,`alt="${esc((AVATARS[av]||{}).n||'Avatar')}"`)}</div>`;}
-function faceSm(av,lk){av=AVATARS[av]?av:'h1';lk=lk||{};if(typeof lk.ph==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(lk.ph))return `<img class="facesm" src="${esc(lk.ph)}" alt="">`;return avImg(avFile(av,HAIRS.some(h=>h[0]===lk.hc)?lk.hc:null),null,'class="facesm" alt=""');}
+const okPh=v=>typeof v==='string'&&v.length<400000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v);
+/* Fotos propias que un amigo publicó (perfil grande + cuerpo) */
+function friendPhotos(lk){lk=lk||{};const f=okPh(lk.pf)?lk.pf:okPh(lk.ph)?lk.ph:'',b=okPh(lk.pb)?lk.pb:'';if(!f&&!b)return '';return `<div class="fphotos">${b?`<img class="fpb" src="${b}" alt="Foto de cuerpo">`:''}${f?`<img class="fpf" src="${f}" alt="Foto de perfil">`:''}</div>`;}
+function faceSm(av,lk){av=AVATARS[av]?av:'h1';lk=lk||{};if(okPh(lk.ph))return `<img class="facesm" src="${esc(lk.ph)}" alt="">`;return avImg(avFile(av,HAIRS.some(h=>h[0]===lk.hc)?lk.hc:null),null,'class="facesm" alt=""');}
 function fullImgHTML(alt){const ph=myPhoto('full');if(ph)return `<img src="${ph}" alt="${esc(alt)}" class="myfull">`;const av=curAvatar();return avImg(avFile(av,hairOf(av),'_full'+bodyTier(bodyComp().fat)),null,`alt="${esc(alt)}"`);}
 function rankBadge(r,sm){const R=SYS.RANKS.find(x=>x.r===r)||SYS.RANKS[0];return `<span class="rankb ${sm?'sm':''}" style="--rc:${R.c}" title="Rango ${R.r}">${R.r}</span>`;}
 let pubT=null;
@@ -2002,7 +2006,7 @@ function recentSessions(n){if(S.profile.shareWorkouts===false)return [];
     if(x.cardio)o.cardio={min:x.cardio.min||null,km:x.cardio.km||null};
     if(x.cond)o.cond={n:x.cond.n||'',rounds:x.cond.rounds||null};
     return o;});}
-function myCardData(){const m=me();return Object.assign(SYS.card(S,SCTX,m),{name:S.sys.name||'Tú',avatar:curAvatar(),look:{hc:hairOf(),ph:myPhoto('sm')||undefined},recent:recentSessions(3)});}
+function myCardData(){const m=me();return Object.assign(SYS.card(S,SCTX,m),{name:S.sys.name||'Tú',avatar:curAvatar(),look:{hc:hairOf(),ph:myPhoto('sm')||undefined,pf:myPhoto('md')||undefined,pb:myPhoto('fs')||undefined},recent:recentSessions(3)});}
 function friendWorkoutsBox(k){return `<details class="fwk fwkall"><summary><span><b>Entrenos de ${esc(k.name)}</b><small class="muted">${(k.recent||[]).length?`${k.recent.length} recientes · toca para ver`:'Toca para ver'}</small></span><span class="fwkchev" aria-hidden="true">▾</span></summary><div class="stack" style="gap:8px;margin-top:10px">${friendWorkoutsHTML(k)}</div></details>`;}
 function friendWorkoutsHTML(k){const R=k.recent||[];if(!R.length)return `<p class="small muted">${esc(k.name)} aún no comparte sus entrenos (necesita la app actualizada y entrenar una vez).</p>`;
   const t=todayStr();const day=d=>d===t?'Hoy':d===addDays(t,-1)?'Ayer':`${DIAS_L[dowIdx(d)]} ${fmtDate(d)}`;
@@ -2258,7 +2262,7 @@ function socRefresh(force){if(!SOCIAL.ok()||UI.socLoading)return;if(!force&&SOCI
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&typeof USER!=='undefined'&&USER)socRefresh();});
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.photo||!el.files||!el.files[0])return;const k=el.dataset.photo,f=el.files[0];
   if(!/^image\//.test(f.type)){toast('Elige una imagen');return;}
-  (k==='face'?Promise.all([resizeImg(f,320,320,true),resizeImg(f,96,96,true)]):Promise.all([resizeImg(f,360,900,false)])).then(([u,sm])=>{S.sys.photo=Object.assign({},S.sys.photo,{[k]:u});if(sm)S.sys.photo.sm=sm;persist();keepScrollHome();FX.system('Foto',k==='face'?'Foto de perfil actualizada':'Foto de cuerpo actualizada');}).catch(()=>toast('No pude leer esa imagen'));});
+  (k==='face'?Promise.all([resizeImg(f,320,320,true),resizeImg(f,96,96,true),resizeImg(f,180,180,true,.74)]):Promise.all([resizeImg(f,360,900,false),null,resizeImg(f,220,550,false,.72)])).then(([u,sm,sh])=>{S.sys.photo=Object.assign({},S.sys.photo,{[k]:u});if(sm)S.sys.photo.sm=sm;S.sys.photo[k==='face'?'md':'fs']=sh;persist();keepScrollHome();FX.system('Foto',k==='face'?'Foto de perfil actualizada':'Foto de cuerpo actualizada');}).catch(()=>toast('No pude leer esa imagen'));});
 function renderFriends(){
   const a=myCardData();const r=rivalData();const cloud=SOCIAL.ok();const c=SOCIAL.cache;
   socRefresh();
@@ -2282,6 +2286,7 @@ function friendModal(id){
   const k=Object.assign({name:f.profile.display_name},f.profile.card||{});const a=myCardData();
   return `<div class="row between"><span class="lbl">Perfil de cazador</span><button class="btn sm" data-act="modal-close">Cerrar</button></div>
   <div class="row" style="gap:12px">${rankBadge(k.rank||'E')}<div><div class="hname">${esc(k.name)}</div><div class="htitle">${esc(k.title||'')}</div><small class="muted">Nv. ${k.level||1} · ${(k.xp||0).toLocaleString('es')} XP · racha ${k.streak||0} días</small></div></div>
+  ${friendPhotos(k.look)}
   <div class="grid2"><div class="stat"><b>${k.weekDone||0}/${k.weekPlanned||0}</b><small>sesiones esta semana</small></div><div class="stat"><b>${k.total||0}</b><small>sesiones totales</small></div><div class="stat"><b class="txt">${esc((GOALS[k.goal]||{}).n||'—')}</b><small>objetivo</small></div><div class="stat"><b class="txt">${k.where==='gym'?'Gimnasio':'Casa'}</b><small>entrena en</small></div></div>
   ${friendWorkoutsBox(k)}
   <span class="lbl">Tú contra ${esc(k.name)}</span>${vsHTML(a,k,true)}${compareHTML(a,k)}
@@ -2759,7 +2764,7 @@ document.addEventListener('click',e=>{
     case 'week-reset':{const w=+b.dataset.w;[0,1,2,3,4,5,6].forEach(i=>{const x=dateFor(w,i),o=S.dayOv[x];if(o){delete o.t;if(!o.w)delete S.dayOv[x];}});persist();UI.modal=null;renderModal();keepScrollHome();toast('Semana restablecida');break;}
     case 'set-style':{const v=b.dataset.v==='2'?'2':'1';S.profile.style=v;applyStyle(v);persist();render();toast(v==='2'?'Estilo 2 · Reset activado':'Estilo 1 · Sistema activado');break;}
     case 'pick-hair':{const id=curAvatar();S.sys.hair=Object.assign({},S.sys.hair,{[id]:b.dataset.k});persist();applyAvatarStyle();FX.system('Pelo',`${AVATARS[id].n}: ${HAIRS.find(h=>h[0]===b.dataset.k)[1].toLowerCase()}`);keepScrollHome();break;}
-    case 'photo-del':{if(S.sys.photo){delete S.sys.photo[b.dataset.k];if(b.dataset.k==='face')delete S.sys.photo.sm;}persist();keepScrollHome();toast('Foto quitada');break;}
+    case 'photo-del':{if(S.sys.photo){delete S.sys.photo[b.dataset.k];if(b.dataset.k==='face'){delete S.sys.photo.sm;delete S.sys.photo.md;}else delete S.sys.photo.fs;}persist();keepScrollHome();toast('Foto quitada');break;}
     case 'pick-avatar':S.sys.avatar=b.dataset.k;persist();applyAvatarStyle();FX.burst(b,'#3EC6FF',20);FX.system('Personaje',`${AVATARS[b.dataset.k].n} es ahora tu cazador`);render();sysCheck(true);break;
     case 'equip-title':S.sys.title=b.dataset.k;persist();render();sysCheck(true);toast('Título equipado');break;
     case 'equip':if(b.dataset.t==='aura')S.sys.aura=b.dataset.k;else S.sys.outfit=b.dataset.k;persist();applyAvatarStyle();render();sysCheck(true);break;
