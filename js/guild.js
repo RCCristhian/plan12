@@ -283,6 +283,7 @@ function guildMemberModal(id) {
   ${friendPhotos(k.look)}
   <div class="grid2"><div class="stat"><b>#${i + 1}</b><small>en el gremio</small></div><div class="stat"><b>${k.streak || 0}</b><small>días de racha</small></div><div class="stat"><b>${k.weekDone || 0}/${k.weekPlanned || 0}</b><small>sesiones esta semana</small></div><div class="stat"><b>${k.total || 0}</b><small>sesiones totales</small></div></div>
   ${m.me ? '' : `${friendWorkoutsBox(k)}<span class="lbl">Tú contra ${esc(k.name)}</span>${vsHTML(a, k, true)}${compareHTML(a, k)}`}
+  ${!m.me && fr ? `<button class="btn block" data-act="fplan-open" data-id="${id}">${FX.icon('bolt')} Ver su plan completo</button>` : ''}
   ${!m.me && fr ? `<div class="row">${S.sys.rival === id ? '<span class="chip" style="color:var(--rival)">Es tu rival</span>' : `<button class="btn primary" data-act="set-rival" data-id="${id}">Fijar como rival</button>`}</div>` : ''}`;
 }
 
