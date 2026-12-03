@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-03m">
+<link rel="manifest" href="manifest.json?v=2026-12-03n">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-03m">
-<link rel="stylesheet" href="pin.css?v=2026-12-03m">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03m">
+<meta name="statup-build" content="2026-12-03n">
+<link rel="stylesheet" href="pin.css?v=2026-12-03n">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03n">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -72,6 +72,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .brand b{font-family:var(--display);font-size:20px;display:block;line-height:1}
 .brand small{color:var(--muted);font-size:13px}
 .sync{font-size:12px;padding:4px 8px;border-radius:99px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+html .sync.dot,html[data-style] .sync.dot{width:10px;height:10px;min-width:10px;padding:0;border:0;border-radius:50%;background:#2ECC71;box-shadow:0 0 0 3px rgba(46,204,113,.18),0 0 8px rgba(46,204,113,.6);flex:none;align-self:center;margin-right:4px}
+html .sync.dot.saving,html[data-style] .sync.dot.saving{background:#F5B83D;box-shadow:0 0 0 3px rgba(245,184,61,.18);animation:syncp 1s ease-in-out infinite alternate}
+@keyframes syncp{to{opacity:.45}}@media (prefers-reduced-motion:reduce){html .sync.dot.saving{animation:none}}
 .sync.ok{background:var(--ok-soft);color:var(--ok)} .sync.err{background:var(--bad-soft);color:var(--bad)}
 
 .stack{display:flex;flex-direction:column;gap:14px}
@@ -1060,16 +1063,16 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-03m"></script>
+<script src="config.js?v=2026-12-03n"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-03m"></script>
-<script src="js/catalog.js?v=2026-12-03m"></script>
-<script src="js/figure3d.js?v=2026-12-03m"></script>
-<script src="js/system.js?v=2026-12-03m"></script>
-<script src="js/fx.js?v=2026-12-03m"></script>
-<script src="js/art.js?v=2026-12-03m"></script>
-<script src="js/social.js?v=2026-12-03m"></script>
-<script src="js/guild.js?v=2026-12-03m"></script>
+<script src="pin.js?v=2026-12-03n"></script>
+<script src="js/catalog.js?v=2026-12-03n"></script>
+<script src="js/figure3d.js?v=2026-12-03n"></script>
+<script src="js/system.js?v=2026-12-03n"></script>
+<script src="js/fx.js?v=2026-12-03n"></script>
+<script src="js/art.js?v=2026-12-03n"></script>
+<script src="js/social.js?v=2026-12-03n"></script>
+<script src="js/guild.js?v=2026-12-03n"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1281,7 +1284,10 @@ window.addEventListener('online',()=>{if(USER)cloudSave();});
 const flushNow=()=>{if(USER&&cloudT)cloudSave();};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushNow();});
 window.addEventListener('pagehide',flushNow);
-function setSync(s){UI.sync=s;const el=$('#sync');if(el){el.className='sync '+(s==='ok'?'ok':s==='err'?'err':'');el.textContent=syncTxt();}}
+/* Guardado y guardando: solo un punto (verde / ámbar). Los avisos (error, sin conexión, solo local) siguen con texto */
+const syncDot=()=>UI.sync==='ok'||UI.sync==='saving';
+const syncCls=()=>'sync '+(UI.sync==='ok'?'ok':UI.sync==='err'?'err':'')+(syncDot()?' dot '+UI.sync:'');
+function setSync(s){UI.sync=s;const el=$('#sync');if(el){el.className=syncCls();el.textContent=syncDot()?'':syncTxt();el.title=syncTxt();el.setAttribute('aria-label',syncTxt());}}
 function syncTxt(){return {ok:'Guardado en la nube',saving:'Guardando…',err:'Error al guardar',offline:'Sin conexión: se subirá luego',local:'Solo en este dispositivo',loading:'Cargando…'}[UI.sync]||'';}
 async function loadCloud(){
   const cached=lsLoad();const mine=cached&&(!cached.owner||cached.owner===USER.id)?cached:null;
@@ -1800,7 +1806,7 @@ function render(){
   const w=weekOf(todayStr());const W=wk(w);
   const sub=!S.profile.start?'Configura tu inicio':w===0?`Empiezas el ${fmtDate(S.profile.start)}`:w>BL()?'Bloque completado':isPausedCal(calWeekOf(todayStr()))?`Bloque ${BLK().n} · Semana de descanso`:`Bloque ${BLK().n} · Semana ${w}/${BL()} · ${phaseLabel(W)}`;
   app.innerHTML=`<div class="wrap">
-    <header class="top"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3EC6FF"/><stop offset="1" stop-color="#8B5CFF"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="#070C1C"/><path d="M32 6l21 12v28L32 58 11 46V18z" fill="none" stroke="url(#lg)" stroke-width="3"/><path d="M20 44l12-11 12 11" fill="none" stroke="url(#lg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/><path d="M20 35l12-11 12 11" fill="none" stroke="url(#lg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/><path d="M20 26l12-11 12 11" fill="none" stroke="#E8F7FF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 9l1.3 3.2 3.2 1.3-3.2 1.3L50 18l-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#FFC83D"/></svg><div><b>STAT<i>UP</i></b><small>${esc(sub)}</small></div></div><span id="sync" class="sync">${syncTxt()}</span></header>
+    <header class="top"><div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3EC6FF"/><stop offset="1" stop-color="#8B5CFF"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="#070C1C"/><path d="M32 6l21 12v28L32 58 11 46V18z" fill="none" stroke="url(#lg)" stroke-width="3"/><path d="M20 44l12-11 12 11" fill="none" stroke="url(#lg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/><path d="M20 35l12-11 12 11" fill="none" stroke="url(#lg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/><path d="M20 26l12-11 12 11" fill="none" stroke="#E8F7FF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 9l1.3 3.2 3.2 1.3-3.2 1.3L50 18l-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#FFC83D"/></svg><div><b>STAT<i>UP</i></b><small>${esc(sub)}</small></div></div><span id="sync" class="${syncCls()}" role="status" title="${syncTxt()}" aria-label="${syncTxt()}">${syncDot()?'':syncTxt()}</span></header>
     <main class="stack">${({hoy:renderHoy,plan:renderPlanTab,estado:renderEstado,amigos:renderAmigos,ajustes:renderAjustes})[UI.view]()}</main>
   </div>
   <nav class="tabs" aria-label="Secciones"><div class="in">${['hoy','plan','estado','amigos','ajustes'].map(v=>`<a href="#${v}" ${UI.view===v?'aria-current="page"':''}>${ICONS[v]}<span>${({hoy:'Hoy',plan:'Plan',estado:'Estado',amigos:'Amigos',ajustes:'Ajustes'})[v]}</span></a>`).join('')}</div></nav>`;
