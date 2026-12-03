@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-03g">
+<link rel="manifest" href="manifest.json?v=2026-12-03h">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-03g">
-<link rel="stylesheet" href="pin.css?v=2026-12-03g">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03g">
+<meta name="statup-build" content="2026-12-03h">
+<link rel="stylesheet" href="pin.css?v=2026-12-03h">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03h">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -948,6 +948,7 @@ html[data-style="2"] .s2-day .prog i{display:block;height:100%;background:linear
 @media (max-width:360px){.s2c{padding:0 8px;font-size:13px}.s2c.gold{display:none}}
 .qtabs{display:flex;gap:6px;margin:4px 0 12px}
 .qtab{flex:0 1 auto;min-width:0;white-space:nowrap;height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font:inherit;font-weight:600;font-size:13.5px;color:var(--muted);cursor:pointer}
+@media(max-width:380px){.qtabs{gap:4px}.qtabs .qtab{padding:0 6px;font-size:12.5px;flex:1 1 auto}.qtab sup{font-size:9px}}
 .qtab sup{font-size:10px;opacity:.8}
 .qtab[aria-pressed="true"]{background:var(--ink);color:#141210;border-color:var(--ink)}
 .qlist{display:grid;gap:12px}
@@ -1045,16 +1046,16 @@ html[data-style="2"] .seg button.segimp[aria-pressed="true"]{background:var(--go
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-03g"></script>
+<script src="config.js?v=2026-12-03h"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-03g"></script>
-<script src="js/catalog.js?v=2026-12-03g"></script>
-<script src="js/figure3d.js?v=2026-12-03g"></script>
-<script src="js/system.js?v=2026-12-03g"></script>
-<script src="js/fx.js?v=2026-12-03g"></script>
-<script src="js/art.js?v=2026-12-03g"></script>
-<script src="js/social.js?v=2026-12-03g"></script>
-<script src="js/guild.js?v=2026-12-03g"></script>
+<script src="pin.js?v=2026-12-03h"></script>
+<script src="js/catalog.js?v=2026-12-03h"></script>
+<script src="js/figure3d.js?v=2026-12-03h"></script>
+<script src="js/system.js?v=2026-12-03h"></script>
+<script src="js/fx.js?v=2026-12-03h"></script>
+<script src="js/art.js?v=2026-12-03h"></script>
+<script src="js/social.js?v=2026-12-03h"></script>
+<script src="js/guild.js?v=2026-12-03h"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1810,11 +1811,13 @@ function s2Quests(t,type,P,already,W){
   else if(P.cardio){const z=z2Plan(W);sub=`${z.min} min en Zona 2 · ${hrZone().txt}`;act=`data-act="start" data-type="${type}"`;}
   const mainDone=!!already;
   const Q=P.rest?[]:[{done:mainDone,h:qcard({main:true,art:arts[0],chip:`${FX.icon('flame')} ${m.streak.cur}`,title:P.n,sub:(P.sub?P.sub+' · ':'')+sub,act,done:mainDone})}];
-  const opt=P.rest&&!exDone?`<button class="q opt" data-act="extra-open"><span class="qbg qico">${FX.icon('bolt')}</span><span class="qst">Opcional · +30 XP</span><span class="qtx"><b class="qh">Entreno extra suave</b><small>Solo si te apetece. No cuenta como pendiente: si lo haces, sumas XP y agilidad.</small></span><span class="qchk qplus" aria-hidden="true">+</span></button>`:'';
+  const exToday=Object.values(S.sessions).find(x=>x.date===t&&x.type==='EXTRA');
+  const opt=exToday?`<button class="q opt done" data-act="open-sess" data-id="${exToday.id}"><span class="qbg qico">${FX.icon('bolt')}</span><span class="qst">✓ Extra hecho</span><span class="qtx"><b class="qh">Entreno extra suave</b><small>Toca para ver el resultado.</small></span><span class="qchk" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span></button>`
+    :`<button class="q opt" data-act="extra-open"><span class="qbg qico">${FX.icon('bolt')}</span><span class="qst">Opcional · +30 XP</span><span class="qtx"><b class="qh">Entreno extra suave</b><small>${P.rest?'Solo si te apetece.':'Solo si te apetece, mejor después de tu sesión.'} No cuenta como pendiente: si lo haces, sumas XP y agilidad.</small></span><span class="qchk qplus" aria-hidden="true">+</span></button>`;
   dm.list.forEach((x,i)=>Q.push({done:x.done,h:qcard({id:'m-'+x.id,art:arts.length?arts[(i+1)%arts.length]:null,icon:x.icon,chip:x.claimed?`✓ +${x.xp} XP`:`+${x.xp} XP`,title:x.n,sub:x.d,prog:x.prog,done:x.done})}));
-  const tab=UI.qtab||'pend';const pend=Q.filter(q=>!q.done),dn=Q.filter(q=>q.done);const show=tab==='pend'?pend:tab==='done'?dn:Q;
-  return `<section class="s2q" id="missions"><div class="qtabs" role="group" aria-label="Filtrar misiones">${[['pend','Pendientes',pend.length],['done','Hechas',dn.length],['all','Todas',Q.length]].map(([k,n,c])=>`<button class="qtab" data-act="qtab" data-v="${k}" aria-pressed="${tab===k}">${n} <sup>${c}</sup></button>`).join('')}</div>
-  <div class="qlist">${show.length?show.map(q=>q.h).join(''):`<div class="qempty">${tab==='pend'?(P.rest?'Hoy toca descansar. Nada pendiente.':'Todo hecho por hoy. Buen trabajo, cazador.'):'Aún nada por aquí.'}</div>`}${opt}</div>
+  const tab=UI.qtab||'pend';const pend=Q.filter(q=>!q.done),dn=Q.filter(q=>q.done);const show=tab==='pend'?pend:tab==='done'?dn:tab==='extra'?[{h:opt}]:Q;
+  return `<section class="s2q" id="missions"><div class="qtabs" role="group" aria-label="Filtrar misiones">${[['pend','Pendientes',pend.length],['done','Hechas',dn.length],['extra','Extras',1],['all','Todas',Q.length]].map(([k,n,c])=>`<button class="qtab" data-act="qtab" data-v="${k}" aria-pressed="${tab===k}">${n} <sup>${c}</sup></button>`).join('')}</div>
+  <div class="qlist">${show.length?show.map(q=>q.h).join(''):`<div class="qempty">${tab==='pend'?(P.rest?'Hoy toca descansar. Nada pendiente. Si quieres moverte, mira Extras.':'Todo hecho por hoy. Buen trabajo, cazador.'):'Aún nada por aquí.'}</div>`}</div>
   <p class="small muted" style="margin:8px 2px 0">${dm.bonusClaimed?`Cofre diario abierto (+${dm.bonusXP} XP). Vuelve mañana.`:`Las misiones se cumplen solas al terminar tu sesión. Complétalas todas para abrir el cofre diario (+${dm.bonusXP} XP).`}</p></section>`;}
 function renderHoy(){
   const t=todayStr();
