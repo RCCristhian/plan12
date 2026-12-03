@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-03j">
+<link rel="manifest" href="manifest.json?v=2026-12-03k">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-03j">
-<link rel="stylesheet" href="pin.css?v=2026-12-03j">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03j">
+<meta name="statup-build" content="2026-12-03k">
+<link rel="stylesheet" href="pin.css?v=2026-12-03k">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03k">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1057,16 +1057,16 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-03j"></script>
+<script src="config.js?v=2026-12-03k"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-03j"></script>
-<script src="js/catalog.js?v=2026-12-03j"></script>
-<script src="js/figure3d.js?v=2026-12-03j"></script>
-<script src="js/system.js?v=2026-12-03j"></script>
-<script src="js/fx.js?v=2026-12-03j"></script>
-<script src="js/art.js?v=2026-12-03j"></script>
-<script src="js/social.js?v=2026-12-03j"></script>
-<script src="js/guild.js?v=2026-12-03j"></script>
+<script src="pin.js?v=2026-12-03k"></script>
+<script src="js/catalog.js?v=2026-12-03k"></script>
+<script src="js/figure3d.js?v=2026-12-03k"></script>
+<script src="js/system.js?v=2026-12-03k"></script>
+<script src="js/fx.js?v=2026-12-03k"></script>
+<script src="js/art.js?v=2026-12-03k"></script>
+<script src="js/social.js?v=2026-12-03k"></script>
+<script src="js/guild.js?v=2026-12-03k"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1100,7 +1100,7 @@ const weekAnchor=()=>{const st=S.profile.start;return st?addDays(st,-dowIdx(st))
    ========================================================= */
 const hasArt=id=>typeof ART!=='undefined'&&ART.has(id);
 /* Ejercicios con animación de video (art/vid/<id>.webp, bucle de una repetición) */
-const ART_VID=new Set(['bench','lat_pulldown','leg_press']);
+const ART_VID=new Set(['bench','lat_pulldown','leg_press','squat','deadlift','ohp','cable_row','curl_bb']);
 const artHTML=id=>ART_VID.has(id)?`<span class="artanim vid"><picture><source media="(prefers-reduced-motion: reduce)" srcset="art/${id}_a.webp?v=3"><img src="art/vid/${id}.webp?v=1" alt="" loading="lazy" decoding="async"></picture></span>`
   :`<span class="artanim"><img src="art/${id}_a.webp?v=2" alt="" loading="lazy" decoding="async"><img class="b" src="art/${id}_b.webp?v=2" alt="" loading="lazy" decoding="async"></span>`;
 const animSvg=(id,view)=>hasArt(id)&&(!view||view==='art')?artHTML(id):FIG.svg(id,view&&view!=='art'?view:(id==='sideplank'?'f':'q'));
