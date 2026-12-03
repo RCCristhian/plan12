@@ -2155,7 +2155,7 @@ function renderBoss(){
     ${b.defeated&&!b.claimed?`<button class="btn gold block claim" data-act="boss-claim" data-w="${w}">${FX.icon('chest')} Reclamar botín (+${b.xp} XP)</button>`:''}</section>`;
 }
 function renderRivalMini(){
-  const r=rivalData();if(!r)return '';const a=myCardData();
+  socRefresh();const r=rivalData();if(!r)return '';const a=myCardData();
   const diff=a.xp-r.xp;
   return `<section class="card stack"><div class="row between"><span class="lbl">Tu rival</span><button class="btn sm" data-act="goto-amigos">Ver</button></div>${vsHTML(a,r)}${radarSVG([{n:a.name||'Tú',stats:a.stats,color:meColor()},{n:r.name||'Rival',stats:r.stats,color:rivColor()}])}
   <p class="small ${diff>=0?'':'muted'}" style="text-align:center">${diff>=0?`Vas <b class="gold">${diff.toLocaleString('es')} XP</b> por delante.`:`Te faltan <b style="color:var(--rival)">${(-diff).toLocaleString('es')} XP</b> para alcanzar a ${esc(r.name)}.`}</p></section>`;
@@ -2207,9 +2207,13 @@ function renderTransform(){
 /* ---------- Amigos y rival ---------- */
 function renderAmigos(){const sub=UI.amsub||'gremio';
   return `<div class="seg" role="tablist"><button data-act="amsub" data-k="gremio" aria-pressed="${sub==='gremio'}">Gremio</button><button data-act="amsub" data-k="amigos" aria-pressed="${sub==='amigos'}">Amigos</button></div>`+(sub==='gremio'?renderGuild():renderFriends());}
+/* Datos de amigos y rival: se vuelven a leer si tienen más de 1 minuto (al entrar en Amigos o al volver a la app) */
+function socRefresh(force){if(!SOCIAL.ok()||UI.socLoading)return;if(!force&&SOCIAL.cache&&Date.now()-(UI.socAt||0)<60000)return;if(!force&&UI.socErr&&!SOCIAL.cache)return;
+  UI.socLoading=true;SOCIAL.load().then(()=>{UI.socLoading=false;UI.socErr=false;UI.socAt=Date.now();if(!UI.inSession&&(UI.view==='amigos'||UI.view==='hoy')&&!UI.modal)render();}).catch(()=>{UI.socLoading=false;UI.socErr=true;if(UI.view==='amigos'&&!UI.modal)render();});}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&typeof USER!=='undefined'&&USER)socRefresh();});
 function renderFriends(){
   const a=myCardData();const r=rivalData();const cloud=SOCIAL.ok();const c=SOCIAL.cache;
-  if(cloud&&!c&&!UI.socLoading){UI.socLoading=true;SOCIAL.load().then(()=>{UI.socLoading=false;if(UI.view==='amigos')render();}).catch(()=>{UI.socLoading=false;UI.socErr=true;if(UI.view==='amigos')render();});}
+  socRefresh();
   let h=`<section class="card stack"><span class="lbl">Licencia de cazador</span><div class="hero">${avatarHTML(96)}<div class="stack" style="gap:6px;min-width:0"><div class="row" style="gap:8px;flex-wrap:nowrap">${rankBadge(a.rank)}<div><div class="hname">${esc(a.name)}</div><small class="muted">Nv. ${a.level} · ${a.xp.toLocaleString('es')} XP</small></div></div>
     ${cloud?`<div><small class="muted">Tu código</small><div class="row"><span class="code">${SOCIAL.codeOf(USER.id)}</span><button class="btn sm" data-act="copy-code">Copiar</button></div></div>`:'<small class="muted">Entra con tu cuenta para tener código de cazador.</small>'}</div></div></section>`;
   if(r)h+=`<section class="card stack"><div class="row between"><span class="lbl">Rival fijado</span>${r.shadow?'<span class="chip">Ritmo de referencia</span>':''}</div>${vsHTML(a,r,true)}${compareHTML(a,r)}
