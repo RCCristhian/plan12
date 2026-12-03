@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-03h">
+<link rel="manifest" href="manifest.json?v=2026-12-03i">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-03h">
-<link rel="stylesheet" href="pin.css?v=2026-12-03h">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03h">
+<meta name="statup-build" content="2026-12-03i">
+<link rel="stylesheet" href="pin.css?v=2026-12-03i">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03i">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1005,6 +1005,16 @@ html[data-style="2"] .seg button.segimp[aria-pressed="true"]{background:var(--go
 .ownprev img{width:100%;height:100%;object-fit:cover;object-position:top}
 .ownph label.btn{cursor:pointer;align-self:flex-start}.ownph .btn.danger{align-self:flex-start}
 .avatar.full img.myfull{object-fit:cover;object-position:center top}
+
+/* Día actual: más visible que el resto de la semana */
+.plan td.today,.wd.today{outline:2px solid var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 24%,var(--surface));box-shadow:0 0 14px color-mix(in srgb,var(--accent) 55%,transparent);color:var(--ink);z-index:1}
+.plan7 td.today .dn{color:var(--accent);font-weight:800}.plan7 td.today .dn::after{content:'·HOY';margin-left:1px}
+html[data-style="2"] .plan td.today,html[data-style="2"] .wd.today{outline:2px solid var(--fire);background:color-mix(in srgb,var(--fire) 24%,var(--surface));box-shadow:0 0 14px rgba(255,106,26,.5);color:var(--ink)}
+html[data-style="2"] .plan7 td.today .dn{color:var(--fire)}
+.goalchg{border:1px solid var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:color-mix(in srgb,var(--accent) 7%,transparent)}
+html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,26,.06)}
+.goalchg .choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;height:auto;padding:10px 12px}
+.goalchg .choice small{font-weight:500;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1046,16 +1056,16 @@ html[data-style="2"] .seg button.segimp[aria-pressed="true"]{background:var(--go
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-03h"></script>
+<script src="config.js?v=2026-12-03i"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-03h"></script>
-<script src="js/catalog.js?v=2026-12-03h"></script>
-<script src="js/figure3d.js?v=2026-12-03h"></script>
-<script src="js/system.js?v=2026-12-03h"></script>
-<script src="js/fx.js?v=2026-12-03h"></script>
-<script src="js/art.js?v=2026-12-03h"></script>
-<script src="js/social.js?v=2026-12-03h"></script>
-<script src="js/guild.js?v=2026-12-03h"></script>
+<script src="pin.js?v=2026-12-03i"></script>
+<script src="js/catalog.js?v=2026-12-03i"></script>
+<script src="js/figure3d.js?v=2026-12-03i"></script>
+<script src="js/system.js?v=2026-12-03i"></script>
+<script src="js/fx.js?v=2026-12-03i"></script>
+<script src="js/art.js?v=2026-12-03i"></script>
+<script src="js/social.js?v=2026-12-03i"></script>
+<script src="js/guild.js?v=2026-12-03i"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -2301,6 +2311,10 @@ function friendModal(id){
 function renderPlanTab(){const sub=UI.plsub||'plan';return `<div class="seg" role="tablist"><button data-act="plsub" data-k="plan" aria-pressed="${sub==='plan'}">Mi plan</button><button data-act="plsub" data-k="ejercicios" aria-pressed="${sub==='ejercicios'}">Ejercicios</button></div>`+(sub==='ejercicios'?renderEjercicios():renderPlan());}
 
 /* ---------- Mi plan (objetivo, lugar, días) ---------- */
+/* Días mínimos que pide cada objetivo para que funcione bien */
+function goalDaysRec(goal,level){const lv=level||'intermedio';return ({grasa:4,recomp:4,musculo:lv==='principiante'?4:5,fuerza:4,salud:3})[goal]||3;}
+const GOAL_BLOCK={grasa:'Definición',recomp:'Recomposición',musculo:'Hipertrofia',fuerza:'Fuerza',salud:'Base'};
+function goalDaysWhy(goal,n){return ({grasa:`Para perder grasa necesitas al menos ${n} días: 3 de fuerza para conservar músculo y cardio para gastar más.`,recomp:`La recomposición pide ${n} días: cada músculo se entrena 2 veces por semana.`,musculo:`Para ganar músculo conviene ${n} días: más volumen semanal por músculo.`,fuerza:`Para fuerza conviene ${n} días: practicar los básicos 2 veces por semana.`,salud:`Con ${n} días ya mejoras tu forma y tu salud.`})[goal]||'';}
 function renderPlanConfig(){
   const pd=UI.planDraft||(UI.planDraft=clone(S.program));const rec=recommend();const st=bodyStats();
   const changed=JSON.stringify({g:pd.goal,w:pd.where,d:pd.days,l:pd.level,i:pd.lowImpact})!==JSON.stringify({g:S.program.goal,w:S.program.where,d:S.program.days,l:S.program.level,i:S.program.lowImpact});
@@ -2317,7 +2331,15 @@ function renderPlanConfig(){
   </div>
   <div><span class="lbl">Tu semana</span><div class="wkprev">${sched.map((ty,i)=>`<div class="${ty==='REST'?'rest':''}"><small>Día ${i+1}</small><b>${esc((PLAN[ty]||SPECIAL[ty]).n)}</b></div>`).join('')}</div></div>
   <p class="small muted">Nutrición para este objetivo: ${nut.kcal} kcal/día (gasto estimado ${nut.tdee}) y ${nut.protein} g de proteína.${pd.where==='gym'?' En el gimnasio usaré las máquinas típicas (prensa, jalón, poleas…). Marca en Ajustes las que no haya.':' Usaré solo el equipo que marques en Ajustes.'}</p>
-  ${changed?`<div class="row"><button class="btn primary" data-act="pd-apply">Aplicar este plan</button><button class="btn" data-act="pd-reset">Deshacer cambios</button></div><p class="small muted">Tus cargas y tu historial se conservan. Los cambios de ejercicio que hiciste a mano se reinician.</p>`:''}
+  ${changed&&pd.goal!==S.program.goal?(()=>{const W=weekOf(todayStr());const when=UI.pdWhen||'lunes';const auto=UI.pdAuto&&UI.pdAuto.goal===pd.goal?UI.pdAuto:null;const rec=goalDaysRec(pd.goal,pd.level);
+    return `<div class="goalchg"><span class="lbl">Cambias a ${esc(GOALS[pd.goal].n)}</span>
+    <p class="small" style="margin:0">${auto?`<b>Subí tu plan de ${auto.from} a ${auto.to} días.</b> ${esc(goalDaysWhy(pd.goal,auto.to))} Puedes cambiarlo arriba en «Días por semana».`:pd.days<rec?`${esc(goalDaysWhy(pd.goal,rec))} Con ${pd.days} días funcionará, pero más lento.`:`Tus ${pd.days} días por semana están bien para este objetivo: no hace falta añadir sesiones.`}</p>
+    <button class="btn block choice" data-act="pd-apply" data-mode="cont"><b>Continuar donde lo dejé</b><small>Sigues en la semana ${Math.max(1,W)} del bloque ${BLK().n}; desde hoy los entrenos cambian al nuevo objetivo.</small></button>
+    <button class="btn block choice" data-act="pd-apply" data-mode="zero"><b>Empezar el plan de 0</b><small>Cierro el bloque actual (queda en tu historial) y empieza un bloque nuevo de ${esc(GOAL_BLOCK[pd.goal])} desde la semana 1.</small></button>
+    <div class="row between" style="gap:8px;flex-wrap:wrap"><small class="muted">Si empiezas de 0, ¿cuándo?</small><div class="seg"><button data-act="pd-when" data-v="hoy" aria-pressed="${when==='hoy'}">Hoy</button><button data-act="pd-when" data-v="lunes" aria-pressed="${when==='lunes'}">El lunes</button></div></div>
+    <div class="row"><button class="btn sm" data-act="pd-reset">Deshacer cambios</button></div>
+    <p class="small muted" style="margin:0">En los dos casos tus cargas, títulos e historial se conservan.</p></div>`;})()
+  :changed?`<div class="row"><button class="btn primary" data-act="pd-apply">Aplicar este plan</button><button class="btn" data-act="pd-reset">Deshacer cambios</button></div><p class="small muted">Tus cargas y tu historial se conservan. Los cambios de ejercicio que hiciste a mano se reinician.</p>`:''}
   </section>`;
 }
 
@@ -2798,13 +2820,15 @@ document.addEventListener('click',e=>{
     case 'exclude':{const id=b.dataset.id;S.program.excluded[id]=true;buildPlan();persist();const back=b.dataset.back||(UI.modal&&UI.modal.back);UI.modal=back?{kind:'preview',type:back}:null;render();toast(`«${EX[id].n}» quitado del plan. Puedes recuperarlo en Ajustes.`);break;}
     case 'unexclude':delete S.program.excluded[b.dataset.id];buildPlan();persist();render();toast('Ejercicio recuperado');break;
     case 'fig-view':UI.figView=b.dataset.v;renderModal();break;
-    case 'pd-goal':UI.planDraft.goal=b.dataset.v;keepPlanScroll();break;
+    case 'pd-goal':{const pd=UI.planDraft;pd.goal=b.dataset.v;UI.pdAuto=null;if(pd.goal!==S.program.goal){const r=goalDaysRec(pd.goal,pd.level);if(S.program.days<r){pd.days=r;UI.pdAuto={goal:pd.goal,from:S.program.days,to:r};}else pd.days=S.program.days;}else pd.days=S.program.days;keepPlanScroll();break;}
+    case 'pd-when':UI.pdWhen=b.dataset.v;keepPlanScroll();break;
     case 'pd-where':UI.planDraft.where=b.dataset.v;keepPlanScroll();break;
-    case 'pd-days':UI.planDraft.days=+b.dataset.v;keepPlanScroll();break;
+    case 'pd-days':UI.planDraft.days=+b.dataset.v;UI.pdAuto=null;keepPlanScroll();break;
     case 'pd-impact':UI.planDraft.lowImpact=!UI.planDraft.lowImpact;keepPlanScroll();break;
-    case 'pd-reset':UI.planDraft=null;keepPlanScroll();break;
-    case 'pd-apply':{const pd=UI.planDraft;Object.assign(S.program,{goal:pd.goal,where:pd.where,days:pd.days,level:pd.level,lowImpact:pd.lowImpact});S.progress.swaps={};buildPlan();
-      const n=nutritionFor(pd.goal,pd.days);S.profile.kcal=n.kcal;S.profile.protein=n.protein;UI.planDraft=null;persist();render();window.scrollTo(0,0);toast(`Plan actualizado: ${GOALS[pd.goal].n}, ${pd.days} días`);break;}
+    case 'pd-reset':UI.planDraft=null;UI.pdAuto=null;keepPlanScroll();break;
+    case 'pd-apply':{const pd=UI.planDraft;if(b.dataset.mode==='zero'){Object.assign(S.program,{where:pd.where,level:pd.level,lowImpact:pd.lowImpact});S.progress.swaps={};const k=GOAL_BLOCK[pd.goal];startNextBlock({kind:k,len:(BLOCK_KINDS[k]||{}).len||12,goal:pd.goal,days:pd.days},UI.pdWhen||'lunes');UI.planDraft=null;UI.pdAuto=null;render();window.scrollTo(0,0);FX.system('Plan desde 0',`${GOALS[pd.goal].n} · ${pd.days} días · empieza ${UI.pdWhen==='hoy'?'hoy':'el lunes'}`,'gold');break;}
+      Object.assign(S.program,{goal:pd.goal,where:pd.where,days:pd.days,level:pd.level,lowImpact:pd.lowImpact});S.progress.swaps={};buildPlan();
+      const n=nutritionFor(pd.goal,pd.days);S.profile.kcal=n.kcal;S.profile.protein=n.protein;UI.planDraft=null;persist();render();window.scrollTo(0,0);UI.pdAuto=null;toast(`Plan actualizado: ${GOALS[pd.goal].n}, ${pd.days} días`);break;}
     case 'toggle-item':{saveSettings(true);const it=S.profile.equip.items;it[b.dataset.k]=!it[b.dataset.k];buildPlan();persist();render();
       const bf=BAR_FIELDS[b.dataset.k];if(bf&&it[b.dataset.k]){const inp=$('#eq-'+bf[0]);if(inp){inp.scrollIntoView({block:'center'});inp.focus();inp.select();}toast(`¿Cuánto pesa tu ${bf[1].toLowerCase()}? Indícalo debajo.`);}break;}
     case 'bar-w':{saveSettings(true);const sc=b.dataset.s,f=b.dataset.f,v=+b.dataset.v;if(sc==='gym'){S.gym[f]=v;S.gym.barOk=Object.assign({},S.gym.barOk,{[f]:true});}else{const e=S.profile.equip;e[f]=v;e.barOk=Object.assign({},e.barOk,{[f]:true});}
