@@ -276,7 +276,7 @@ function guildMemberModal(id) {
   return `<div class="row between"><span class="lbl">${i === 0 ? '♛ Líder de ' : 'Miembro de '}${esc(G.name)}</span><button class="btn sm" data-act="modal-close">Cerrar</button></div>
   <div class="row" style="gap:12px;flex-wrap:nowrap">${avImg(AVATARS[k.avatar] ? k.avatar : 'h1', k.look || null, 'class="glav" alt=""')}<div style="min-width:0"><div class="hname">${esc(k.name)}${m.me && m.name !== 'Tú' ? ' (tú)' : ''}</div><div class="htitle">${esc(k.title || '')}</div><small class="muted">${rankBadge(k.rank || 'E', true)} Nv. ${k.level || 1} · ${(k.xp || 0).toLocaleString('es')} XP</small></div></div>
   <div class="grid2"><div class="stat"><b>#${i + 1}</b><small>en el gremio</small></div><div class="stat"><b>${k.streak || 0}</b><small>días de racha</small></div><div class="stat"><b>${k.weekDone || 0}/${k.weekPlanned || 0}</b><small>sesiones esta semana</small></div><div class="stat"><b>${k.total || 0}</b><small>sesiones totales</small></div></div>
-  ${m.me ? '' : `<span class="lbl">Entrenos de ${esc(k.name)}</span>${friendWorkoutsHTML(k)}<span class="lbl">Tú contra ${esc(k.name)}</span>${vsHTML(a, k, true)}${compareHTML(a, k)}`}
+  ${m.me ? '' : `${friendWorkoutsBox(k)}<span class="lbl">Tú contra ${esc(k.name)}</span>${vsHTML(a, k, true)}${compareHTML(a, k)}`}
   ${!m.me && fr ? `<div class="row">${S.sys.rival === id ? '<span class="chip" style="color:var(--rival)">Es tu rival</span>' : `<button class="btn primary" data-act="set-rival" data-id="${id}">Fijar como rival</button>`}</div>` : ''}`;
 }
 

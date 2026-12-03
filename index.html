@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")==="2"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-03c">
+<link rel="manifest" href="manifest.json?v=2026-12-03d">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-03c">
-<link rel="stylesheet" href="pin.css?v=2026-12-03c">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03c">
+<meta name="statup-build" content="2026-12-03d">
+<link rel="stylesheet" href="pin.css?v=2026-12-03d">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03d">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -493,7 +493,7 @@ svg .water{fill:#3EC6FF;opacity:.85} svg .glass-o{fill:none;stroke:#BFE8FF;strok
 .cmp .bl,.cmp .br{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden;display:flex}
 .cmp .bl{justify-content:flex-end}.cmp .bl i{background:var(--accent)}.cmp .br i{background:var(--rival)}
 .cmp i{display:block;height:100%}
-.cmp .win{color:var(--ok)}
+.cmp .v{opacity:.7}.cmp .win{opacity:1;font-weight:900}.cmp .win::after{content:" ▲";font-size:9px}.cmp .v.l.win::after{content:""}.cmp .v.l.win::before{content:"▲ ";font-size:9px}
 .fr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid rgba(62,198,255,.12)}
 .fr:first-of-type{border-top:0}
 .fr b{font-family:var(--display);font-size:13.5px}.fr small{color:var(--muted)}
@@ -1016,16 +1016,16 @@ html[data-style="2"] .tlist li{border-bottom:1px solid var(--line)}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-03c"></script>
+<script src="config.js?v=2026-12-03d"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-03c"></script>
-<script src="js/catalog.js?v=2026-12-03c"></script>
-<script src="js/figure3d.js?v=2026-12-03c"></script>
-<script src="js/system.js?v=2026-12-03c"></script>
-<script src="js/fx.js?v=2026-12-03c"></script>
-<script src="js/art.js?v=2026-12-03c"></script>
-<script src="js/social.js?v=2026-12-03c"></script>
-<script src="js/guild.js?v=2026-12-03c"></script>
+<script src="pin.js?v=2026-12-03d"></script>
+<script src="js/catalog.js?v=2026-12-03d"></script>
+<script src="js/figure3d.js?v=2026-12-03d"></script>
+<script src="js/system.js?v=2026-12-03d"></script>
+<script src="js/fx.js?v=2026-12-03d"></script>
+<script src="js/art.js?v=2026-12-03d"></script>
+<script src="js/social.js?v=2026-12-03d"></script>
+<script src="js/guild.js?v=2026-12-03d"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1960,6 +1960,7 @@ function recentSessions(n){if(S.profile.shareWorkouts===false)return [];
     if(x.cond)o.cond={n:x.cond.n||'',rounds:x.cond.rounds||null};
     return o;});}
 function myCardData(){const m=me();return Object.assign(SYS.card(S,SCTX,m),{name:S.sys.name||'Tú',avatar:curAvatar(),look:lookColors(),recent:recentSessions(3)});}
+function friendWorkoutsBox(k){return `<details class="fwk fwkall"><summary><span><b>Entrenos de ${esc(k.name)}</b><small class="muted">${(k.recent||[]).length?`${k.recent.length} recientes · toca para ver`:'Toca para ver'}</small></span><span class="fwkchev" aria-hidden="true">▾</span></summary><div class="stack" style="gap:8px;margin-top:10px">${friendWorkoutsHTML(k)}</div></details>`;}
 function friendWorkoutsHTML(k){const R=k.recent||[];if(!R.length)return `<p class="small muted">${esc(k.name)} aún no comparte sus entrenos (necesita la app actualizada y entrenar una vez).</p>`;
   const t=todayStr();const day=d=>d===t?'Hoy':d===addDays(t,-1)?'Ayer':`${DIAS_L[dowIdx(d)]} ${fmtDate(d)}`;
   const fmtSet=(it,z)=>{const kg=z[0];const reps=it.k==='time'?z[1]+' s':z[1];return (kg>0&&it.k!=='bw'?`${String(kg).replace('.',',')} kg × `:it.k==='bw'&&kg>0?`+${String(kg).replace('.',',')} kg × `:'')+reps;};
@@ -1976,8 +1977,10 @@ const meColor=()=>isS2()?'#FF6A1A':'#3EC6FF';
 const rivColor=()=>isS2()?'#8FB8DE':'#FF4D6D';
 function applyStyle(v){v=v==='2'?'2':'1';const h=document.documentElement;if(v==='2')h.dataset.style='2';else delete h.dataset.style;
   try{localStorage.setItem('statup.style',v);}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='2'?'#0A0908':'#05070F';}
+/* Valor de una estadística: el mismo en el gráfico y en las barras (10 = base si la ficha aún no la trae) */
+const statVal=(st,k)=>{const v=+((st||{})[k]);return Math.round(isFinite(v)&&v>0?v:10);};
 function radarSVG(series,o){o=o||{};const S0=320,C=S0/2,R=104;const N=STATS6.length;
-  const val=(st,k)=>{const v=+((st||{})[k]);return isFinite(v)&&v>0?v:10;};
+  const val=statVal;
   let mx=0;series.forEach(x=>STATS6.forEach(([k])=>{mx=Math.max(mx,val(x.stats,k));}));mx=Math.max(20,Math.ceil(mx*1.2/5)*5);
   const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/N;return [C+r*Math.cos(a),C+r*Math.sin(a)];};
   const poly=r=>STATS6.map((_,i)=>pt(i,r).map(n=>n.toFixed(1)).join(',')).join(' ');
@@ -1996,9 +1999,9 @@ function radarSVG(series,o){o=o||{};const S0=320,C=S0/2,R=104;const N=STATS6.len
   const leg=series.length>1?`<div class="rdleg">${series.map(z=>`<span><i style="background:${z.color};box-shadow:0 0 8px ${z.color}"></i>${esc(z.n)}</span>`).join('')}</div>`:'';
   return `<div class="radar"><svg viewBox="-20 0 ${S0+40} ${S0}" role="img" aria-label="Estadísticas: ${series.map(z=>esc(z.n)+' '+STATS6.map(([k])=>k+' '+Math.round(val(z.stats,k))).join(', ')).join('; ')}">${g}</svg>${leg}</div>`;}
 function compareHTML(a,b){
-  const st=(x,k)=>(x.stats||{})[k];
+  const st=(x,k)=>statVal(x.stats,k);const ca=meColor(),cb=rivColor();
   const rows=[['Nivel',a.level,b.level],['XP',a.xp,b.xp],['Racha',a.streak,b.streak],['Semana',a.weekDone,b.weekDone],['Sesiones',a.total,b.total],...STATS6.map(([k])=>[k,st(a,k),st(b,k)])];
-  return radarSVG([{n:a.name||'Tú',stats:a.stats,color:meColor()},{n:b.name||'Rival',stats:b.stats,color:rivColor()}])+`<div class="stack" style="gap:8px">${rows.map(([k,x,y])=>{x=+x||0;y=+y||0;const mx=Math.max(1,x,y);return `<div class="cmp"><span class="v l ${x>y?'win':''}">${x.toLocaleString('es')}</span><span class="bl"><i style="width:${x/mx*100}%"></i></span><span class="k">${k}</span><span class="br"><i style="width:${y/mx*100}%"></i></span><span class="v ${y>x?'win':''}">${y.toLocaleString('es')}</span></div>`;}).join('')}</div>`;
+  return radarSVG([{n:a.name||'Tú',stats:a.stats,color:ca},{n:b.name||'Rival',stats:b.stats,color:cb}])+`<div class="stack" style="gap:8px">${rows.map(([k,x,y])=>{x=+x||0;y=+y||0;const mx=Math.max(1,x,y);return `<div class="cmp"><span class="v l ${x>y?'win':''}" style="color:${ca}">${x.toLocaleString('es')}</span><span class="bl"><i style="width:${x/mx*100}%;background:${ca}"></i></span><span class="k">${k}</span><span class="br"><i style="width:${y/mx*100}%;background:${cb}"></i></span><span class="v ${y>x?'win':''}" style="color:${cb}">${y.toLocaleString('es')}</span></div>`;}).join('')}</div>`;
 }
 function vsHTML(a,b,big){
   const face=x=>x.shadow?`<span class="facev shadowf">${FX.I.skull}</span>`:`<span class="facev">${faceSm(x.avatar,x.look)}${rankBadge(x.rank,true)}</span>`;
@@ -2167,7 +2170,7 @@ function renderEstado(){
       <label class="field"><span>Nombre de cazador</span><input type="text" id="sys-name" maxlength="24" value="${esc(S.sys.name||'')}" placeholder="Escribe tu nombre"></label>
       <div class="row" style="gap:10px">${rankBadge(m.rank.r)}<div><b class="num">NV. ${m.level}</b><div class="htitle">${m.title?esc(m.title.n):esc(m.rank.n)}</div></div></div></div></div>
       <div class="xpbar"><i style="width:${Math.round(m.pct*100)}%"></i></div><small class="muted">${m.into} / ${m.need} XP para el nivel ${m.level+1} · total ${m.xp.toLocaleString('es')} XP</small>
-      ${radarSVG([{n:S.sys.name||'Tú',stats:m.stats,color:meColor()}])}<div class="stack" style="gap:8px">${STATS6.map(([k])=>[k,m.stats[k]||10]).map(([k,v])=>`<div class="statrow"><b style="color:${SC[k][1]}">${k}</b><span><span class="sbar"><i style="width:${v/mx*100}%;background:${SC[k][1]};box-shadow:0 0 8px ${SC[k][1]}"></i></span><small class="muted">${SC[k][0]}</small></span><span class="sv">${v}</span></div>`).join('')}</div>
+      ${radarSVG([{n:S.sys.name||'Tú',stats:m.stats,color:meColor()}])}<div class="stack" style="gap:8px">${STATS6.map(([k])=>[k,statVal(m.stats,k)]).map(([k,v])=>`<div class="statrow"><b style="color:${SC[k][1]}">${k}</b><span><span class="sbar"><i style="width:${v/mx*100}%;background:${SC[k][1]};box-shadow:0 0 8px ${SC[k][1]}"></i></span><small class="muted">${SC[k][0]}</small></span><span class="sv">${v}</span></div>`).join('')}</div>
       <p class="small muted">FUE sube con sesiones de fuerza y subidas de carga · AGI con acondicionamiento, extras y movilidad · RES con cardio · VIT con descansos y pesajes · DIS con tu racha y misiones · SAB evaluando tus sesiones, haciendo pruebas y midiendo tu cintura.</p></section>
       ${renderTransform()}
       <section class="card stack"><span class="lbl">Elige tu personaje</span><div class="avpick">${Object.entries(AVATARS).map(([k,a])=>`<button class="avopt" data-act="pick-avatar" data-k="${k}" aria-pressed="${curAvatar()===k}">${avImg(k,lookColors(k),'alt=""')}<b>${esc(a.n)}</b><small>${a.sex==='m'?'Mujer':'Hombre'}</small></button>`).join('')}</div><p class="small muted">Tu personaje también es el que hace los ejercicios en las animaciones.</p></section>
@@ -2228,7 +2231,7 @@ function friendModal(id){
   return `<div class="row between"><span class="lbl">Perfil de cazador</span><button class="btn sm" data-act="modal-close">Cerrar</button></div>
   <div class="row" style="gap:12px">${rankBadge(k.rank||'E')}<div><div class="hname">${esc(k.name)}</div><div class="htitle">${esc(k.title||'')}</div><small class="muted">Nv. ${k.level||1} · ${(k.xp||0).toLocaleString('es')} XP · racha ${k.streak||0} días</small></div></div>
   <div class="grid2"><div class="stat"><b>${k.weekDone||0}/${k.weekPlanned||0}</b><small>sesiones esta semana</small></div><div class="stat"><b>${k.total||0}</b><small>sesiones totales</small></div><div class="stat"><b class="txt">${esc((GOALS[k.goal]||{}).n||'—')}</b><small>objetivo</small></div><div class="stat"><b class="txt">${k.where==='gym'?'Gimnasio':'Casa'}</b><small>entrena en</small></div></div>
-  <details class="fwk fwkall"><summary><span><b>Entrenos de ${esc(k.name)}</b><small class="muted">${(k.recent||[]).length?`${k.recent.length} recientes · toca para ver`:'Toca para ver'}</small></span><span class="fwkchev" aria-hidden="true">▾</span></summary><div class="stack" style="gap:8px;margin-top:10px">${friendWorkoutsHTML(k)}</div></details>
+  ${friendWorkoutsBox(k)}
   <span class="lbl">Tú contra ${esc(k.name)}</span>${vsHTML(a,k,true)}${compareHTML(a,k)}
   <small class="muted">Actualizado ${k.updated?new Date(k.updated).toLocaleString('es'):'—'}</small>
   <div class="row">${S.sys.rival===id?'<span class="chip" style="color:var(--rival)">Es tu rival</span>':`<button class="btn primary" data-act="set-rival" data-id="${id}">Fijar como rival</button>`}<button class="btn danger" data-act="fr-remove" data-id="${f.id}">Quitar de amigos</button></div>`;
