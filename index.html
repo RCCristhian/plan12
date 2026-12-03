@@ -936,6 +936,45 @@ html[data-style="2"] .s2-day .prog i{display:block;height:100%;background:linear
 .spv.s2{background:#0A0908;border:1px solid #2B2622}
 .spv.s2 i:nth-child(1){width:60%;height:16px;background:#EEE6D4}.spv.s2 i:nth-child(2){height:22px;background:linear-gradient(90deg,#141210,#5a3a22);border:1px solid #2B2622}.spv.s2 i:nth-child(3){width:70%;background:linear-gradient(90deg,#FF6A1A,#E8B23A)}
 @media (prefers-reduced-motion:reduce){html[data-style="2"] .q{animation:none}}
+/* estilo 2: chips, pestañas y tarjetas de misión */
+.s2chips{display:flex;gap:8px;align-items:center;margin-top:2px}
+.s2c{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:10px;background:var(--sunk);border:1px solid var(--line);font-family:var(--display);font-weight:800;font-size:14.5px;white-space:nowrap}
+.s2c .ico{width:16px;height:16px}
+.s2c.fire{background:var(--fire-bg);border-color:#6A2E12;color:#FFD9C2}.s2c.fire .ico{color:var(--fire)}
+.s2c.rank{background:var(--gold-bg);border-color:#6A5016;color:var(--gold)}
+.s2c.gold .ico{color:var(--gold)}
+.s2sq{margin-left:auto;width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--fire)}
+.s2sq .ico{width:18px;height:18px}
+@media (max-width:360px){.s2c{padding:0 8px;font-size:13px}.s2c.gold{display:none}}
+.qtabs{display:flex;gap:6px;margin:4px 0 12px}
+.qtab{flex:0 1 auto;min-width:0;white-space:nowrap;height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font:inherit;font-weight:600;font-size:13.5px;color:var(--muted);cursor:pointer}
+.qtab sup{font-size:10px;opacity:.8}
+.qtab[aria-pressed="true"]{background:var(--ink);color:#141210;border-color:var(--ink)}
+.qlist{display:grid;gap:12px}
+.q{position:relative;overflow:hidden;isolation:isolate;border-radius:14px;border:1px solid var(--line);min-height:140px;display:flex;align-items:flex-end;padding:14px 16px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);animation:qin .5s cubic-bezier(.2,.8,.2,1) both;transition:transform .2s}
+button.q{cursor:pointer}button.q:active{transform:scale(.985)}
+.q.main{min-height:176px}
+@keyframes qin{from{opacity:0;transform:translateY(12px)}}
+.qbg{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:70% 35%;filter:sepia(.7) saturate(.9) hue-rotate(-8deg) brightness(.78) contrast(1.08)}
+.qbg.qico{filter:none;background:radial-gradient(140px 140px at 85% 40%,rgba(255,106,26,.16),transparent 70%),var(--surface);display:grid;justify-items:end;align-items:center;padding-right:22px;color:rgba(238,230,212,.13)}
+.qbg.qico .ico{width:96px;height:96px}
+.q::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,9,8,.92) 0%,rgba(10,9,8,.55) 58%,rgba(10,9,8,.12) 100%),linear-gradient(0deg,rgba(10,9,8,.6),transparent 60%)}
+.qst{position:absolute;top:12px;left:14px;display:inline-flex;gap:5px;align-items:center;height:24px;padding:0 8px;border-radius:6px;border:1px solid #8A3A14;background:rgba(58,26,12,.88);font-family:var(--display);font-weight:800;font-size:12.5px;color:#FFD9C2}
+.qst .ico{width:12px;height:12px;color:var(--fire)}
+.qtx{flex:1;min-width:0;padding-right:60px;display:grid;gap:5px}
+.qh{font-family:var(--display);font-weight:900;font-size:clamp(22px,6.8vw,30px);line-height:1.02;letter-spacing:-.01em;font-stretch:105%}
+.q:not(.main) .qh{font-size:clamp(20px,6vw,25px)}
+.qtx small{font-weight:600;font-size:13px;color:#D8CFBE;line-height:1.3}
+.qbar{display:block;height:4px;border-radius:4px;background:rgba(238,230,212,.15);overflow:hidden;max-width:220px}.qbar i{display:block;height:100%;background:var(--fire)}
+.qchk{position:absolute;right:16px;bottom:16px;width:44px;height:44px;border-radius:8px;background:rgba(238,230,212,.78);display:grid;place-items:center;color:#10200A}
+.qchk .ico{width:22px;height:22px}
+.q.done .qchk{background:var(--ok)}
+.q.done{opacity:.86}
+.q.done .qh{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:rgba(238,230,212,.55)}
+.qempty{color:var(--muted);text-align:center;padding:28px 12px;border:1px dashed var(--line);border-radius:14px}
+html[data-style="2"] .tlist .tn b{font-family:var(--display);font-weight:800;font-size:17px}
+html[data-style="2"] .tlist li{border-bottom:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.q{animation:none}}
 </style>
 </head>
 <body>
@@ -1724,6 +1763,29 @@ function toast(t){UI.toast=t;let el=$('#toast');if(!el){el=document.createElemen
 
 /* ---------- Hoy ---------- */
 function presRow(type,it,w){const p=prescribe(it,w);const e=EX[it.exId];return `<li><span>${esc(e.n)}${it.ss?`<span class="ss-tag">SS ${it.ss}</span>`:''}</span><span>${p.sets}×${e.kind==='time'?p.target+' s':p.target}${isLoaded(e)&&(p.load>0||e.kind!=='bw')?' · '+fmtLoad(it.exId,p.load):''}</span></li>`;}
+/* ---------- Estilo 2: cabecera y misiones en tarjetas (mismo contenido que el estilo 1) ---------- */
+function s2Top(t,w,W){const m=me();const tot=BL()*7,dn=Math.min(tot,Math.max(1,(w-1)*7+dowIdx(t)+1));
+  return `<div class="s2chips"><span class="s2c fire" title="Racha">${FX.icon('flame')}${m.streak.cur}</span><span class="s2c rank" title="Rango y nivel">${m.rank.r} · NV ${m.level}</span><span class="s2c gold" title="Oro">${FX.icon('coin')}${goldOf(m).toLocaleString('es')}</span><a class="s2sq" href="#estado" aria-label="Ver tu estado">${FX.icon('star')}</a></div>
+  <div class="s2-day"><h1>DÍA ${dn}<small>/${tot}</small></h1><p>Bloque ${BLK().n} · Semana ${w} de ${BL()} · <b>${esc(phaseLabel(W))}</b></p><div class="prog"><i style="width:${Math.round(dn/tot*100)}%"></i></div></div>`;}
+function qcard(o){const tag=o.act?'button':'div';
+  return `<${tag} class="q${o.done?' done':''}${o.main?' main':''}"${o.id?` id="${o.id}"`:''} ${o.act||''}>${o.art?`<span class="qbg" style="background-image:url(art/${o.art}_a.webp?v=2)"></span>`:`<span class="qbg qico">${FX.icon(o.icon||'bolt')}</span>`}<span class="qst">${o.chip}</span><span class="qtx"><b class="qh">${esc(o.title)}</b><small>${esc(o.sub||'')}</small>${o.prog!=null&&!o.done?`<span class="qbar"><i style="width:${Math.round(o.prog*100)}%"></i></span>`:''}</span><span class="qchk" aria-label="${o.done?'Hecha':'Pendiente'}">${o.done?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</span></${tag}>`;}
+function s2Quests(t,type,P,already,W){
+  const dm=SYS.dailyMissions(S,t,SCTX);const m=me();const sl=P.items?slotsFor(type):[];
+  const arts=sl.map(it=>EX[it.exId]&&EX[it.exId].anim).filter(hasArt);
+  const exDone=P.rest&&Object.values(S.sessions).find(x=>x.date===t&&x.type==='EXTRA');
+  let sub='',act='';
+  if(P.rest){sub=exDone?'Extra hecho · toca para ver el resultado':'Descanso: camina 7.000–10.000 pasos. Toca si quieres un entreno extra suave';act=exDone?`data-act="open-sess" data-id="${exDone.id}"`:'data-act="extra-open"';}
+  else if(already){sub='Hecha hoy · toca para ver el resultado';act=`data-act="open-sess" data-id="${already.id}"`;}
+  else if(P.items){sub=`${sl.length} ejercicios · ≈ ${sessionMinutes(type)} min · ${where()==='gym'?'Gimnasio':'Casa'}`;act=`data-act="preview" data-type="${type}"`;}
+  else if(P.cond){const c=condPlan(W);sub=`${c.n} · ${c.desc}`;act=`data-act="start" data-type="${type}"`;}
+  else if(P.cardio){const z=z2Plan(W);sub=`${z.min} min en Zona 2 · ${hrZone().txt}`;act=`data-act="start" data-type="${type}"`;}
+  const mainDone=!!(already||exDone);
+  const Q=[{done:mainDone,h:qcard({main:true,art:arts[0],chip:`${FX.icon('flame')} ${m.streak.cur}`,title:P.n,sub:(P.sub&&!P.rest?P.sub+' · ':'')+sub,act,done:mainDone})}];
+  dm.list.forEach((x,i)=>Q.push({done:x.done,h:qcard({id:'m-'+x.id,art:arts.length?arts[(i+1)%arts.length]:null,icon:x.icon,chip:x.claimed?`✓ +${x.xp} XP`:`+${x.xp} XP`,title:x.n,sub:x.d,prog:x.prog,done:x.done})}));
+  const tab=UI.qtab||'pend';const pend=Q.filter(q=>!q.done),dn=Q.filter(q=>q.done);const show=tab==='pend'?pend:tab==='done'?dn:Q;
+  return `<section class="s2q" id="missions"><div class="qtabs" role="group" aria-label="Filtrar misiones">${[['pend','Pendientes',pend.length],['done','Hechas',dn.length],['all','Todas',Q.length]].map(([k,n,c])=>`<button class="qtab" data-act="qtab" data-v="${k}" aria-pressed="${tab===k}">${n} <sup>${c}</sup></button>`).join('')}</div>
+  <div class="qlist">${show.length?show.map(q=>q.h).join(''):`<div class="qempty">${tab==='pend'?'Todo hecho por hoy. Buen trabajo, cazador.':'Aún nada por aquí.'}</div>`}</div>
+  <p class="small muted" style="margin:8px 2px 0">${dm.bonusClaimed?`Cofre diario abierto (+${dm.bonusXP} XP). Vuelve mañana.`:`Las misiones se cumplen solas al terminar tu sesión. Complétalas todas para abrir el cofre diario (+${dm.bonusXP} XP).`}</p></section>`;}
 function renderHoy(){
   const t=todayStr();
   if(!S.profile.start){const nm=nextMonday();const thisM=mondayOf(t);
@@ -1733,7 +1795,8 @@ function renderHoy(){
       <div class="row"><button class="btn primary" data-act="set-start">Empezar en la fecha elegida</button><button class="btn" data-act="set-start-now">Empezar hoy (${DIAS_L[dowIdx(t)]})</button></div>
       <p class="small muted">Antes de empezar, haz las pruebas de la Semana 0 en Progreso → Pruebas: peso, medidas, dominadas y más.</p></section>`+renderNutri();}
   const w=weekOf(t);const W=wk(w);const type=typeOn(t);
-  let html=renderHero()+renderMissions();
+  const s2h=isS2()&&w>=1&&w<=BL();
+  let html=s2h?'':renderHero()+renderMissions();
   if(S.draft&&S.draft.stage==='result'){S.draft=null;persist('draft');}
   if(S.draft)html+=`<section class="card" style="border-color:var(--accent)"><div class="row between"><div><span class="lbl">Sesión en curso</span><h3>${esc(PLAN[S.draft.type].n)}</h3><p class="small muted">Empezada ${fmtDate(S.draft.date)} · ${S.draft.items?S.draft.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0)+' series hechas':''}</p></div><button class="btn primary" data-act="resume">Continuar</button></div></section>`;
   if(w===0){html+=`<section class="card stack"><span class="lbl">Semana 0</span><h2>Empiezas el ${DIAS_L[dowIdx(S.profile.start)]} ${fmtDate(S.profile.start)}</h2><p>Haz ahora tus pruebas iniciales para comparar en la semana 12.</p><div class="row"><button class="btn primary" data-act="goto-tests">Hacer pruebas iniciales</button><button class="btn" data-act="start-now">Empezar ya esta semana</button></div></section>`;}
@@ -1745,8 +1808,8 @@ function renderHoy(){
       ${paused?`<p class="small muted" style="margin:0">Esta semana no cuenta: el bloque se alarga una semana para que completes tus ${BL()} semanas de entreno.</p>`:''}
       <div class="weekstrip">${[0,1,2,3,4,5,6].map(i=>{const d=calDateFor(cw,i);if(preStart(d))return `<div class="wd pre" aria-hidden="true"><div class="d">${DIAS[dowIdx(d)]}</div><div class="t">·</div></div>`;const so=sessOnDate(d);const ty=so&&PLAN[so.type]?so.type:typeOn(d);const dn=so;const cls=[dn?'done':'',d===t?'today':'',ty==='REST'?'rest':'',!dn&&ty!=='REST'&&d<t?'miss':''].join(' ');return `<button class="wd ${cls}" data-act="day-edit" data-d="${d}" aria-label="${DIAS_L[dowIdx(d)]} ${fmtDate(d)}: ${esc(PLAN[ty].n)}${whereOn(d)==='gym'?' en el gimnasio':''}. Cambiar"><div class="d">${DIAS[dowIdx(d)]}</div><div class="t">${dn?'✓':PLAN[ty].ab}</div>${ty!=='REST'&&whereOn(d)!==S.program.where?`<i class="locmk">${whereOn(d)==='gym'?'GYM':'CASA'}</i>`:''}</button>`;}).join('')}</div><p class="small muted" style="margin:0">Toca un día para ver su entreno, decidir si entrenas o descansas, moverlo o cambiar casa/gimnasio.</p>${blockProgHTML()}</section>`;
     const P=PLAN[type];const already=type!=='REST'&&Object.values(S.sessions).find(x=>x.date===t&&x.type===type);
-    if(isS2()){const tot=BL()*7,dn=Math.min(tot,Math.max(1,(w-1)*7+dowIdx(t)+1));
-      html=`<div class="s2-day"><h1>DÍA ${dn}<small>/${tot}</small></h1><p>Bloque ${BLK().n} · Semana ${w} de ${BL()} · <b>${esc(phaseLabel(W))}</b></p><div class="prog"><i style="width:${Math.round(dn/tot*100)}%"></i></div></div>`+html;}
+    if(isS2())html=s2Top(t,w,W)+s2Quests(t,type,P,already,W)+html;
+    if(!isS2()){
     const artId=isS2()&&P.items?(slotsFor(type).map(it=>EX[it.exId]&&EX[it.exId].anim).find(hasArt)||null):null;
     html+=`<section class="card today-card stack${artId?' hasart':''}">${artId?`<span class="tc-art" aria-hidden="true" style="background-image:url(art/${artId}_a.webp?v=2)"></span>`:''}<div><span class="lbl">Misión principal · ${DIAS_L[dowIdx(t)]} ${fmtDate(t)}</span><h1>${esc(P.n)}</h1><p class="muted">${esc(P.sub)}</p></div>`;
     if(!P.rest&&!already)html+=`<div class="row between" style="gap:8px;flex-wrap:wrap"><small class="muted">¿Dónde entrenas hoy?</small><div class="seg">${['casa','gym'].map(v=>`<button data-act="day-where" data-d="${t}" data-v="${v}" aria-pressed="${whereOn(t)===v}">${v==='gym'?'Gimnasio':'Casa'}</button>`).join('')}</div></div>`;
@@ -1757,7 +1820,8 @@ function renderHoy(){
     if(P.rest){const ex=Object.values(S.sessions).find(x=>x.date===t&&x.type==='EXTRA');html+=`<p>Descanso total. Camina 7.000–10.000 pasos y prepara la semana.</p>`+(ex?`<div class="row"><span class="chip ok">Extra hecho ✓</span><button class="btn sm" data-act="open-sess" data-id="${ex.id}" style="background:transparent;color:inherit">Ver resultado</button></div>`:`<button class="btn block" data-act="extra-open">${FX.icon('bolt')} ¿Quieres entrenar igual? Entreno extra suave</button>`);}
     if(!P.rest)html+=already?`<div class="row"><span class="chip ok">Hecha hoy ✓</span><button class="btn sm" data-act="open-sess" data-id="${already.id}" style="background:transparent;color:inherit">Ver resultado</button></div>`:`<button class="btn primary block" data-act="start" data-type="${type}">${FX.icon('gate')} Entrar a la mazmorra: ${esc(P.n)}</button>`;
     html+=`</section>`;
-    html+=renderBoss()+renderRivalMini()+renderTomorrow(t);
+    }
+    html+=(isS2()?renderHero():'')+renderBoss()+renderRivalMini()+renderTomorrow(t);
     html+=`<details class="card"><summary class="row between" style="cursor:pointer"><b>Hacer otra sesión</b><span class="muted small">Si cambias el orden de la semana</span></summary><div class="grid2" style="margin-top:12px">${[...new Set(DOW)].filter(t=>t!=='REST').map(ty=>{const dn=doneIn(w,ty);return `<button class="btn" data-act="start" data-type="${ty}">${esc(PLAN[ty].n)}${dn?' ✓':''}</button>`;}).join('')}</div></details>`;
   }
   {const pend=barsPending();if(pend&&pend.length)html+=`<section class="card stack" style="border-color:var(--warn)"><div class="row between"><div><span class="lbl">Falta un dato</span><h3>¿Cuánto pesan tus barras?</h3><p class="small muted">${esc(pend.join(', '))}: confírmalo para que las cargas recomendadas sean exactas.</p></div><button class="btn primary" data-act="goto-bars">Indicar pesos</button></div></section>`;}
@@ -2523,6 +2587,7 @@ function renderModal(){
     ${!base.length&&!more.length?'<p>No hay alternativas con el equipo disponible.</p>':''}`;}
   else if(M.kind==='preview'){const P=PLAN[M.type];const w2=Math.max(1,Math.min(BL(),weekOf(todayStr())||1));
     c=`<div class="row between"><div><span class="lbl">Vista previa</span><h2>${esc(P.n)}</h2><p class="small muted">${esc(P.sub)} · ≈ ${sessionMinutes(M.type)} min</p></div><button class="btn sm" data-act="modal-close">Cerrar</button></div>
+    ${(()=>{const td=todayStr();const isT=M.type===typeOn(td)&&!Object.values(S.sessions).find(x=>x.date===td&&x.type===M.type);return isT?`<div class="row between" style="gap:8px;flex-wrap:wrap"><small class="muted">¿Dónde entrenas hoy?</small><div class="seg">${['casa','gym'].map(v=>`<button data-act="day-where" data-d="${td}" data-v="${v}" aria-pressed="${whereOn(td)===v}">${v==='gym'?'Gimnasio':'Casa'}</button>`).join('')}</div></div>`:'';})()}
     <ul class="tlist">${slotsFor(M.type).map(it=>{const e=EX[it.exId];const p=prescribe(it,w2);return `<li><button class="tthumb" data-act="ex-detail" data-id="${it.exId}" aria-label="Ver técnica">${animSvg(e.anim)}</button><span class="tn"><b>${esc(e.n)}</b><small>${esc(SLOTS[it.slot].n)} · ${p.sets} × ${fmtTarget(it.exId,p.target)}${isLoaded(e)&&(e.kind!=='bw'||p.load>0)?' · '+fmtLoad(it.exId,p.load):''}</small></span><button class="btn sm" data-act="slot-swap" data-type="${M.type}" data-slot="${it.slot}">Cambiar</button></li>`;}).join('')}</ul>
     <button class="btn primary" data-act="start" data-type="${M.type}">Empezar esta sesión ahora</button>`;}
   else if(M.kind==='slotswap'){const P=PLAN[M.type];const cur=slotsFor(M.type).find(x=>x.slot===M.slot);const opts=slotOptions(M.type,M.slot);
@@ -2651,6 +2716,7 @@ document.addEventListener('click',e=>{
     case 'toggle-share':{saveSettings(true);S.profile.shareWorkouts=S.profile.shareWorkouts===false;persist();cloudSave();render();if(SOCIAL.ok())SOCIAL.publish(myCardData());toast(S.profile.shareWorkouts?'Tus amigos verán tus entrenos':'Tus entrenos ya no se comparten');break;}
     case 'toggle-pref':saveSettings(true);S.profile[b.dataset.k]=!S.profile[b.dataset.k];persist();cloudSave();render();break;
     case 'save-settings':saveSettings();break;
+    case 'qtab':UI.qtab=b.dataset.v;render();break;
     case 'preview':UI.modal={kind:'preview',type:b.dataset.type};renderModal();break;
     case 'slot-swap':UI.modal={kind:'slotswap',type:b.dataset.type,slot:b.dataset.slot,back:UI.modal&&UI.modal.kind==='preview'?UI.modal.type:null};renderModal();break;
     case 'slot-pick':{setSwap(b.dataset.type,b.dataset.slot,b.dataset.to);persist();const back=UI.modal&&UI.modal.back;UI.modal=back?{kind:'preview',type:back}:null;render();toast(`Cambiado por ${EX[b.dataset.to].n}`);break;}
