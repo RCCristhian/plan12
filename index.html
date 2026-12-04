@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-04b">
+<link rel="manifest" href="manifest.json?v=2026-12-04c">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-04b">
-<link rel="stylesheet" href="pin.css?v=2026-12-04b">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04b">
+<meta name="statup-build" content="2026-12-04c">
+<link rel="stylesheet" href="pin.css?v=2026-12-04c">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04c">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -626,6 +626,16 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
 .rb-open{background:none;border:0;color:inherit;text-align:left;padding:0;font:inherit;cursor:pointer}
 #restbar .rb-open.tm{font-family:var(--display);font-weight:700;font-size:44px;line-height:1}
 @media (prefers-reduced-motion: reduce){.rf-fg{transition:none}}
+/* descanso minimizado: una sola fila y deja espacio debajo para no tapar las series */
+#restbar .in{flex-wrap:nowrap}
+#restbar .tm,#restbar .rb-open.tm{font-size:34px;min-width:0;background:none;border:0;color:inherit;padding:0}
+#restbar .lb{min-width:0;overflow:hidden;text-align:left;background:none;border:0;color:inherit;padding:0}
+#restbar .lb b,#restbar .lb span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#restbar .lb span{font-size:12px;opacity:.75}
+#restbar .row{flex-wrap:nowrap;gap:6px;flex:none}
+#restbar .btn{min-height:40px;padding:6px 10px}
+body.rbon #sessScroll,body.rbon #app{padding-bottom:calc(var(--rbh,72px) + 12px)}
+
 .sess-b .in{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
 /* plan 12 semanas: lunes a domingo sin desplazamiento */
@@ -1038,7 +1048,7 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
   <div class="bar" id="rbBar"></div>
   <div class="in">
     <button class="tm rb-open" id="rbTime" data-act="rest-open" aria-label="Abrir el descanso en grande">1:30</button>
-    <button class="lb rb-open" data-act="rest-open"><b id="rbLabel">Descanso</b><span id="rbSub">Toca para ver el descanso completo</span></button>
+    <button class="lb rb-open" data-act="rest-open"><b id="rbLabel">Descanso</b><span id="rbSub">Toca para verlo en grande</span></button>
     <div class="row">
       <button class="btn" data-act="rest-add" data-v="-15" aria-label="Quitar 15 segundos">−15</button>
       <button class="btn" data-act="rest-add" data-v="15" aria-label="Añadir 15 segundos">+15</button>
@@ -1063,16 +1073,16 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-04b"></script>
+<script src="config.js?v=2026-12-04c"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-04b"></script>
-<script src="js/catalog.js?v=2026-12-04b"></script>
-<script src="js/figure3d.js?v=2026-12-04b"></script>
-<script src="js/system.js?v=2026-12-04b"></script>
-<script src="js/fx.js?v=2026-12-04b"></script>
-<script src="js/art.js?v=2026-12-04b"></script>
-<script src="js/social.js?v=2026-12-04b"></script>
-<script src="js/guild.js?v=2026-12-04b"></script>
+<script src="pin.js?v=2026-12-04c"></script>
+<script src="js/catalog.js?v=2026-12-04c"></script>
+<script src="js/figure3d.js?v=2026-12-04c"></script>
+<script src="js/system.js?v=2026-12-04c"></script>
+<script src="js/fx.js?v=2026-12-04c"></script>
+<script src="js/art.js?v=2026-12-04c"></script>
+<script src="js/social.js?v=2026-12-04c"></script>
+<script src="js/guild.js?v=2026-12-04c"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1605,17 +1615,17 @@ function learnRest(){const c=REST.ctx;if(!c||!c.exId||Math.abs(REST.adj)<10)retu
   if(S.draft&&S.draft.items){S.draft.items.forEach(it=>{if(it.exId===c.exId){it.presc.rest=v;it.presc.restPref=true;}});saveDraft();}REST.adj=0;if(UI.inSession&&S.draft&&S.draft.stage==='work')setTimeout(keepScroll,0);}
 function startRest(sec,label,sub,ctx){
   if(REST.on)learnRest();
-  unlockAudio();REST.total=sec;REST.end=Date.now()+sec*1000;REST.beeped=new Set();REST.label=label||'Descanso';REST.sub=sub||'';REST.adj=0;REST.ctx=ctx||null;REST.on=true;REST.mini=!!(ctx&&ctx.mini);
+  unlockAudio();REST.total=sec;REST.end=Date.now()+sec*1000;REST.beeped=new Set();REST.label=label||'Descanso';REST.sub=sub||'';REST.adj=0;REST.ctx=ctx||null;REST.on=true;REST.mini=false;
   showRest();clearInterval(REST.iv);REST.iv=setInterval(tickRest,250);tickRest();
 }
 function restNextHTML(){const c=REST.ctx,d=S.draft;if(!c||!c.next||!d||!d.items)return `<p class="muted">${esc(REST.sub||'Respira y prepara la siguiente serie')}</p>`;
   const [i,j]=c.next,it=d.items[i],e=EX[it.exId],st=it.sets[j];const ws=workSets(it);const n=st.warm?null:ws.indexOf(st)+1;
   return `<div class="rf-next"><span class="lbl">${it.ss?`⇄ Superserie ${it.ss} · `:''}Siguiente</span><div class="rf-ex"><span class="v">${animSvg(e.anim)}</span><div style="min-width:0"><b>${esc(e.n)}</b><small>${st.warm?'Serie de aproximación':`Serie ${n} de ${ws.length}`} · objetivo ${fmtTarget(it.exId,st.warm?st.target:it.presc.target)}</small></div></div>
   <div class="rf-in">${isLoaded(e)?`<label><span>${e.kind==='bw'?'+kg':'kg'}</span><input type="number" inputmode="decimal" step="0.5" data-k="load" data-i="${i}" data-j="${j}" data-rf="1" value="${st.load}"></label>`:''}<label><span>${e.kind==='time'?'seg':'reps'}</span><input type="number" inputmode="numeric" data-k="reps" data-i="${i}" data-j="${j}" data-rf="1" value="${st.reps}" placeholder="${st.warm?st.target:it.presc.target}"></label></div></div>`;}
-function showRest(){const rb=$('#restbar'),fs=$('#restfs');{const sb=fs.querySelector('.sndbtn');if(sb){sb.innerHTML=S.profile.sound?ICO_SND:ICO_MUTE;sb.setAttribute('aria-pressed',String(!S.profile.sound));}}if(!REST.on){rb.hidden=true;fs.hidden=true;return;}
-  $('#rbLabel').textContent=REST.label;$('#rbSub').textContent=REST.sub||`Toca para ver el descanso completo`;
-  if(REST.mini){fs.hidden=true;rb.hidden=false;}
-  else{rb.hidden=true;fs.hidden=false;$('#rfLabel').textContent=REST.label;$('#rfNext').innerHTML=restNextHTML();mountAnims($('#rfNext'));}
+function showRest(){const rb=$('#restbar'),fs=$('#restfs');{const sb=fs.querySelector('.sndbtn');if(sb){sb.innerHTML=S.profile.sound?ICO_SND:ICO_MUTE;sb.setAttribute('aria-pressed',String(!S.profile.sound));}}if(!REST.on){rb.hidden=true;fs.hidden=true;document.body.classList.remove('rbon');return;}
+  $('#rbLabel').textContent=REST.label;$('#rbSub').textContent=REST.sub||`Toca para verlo en grande`;
+  if(REST.mini){fs.hidden=true;rb.hidden=false;document.body.classList.add('rbon');document.documentElement.style.setProperty('--rbh',rb.offsetHeight+'px');}
+  else{rb.hidden=true;fs.hidden=false;document.body.classList.remove('rbon');$('#rfLabel').textContent=REST.label;$('#rfNext').innerHTML=restNextHTML();mountAnims($('#rfNext'));}
   tickRest();}
 function tickRest(){
   if(!REST.on)return;const leftMs=REST.end-Date.now();const left=Math.ceil(leftMs/1000);const C=2*Math.PI*88;
@@ -1629,7 +1639,7 @@ function tickRest(){
   const t=fmtSec(leftMs/1000),fr=Math.min(1,Math.max(0,1-leftMs/1000/REST.total));
   $('#rbTime').textContent=t;$('#rfTime').textContent=t;$('#rbBar').style.width=`${fr*100}%`;$('#rfRing').style.strokeDasharray=C;$('#rfRing').style.strokeDashoffset=C*(1-fr);
 }
-function stopRest(){learnRest();REST.on=false;clearInterval(REST.iv);$('#restbar').hidden=true;$('#restfs').hidden=true;
+function stopRest(){learnRest();REST.on=false;clearInterval(REST.iv);$('#restbar').hidden=true;$('#restfs').hidden=true;document.body.classList.remove('rbon');
   const c=document.querySelector('.setrow.cur');if(c&&UI.inSession){const r=c.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-60)c.scrollIntoView({block:'center'});}}
 
 /* =========================================================
