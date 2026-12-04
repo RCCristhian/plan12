@@ -44,7 +44,7 @@ const EX={
   sentadilla:{n:'Sentadilla trasera',kind:'bb',bar:'oly',start:30,anim:'squat',m:'Cuádriceps, glúteo, aductores, core',
     cues:['Topes del rack justo por debajo de tu punto más bajo.','Barra sobre los trapecios, pies al ancho de los hombros.','Rodillas en la línea de los pies, talones apoyados.','Baja hasta que el muslo quede paralelo o algo más abajo.'],
     err:['Rodillas hacia dentro.','Levantar los talones.'],yt:'sentadilla con barra técnica correcta',alts:['goblet','bulgara']},
-  rdl:{n:'Peso muerto rumano',kind:'bb',bar:'std',start:31,anim:'rdl',m:'Isquiotibiales, glúteo, lumbar',
+  rdl:{n:'Peso muerto rumano',kind:'bb',bar:'std',hexOk:true,start:31,anim:'rdl',m:'Isquiotibiales, glúteo, lumbar',
     cues:['Rodillas algo flexionadas y fijas.','Lleva la cadera hacia atrás con la barra pegada a las piernas.','Baja hasta sentir el estiramiento (media tibia aprox.).','Sube apretando glúteos.'],
     err:['Redondear la espalda.','Convertirlo en sentadilla.'],yt:'peso muerto rumano técnica',alts:['pm_una_pierna']},
   bulgara:{n:'Sentadilla búlgara',kind:'db',uni:true,start:5,anim:'bulgarian',m:'Cuádriceps, glúteo',
@@ -77,7 +77,7 @@ const EX={
   ext_overhead:{n:'Extensión de tríceps sobre la cabeza',kind:'kb',start:10,anim:'overhead_ext',m:'Tríceps (cabeza larga)',
     cues:['Sujeta la pesa rusa con ambas manos sobre la cabeza.','Codos apuntando al techo.','Baja detrás de la cabeza.','Extiende sin abrir los codos.'],
     err:['Arquear la zona lumbar.','Codos abiertos.'],yt:'extension triceps sobre la cabeza pesa rusa',alts:['skull_z']},
-  peso_muerto:{n:'Peso muerto convencional',kind:'bb',bar:'oly',start:40,anim:'deadlift',m:'Glúteo, isquios, espalda, agarre',
+  peso_muerto:{n:'Peso muerto convencional',kind:'bb',bar:'oly',hexOk:true,start:40,anim:'deadlift',m:'Glúteo, isquios, espalda, agarre',
     cues:['Barra sobre el medio pie.','Agarra, tensa los dorsales y saca el pecho.','Empuja el suelo con las piernas y extiende la cadera.','Baja la barra pegada a las piernas.'],
     err:['Redondear la espalda.','Alejar la barra del cuerpo.'],yt:'peso muerto convencional técnica',alts:['rdl']},
   goblet:{n:'Sentadilla goblet',kind:'kb',start:10,anim:'goblet',m:'Cuádriceps, glúteo, core',
@@ -211,8 +211,8 @@ Object.assign(EX,{
 const NEEDS={
   banca:['bb','rack','bench'],banca_manc:['db','bench'],remo_barra:['bb'],press_incl_manc:['db','incline'],press_incl_barra:['bb','rack','incline'],
   dominadas:['pullbar'],chinups:['pullbar'],negativas:['pullbar'],remo_invertido:['bb','rack'],press_militar:['db'],curl_z:['ez'],skull_z:['ez','bench'],
-  sentadilla:['bb','rack'],rdl:['bb'],bulgara:['db','bench'],hip_thrust:['bb','bench'],gemelos:['db'],rueda:['wheel'],remo_unilateral:['db','bench'],
-  flex_pies_elev:[],laterales:['db'],pajaros:['db'],martillo:['db'],ext_overhead:['kb|db'],peso_muerto:['bb'],goblet:['kb|db'],
+  sentadilla:['bb','rack'],rdl:['bb|hex'],bulgara:['db','bench'],hip_thrust:['bb','bench'],gemelos:['db'],rueda:['wheel'],remo_unilateral:['db','bench'],
+  flex_pies_elev:['bench|cajon'],laterales:['db'],pajaros:['db'],martillo:['db'],ext_overhead:['kb|db'],peso_muerto:['bb|hex'],goblet:['kb|db'],
   pm_una_pierna:['db|kb'],step_up:['bench|cajon','db'],puente_uni:[],elev_piernas:['pullbar'],dead_bug:[],plancha_lat:[],plancha:[],flexiones:[],
   swing:['kb'],zancada:['db'],escaladores:[],burpee_ns:[],toques:[],bici:['bike'],sentadilla_libre:[],gemelos_bw:[],
   remo_mesa:[],remo_toalla:[],flex_pica:[],flex_diamante:[],fondos_silla:[],zancada_bw:[],bulgara_bw:[],pm_bw:[],yt_suelo:[],curl_toalla:[],
@@ -223,7 +223,8 @@ const NEEDS={
 
 /* ---------- Equipo de casa ---------- */
 const EQUIP_HOME=[
-  {g:'Barras y discos',items:[['barra_olimpica','Barra olímpica','Discos de 50 mm'],['barra_z','Barra Z',''],['barra_recta','Barra recta','Discos de 25 mm']]},
+  {g:'Barras y discos',items:[['barra_olimpica','Barra olímpica','Larga, discos de 50 mm'],['barra_recta50','Barra recta corta de 50 mm','No es la olímpica; discos de 50 mm'],['barra_recta','Barra recta corta de 25 mm','Discos normales de 25 mm'],
+    ['barra_z50','Barra Z de 50 mm','Discos de 50 mm'],['barra_z','Barra Z de 25 mm','Discos normales de 25 mm'],['barra_francesa','Barra francesa de 50 mm','Para curl y press francés'],['barra_hex','Barra hexagonal','Para peso muerto (estilo sentadilla)']]},
   {g:'Pesos libres',items:[['mancuernas','Mancuernas','Indica los pesos y cuántas tienes'],['pesas_rusas','Pesas rusas','']]},
   {g:'Bancos y soportes',items:[['banco','Banco plano',''],['banco_inclinable','Banco inclinable',''],['rack','Rack o soportes con topes','Para sentadilla y press con barra'],['barra_dominadas','Barra de dominadas',''],['cajon','Cajón o step','']]},
   {g:'Accesorios',items:[['rueda','Rueda abdominal',''],['polea','Polea o multiestación',''],['mat','Mat o esterilla','']]},
@@ -238,9 +239,9 @@ const EQUIP_GYM=[
 ];
 /* Cómo se cumple cada requisito según el lugar */
 const TOKEN_MAP={
-  casa:{bb:['barra_olimpica','barra_recta'],ez:['barra_z'],rack:['rack'],bench:['banco','banco_inclinable'],incline:['banco_inclinable'],db:['mancuernas'],kb:['pesas_rusas'],
+  casa:{bb:['barra_olimpica','barra_recta','barra_recta50'],ez:['barra_z','barra_z50','barra_francesa'],hex:['barra_hex'],rack:['rack'],bench:['banco','banco_inclinable'],incline:['banco_inclinable'],db:['mancuernas'],kb:['pesas_rusas'],
     pullbar:['barra_dominadas'],wheel:['rueda'],bike:['bici'],cinta:['cinta'],cable:['polea'],cajon:['cajon']},
-  gym:{bb:['barras'],ez:['barras'],rack:['rack_g','smith'],bench:['bancos'],incline:['bancos'],db:['mancuernas_g'],kb:['pesas_rusas_g'],pullbar:['dominadas_g'],
+  gym:{bb:['barras'],ez:['barras'],hex:['barras'],rack:['rack_g','smith'],bench:['bancos'],incline:['bancos'],db:['mancuernas_g'],kb:['pesas_rusas_g'],pullbar:['dominadas_g'],
     wheel:['rueda_g'],bike:['bici_g'],cinta:['cinta_g'],cable:['poleas'],cajon:['bancos']},
 };
 
