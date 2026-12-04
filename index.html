@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-03o">
+<link rel="manifest" href="manifest.json?v=2026-12-04a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-03o">
-<link rel="stylesheet" href="pin.css?v=2026-12-03o">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-03o">
+<meta name="statup-build" content="2026-12-04a">
+<link rel="stylesheet" href="pin.css?v=2026-12-04a">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04a">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -720,16 +720,16 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
 @media (max-width:360px){.top .brand small{white-space:normal;line-height:1.25}}
 
 /* ilustraciones de ejercicios: alterna inicio y final con un fundido suave */
-.artanim{position:relative;display:block;width:100%;height:100%;overflow:hidden;border-radius:10px;background:#0B1224}
-.artanim img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.artanim{position:relative;display:block;width:100%;height:100%;overflow:hidden;border-radius:10px;background:#1A120C}
+.artanim img,.artanim video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block}
 .artanim img.b{opacity:0}
-.artanim.vid picture{position:absolute;inset:0}
 @media (prefers-reduced-motion: no-preference){.artanim img.b{animation:artflip 2.8s ease-in-out infinite}}
 @keyframes artflip{0%,30%{opacity:0}45%,80%{opacity:1}95%,100%{opacity:0}}
 .thumb:has(.artanim){width:96px;height:96px}
 .tthumb:has(.artanim){width:64px;height:64px}
-.excard .v:has(.artanim){aspect-ratio:1/1}
-.bigviz.isart{aspect-ratio:1/1;max-height:min(70vh,520px);margin:0 auto;width:100%}
+.excard .v:has(.artanim){aspect-ratio:16/9}
+.itimer .anim:has(.artanim){width:176px;height:99px}
+.bigviz.isart{aspect-ratio:16/9;max-height:min(70vh,520px);margin:0 auto;width:100%}
 
 .wex{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.wex:first-of-type{border-top:0}.wex.skip{opacity:.6}.wex .tthumb{flex:none}
 .wsets{list-style:none;margin:6px 0 2px;padding:0;display:grid;gap:3px}.wsets li{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:4px 8px;border-radius:8px;background:var(--sunk)}
@@ -820,7 +820,7 @@ html[data-style="2"] .habit{background:var(--sunk);border-color:var(--line)}
 html[data-style="2"] .bigviz,html[data-style="2"] .thumb,html[data-style="2"] .tthumb,html[data-style="2"] .excard .v{background:radial-gradient(circle at 50% 70%,rgba(255,106,26,.10),#120F0D 70%)}
 html[data-style="2"] .excard{background:var(--surface);border-color:var(--line)}
 html[data-style="2"] .artanim{background:#120F0D}
-html[data-style="2"] .artanim img{filter:sepia(.35) saturate(.9) brightness(.95)}
+html[data-style="2"] .artanim img,html[data-style="2"] .artanim video{filter:sepia(.35) saturate(.9) brightness(.95)}
 html[data-style="2"] .toast{background:var(--ink);color:#141210;border:0;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 html[data-style="2"] .itimer{background:var(--sunk);color:var(--ink);border:1px solid var(--line)}
 html[data-style="2"] #restbar{background:#1B1815;color:var(--ink);border-top:1px solid var(--fire)}
@@ -1063,16 +1063,16 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-03o"></script>
+<script src="config.js?v=2026-12-04a"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-03o"></script>
-<script src="js/catalog.js?v=2026-12-03o"></script>
-<script src="js/figure3d.js?v=2026-12-03o"></script>
-<script src="js/system.js?v=2026-12-03o"></script>
-<script src="js/fx.js?v=2026-12-03o"></script>
-<script src="js/art.js?v=2026-12-03o"></script>
-<script src="js/social.js?v=2026-12-03o"></script>
-<script src="js/guild.js?v=2026-12-03o"></script>
+<script src="pin.js?v=2026-12-04a"></script>
+<script src="js/catalog.js?v=2026-12-04a"></script>
+<script src="js/figure3d.js?v=2026-12-04a"></script>
+<script src="js/system.js?v=2026-12-04a"></script>
+<script src="js/fx.js?v=2026-12-04a"></script>
+<script src="js/art.js?v=2026-12-04a"></script>
+<script src="js/social.js?v=2026-12-04a"></script>
+<script src="js/guild.js?v=2026-12-04a"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1106,9 +1106,12 @@ const weekAnchor=()=>{const st=S.profile.start;return st?addDays(st,-dowIdx(st))
    ========================================================= */
 const hasArt=id=>typeof ART!=='undefined'&&ART.has(id);
 /* Ejercicios con animación de video (art/vid/<id>.webp, bucle de una repetición) */
-const ART_VID=new Set(['bench','lat_pulldown','leg_press','squat','deadlift','ohp','cable_row','curl_bb','bench_db','incline_db','incline_bb','row_bb','rdl','hipthrust','skull','lateral','bulgarian','lunge','hammer','overhead_ext','revfly']);
-const artHTML=id=>ART_VID.has(id)?`<span class="artanim vid"><picture><source media="(prefers-reduced-motion: reduce)" srcset="art/${id}_a.webp?v=4"><img src="art/vid/${id}.webp?v=2" alt="" loading="lazy" decoding="async"></picture></span>`
-  :`<span class="artanim"><img src="art/${id}_a.webp?v=2" alt="" loading="lazy" decoding="async"><img class="b" src="art/${id}_b.webp?v=2" alt="" loading="lazy" decoding="async"></span>`;
+const ART_VID=new Set(['bench','bench_db','bulgarian','calf','curl_bb','deadlift','goblet','hammer','hipthrust','incline_bb','incline_db','lat_pulldown','lateral','negative','ohp','overhead_ext','pullup','pushup','rdl','revfly','row_bb','row_db','skull','squat','stepup']);
+const ART_V='5';
+const RMOTION=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const artHTML=id=>ART_VID.has(id)&&!RMOTION?`<span class="artanim vid"><video src="art/vid/${id}.mp4?v=${ART_V}" poster="art/${id}_a.webp?v=${ART_V}" autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video></span>`
+  :ART_VID.has(id)?`<span class="artanim"><img src="art/${id}_a.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"></span>`
+  :`<span class="artanim"><img src="art/${id}_a.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"><img class="b" src="art/${id}_b.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"></span>`;
 const animSvg=(id,view)=>hasArt(id)&&(!view||view==='art')?artHTML(id):FIG.svg(id,view&&view!=='art'?view:(id==='sideplank'?'f':'q'));
 const mountAnims=root=>FIG.mount(root||document);
 const VIEW_NAMES=[['q','3/4'],['s','Lado'],['f','Frente'],['b','Espalda']];
@@ -1821,7 +1824,7 @@ function s2Top(t,w,W){const m=me();const tot=BL()*7,dn=Math.min(tot,Math.max(1,(
   return `<div class="s2chips"><span class="s2c fire" title="Racha">${FX.icon('flame')}${m.streak.cur}</span><span class="s2c rank" title="Rango y nivel">${m.rank.r} · NV ${m.level}</span><span class="s2c gold" title="Oro">${FX.icon('coin')}${goldOf(m).toLocaleString('es')}</span><a class="s2sq" href="#estado" aria-label="Ver tu estado">${FX.icon('star')}</a></div>
   <div class="s2-day"><h1>DÍA ${dn}<small>/${tot}</small></h1><p>Bloque ${BLK().n} · Semana ${w} de ${BL()} · <b>${esc(phaseLabel(W))}</b></p><div class="prog"><i style="width:${Math.round(dn/tot*100)}%"></i></div></div>`;}
 function qcard(o){const tag=o.act?'button':'div';
-  return `<${tag} class="q${o.done?' done':''}${o.main?' main':''}"${o.id?` id="${o.id}"`:''} ${o.act||''}>${o.art?`<span class="qbg" style="background-image:url(art/${o.art}_a.webp?v=${ART_VID.has(o.art)?4:2})"></span>`:`<span class="qbg qico">${FX.icon(o.icon||'bolt')}</span>`}<span class="qst">${o.chip}</span><span class="qtx"><b class="qh">${esc(o.title)}</b><small>${esc(o.sub||'')}</small>${o.prog!=null&&!o.done?`<span class="qbar"><i style="width:${Math.round(o.prog*100)}%"></i></span>`:''}</span><span class="qchk" aria-label="${o.done?'Hecha':'Pendiente'}">${o.done?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</span></${tag}>`;}
+  return `<${tag} class="q${o.done?' done':''}${o.main?' main':''}"${o.id?` id="${o.id}"`:''} ${o.act||''}>${o.art?`<span class="qbg" style="background-image:url(art/${o.art}_a.webp?v=${ART_V})"></span>`:`<span class="qbg qico">${FX.icon(o.icon||'bolt')}</span>`}<span class="qst">${o.chip}</span><span class="qtx"><b class="qh">${esc(o.title)}</b><small>${esc(o.sub||'')}</small>${o.prog!=null&&!o.done?`<span class="qbar"><i style="width:${Math.round(o.prog*100)}%"></i></span>`:''}</span><span class="qchk" aria-label="${o.done?'Hecha':'Pendiente'}">${o.done?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</span></${tag}>`;}
 function s2Quests(t,type,P,already,W){
   const dm=SYS.dailyMissions(S,t,SCTX);const m=me();const sl=P.items?slotsFor(type):[];
   const arts=sl.map(it=>EX[it.exId]&&EX[it.exId].anim).filter(hasArt);
@@ -1867,7 +1870,7 @@ function renderHoy(){
     if(isS2())html=s2Top(t,w,W)+s2Quests(t,type,P,already,W)+renderHero(true)+html;
     if(!isS2()){
     const artId=isS2()&&P.items?(slotsFor(type).map(it=>EX[it.exId]&&EX[it.exId].anim).find(hasArt)||null):null;
-    html+=`<section class="card today-card stack${artId?' hasart':''}">${artId?`<span class="tc-art" aria-hidden="true" style="background-image:url(art/${artId}_a.webp?v=${ART_VID.has(artId)?4:2})"></span>`:''}<div><span class="lbl">Misión principal · ${DIAS_L[dowIdx(t)]} ${fmtDate(t)}</span><h1>${esc(P.n)}</h1><p class="muted">${esc(P.sub)}</p></div>`;
+    html+=`<section class="card today-card stack${artId?' hasart':''}">${artId?`<span class="tc-art" aria-hidden="true" style="background-image:url(art/${artId}_a.webp?v=${ART_V})"></span>`:''}<div><span class="lbl">Misión principal · ${DIAS_L[dowIdx(t)]} ${fmtDate(t)}</span><h1>${esc(P.n)}</h1><p class="muted">${esc(P.sub)}</p></div>`;
     if(!P.rest&&!already)html+=`<div class="row between" style="gap:8px;flex-wrap:wrap"><small class="muted">¿Dónde entrenas hoy?</small><div class="seg">${['casa','gym'].map(v=>`<button data-act="day-where" data-d="${t}" data-v="${v}" aria-pressed="${whereOn(t)===v}">${v==='gym'?'Gimnasio':'Casa'}</button>`).join('')}</div></div>`;
     if(P.items){const sl=slotsFor(type);html+=`<p class="small muted">≈ ${sessionMinutes(type)} min · ${where()==='gym'?'Gimnasio':'Casa'}</p><ul class="exlist">${sl.map(it=>presRow(type,it,w)).join('')}</ul><button class="btn sm" data-act="preview" data-type="${type}" style="background:transparent;color:inherit;align-self:flex-start">Ver ejercicios y cambiar</button>`;
       if(S.progress.fatigue>0&&!W.dl)html+=`<p class="small muted">Recuperación activa: los accesorios llevan 1 serie menos tras una sesión muy dura.</p>`;}
