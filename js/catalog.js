@@ -125,8 +125,8 @@ const EX={
 
 /* ---------- Ejercicios nuevos (gimnasio y sin material) ---------- */
 Object.assign(EX,{
-  sentadilla_libre:{n:'Sentadilla sin peso',kind:'bw',start:0,anim:'goblet',m:'Cuádriceps, glúteo',harder:'goblet con peso o tempo 3-1-1',
-    cues:['Pies al ancho de los hombros.','Brazos al frente para equilibrar.','Baja hasta muslos paralelos.','Sube empujando con todo el pie.'],err:['Rodillas hacia dentro.','Levantar los talones.'],yt:'sentadilla sin peso técnica',alts:[]},
+  sentadilla_libre:{n:'Sentadilla goblet con pesa rusa',kind:'bw',lastre:'kb',start:0,anim:'goblet',m:'Cuádriceps, glúteo, core',harder:'pesa rusa más pesada o tempo 3-1-1',
+    cues:['Pesa rusa pegada al pecho, codos hacia abajo.','Pies algo más anchos que los hombros.','Baja hasta muslos paralelos con el pecho alto.','Sube empujando con todo el pie.','Sin pesa rusa: brazos al frente.'],err:['Rodillas hacia dentro.','Levantar los talones.','Separar la pesa del pecho.'],yt:'sentadilla goblet pesa rusa técnica',alts:['goblet']},
   gemelos_bw:{n:'Gemelos sin peso',kind:'bw',start:0,anim:'calf',m:'Gemelos, sóleo',harder:'a una pierna',
     cues:['Apoya la punta en un escalón.','Sube lento y pausa arriba.','Baja hasta estirar.','Pasa a una pierna cuando sea fácil.'],err:['Rebotar.'],yt:'elevacion de gemelos sin peso',alts:[]},
   prensa:{n:'Prensa de piernas 45°',kind:'maq',start:60,anim:'leg_press',m:'Cuádriceps, glúteo',
