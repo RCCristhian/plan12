@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-04g">
+<link rel="manifest" href="manifest.json?v=2026-12-04h">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-04g">
-<link rel="stylesheet" href="pin.css?v=2026-12-04g">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04g">
+<meta name="statup-build" content="2026-12-04h">
+<link rel="stylesheet" href="pin.css?v=2026-12-04h">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04h">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -619,6 +619,8 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
 .rf-ex{display:block;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .rf-ex .v{position:absolute;inset:0;display:block}
 .rf-info{position:absolute;top:8px;right:8px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff}
+.lado{color:var(--ok);font-weight:700}.rf-cap .lado{color:#5CC98A}
+.ladobox{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--ok);background:var(--ok-soft)}.ladobox b{color:var(--ok);font-size:16px;letter-spacing:.02em}.ladobox span{font-size:14px;line-height:1.4}
 .howto{display:flex;flex-direction:column;gap:6px}.howto p{margin:0;font-size:15px;line-height:1.45}.howto ol{margin:0;padding-left:22px;display:grid;gap:4px;font-size:15px;line-height:1.45}
 .rf-cap{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 9px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff}
 .rf-cap .lbl{color:rgba(255,255,255,.75)}
@@ -1082,17 +1084,17 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-04g"></script>
+<script src="config.js?v=2026-12-04h"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-04g"></script>
-<script src="js/catalog.js?v=2026-12-04g"></script>
-<script src="js/figure3d.js?v=2026-12-04g"></script>
-<script src="js/system.js?v=2026-12-04g"></script>
-<script src="js/fx.js?v=2026-12-04g"></script>
-<script src="js/art.js?v=2026-12-04g"></script>
-<script src="js/howto.js?v=2026-12-04g"></script>
-<script src="js/social.js?v=2026-12-04g"></script>
-<script src="js/guild.js?v=2026-12-04g"></script>
+<script src="pin.js?v=2026-12-04h"></script>
+<script src="js/catalog.js?v=2026-12-04h"></script>
+<script src="js/figure3d.js?v=2026-12-04h"></script>
+<script src="js/system.js?v=2026-12-04h"></script>
+<script src="js/fx.js?v=2026-12-04h"></script>
+<script src="js/art.js?v=2026-12-04h"></script>
+<script src="js/howto.js?v=2026-12-04h"></script>
+<script src="js/social.js?v=2026-12-04h"></script>
+<script src="js/guild.js?v=2026-12-04h"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1476,6 +1478,7 @@ function nearestLoad(id,load){const o=loadOptions(id);return o.reduce((b,x)=>Mat
 function platesFor(total,bar){const c=barCfg(bar);let side=+((total-c.bar)/2).toFixed(2);if(side<0)return null;const out=[];for(const [w,cnt] of [...c.plates].sort((a,b)=>b[0]-a[0])){let k=Math.floor(cnt/2);while(k>0&&side>=w-1e-9){out.push(w);side=+(side-w).toFixed(2);k--;}}return side>.01?null:out;}
 const isLoaded=e=>['bb','db','kb','maq'].includes(e.kind)||(e.kind==='bw'&&e.lastre);
 function fmtLoad(id,load){const e=EX[id];if(e.kind==='maq')return `${fmtNum(load)} kg`;if(e.kind==='bb')return `${fmtNum(load)} kg`;if(e.kind==='db')return `${fmtNum(load)} kg${e.uni?'':' c/u'}`;if(e.kind==='kb')return `${fmtNum(load)} kg`;if(e.kind==='bw')return load>0?`+${fmtNum(load)} kg`:'Peso corporal';return '';}
+function fmtTargetH(id,t){const x=fmtTarget(id,t);return x.includes('/lado')?`<span>${x.replace('/lado','<span class="lado">/lado</span>')}</span>`:x;}
 function fmtTarget(id,t){const e=EX[id];if(e.kind==='time')return `${t} s${e.uni?'/lado':''}`;return `${t} reps${e.uni?'/lado':''}`;}
 function slotsFor(type){return ((PLAN[type]&&PLAN[type].items)||[]).map((it,i)=>{const sw=S.progress.swaps[type+':'+it.slot];return Object.assign({},it,{i,exId:sw&&canDo(sw)?sw:it.ex});});}
 function slotOptions(type,slot){const it=(PLAN[type].items||[]).find(x=>x.slot===slot);return it?[it.ex,...it.alts]:[];}
@@ -1630,7 +1633,7 @@ function startRest(sec,label,sub,ctx){
 }
 function restNextHTML(){const c=REST.ctx,d=S.draft;if(!c||!c.next||!d||!d.items)return `<p class="muted">${esc(REST.sub||'Respira y prepara la siguiente serie')}</p>`;
   const [i,j]=c.next,it=d.items[i],e=EX[it.exId],st=it.sets[j];const ws=workSets(it);const n=st.warm?null:ws.indexOf(st)+1;
-  return `<div class="rf-next"><button class="rf-ex" data-act="tech" data-id="${it.exId}" aria-label="Ver cómo se hace ${esc(e.n)}"><span class="v">${animSvg(e.anim)}</span><div class="rf-cap"><span class="lbl">${it.ss?`⇄ Superserie ${it.ss} · `:''}Siguiente</span><b>${esc(e.n)}</b><small>${st.warm?'Serie de aproximación':`Serie ${n} de ${ws.length}`} · objetivo ${fmtTarget(it.exId,st.warm?st.target:it.presc.target)}</small></div><span class="rf-info" aria-hidden="true">ⓘ Cómo se hace</span></button>
+  return `<div class="rf-next"><button class="rf-ex" data-act="tech" data-id="${it.exId}" aria-label="Ver cómo se hace ${esc(e.n)}"><span class="v">${animSvg(e.anim)}</span><div class="rf-cap"><span class="lbl">${it.ss?`⇄ Superserie ${it.ss} · `:''}Siguiente</span><b>${esc(e.n)}</b><small>${st.warm?'Serie de aproximación':`Serie ${n} de ${ws.length}`} · objetivo ${fmtTargetH(it.exId,st.warm?st.target:it.presc.target)}</small></div><span class="rf-info" aria-hidden="true">ⓘ Cómo se hace</span></button>
   <div class="rf-in">${isLoaded(e)?`<label><span>${e.kind==='bw'?'+kg':'kg'}</span><input type="number" inputmode="decimal" step="0.5" data-k="load" data-i="${i}" data-j="${j}" data-rf="1" value="${st.load}"></label>`:''}<label><span>${e.kind==='time'?'seg':'reps'}</span><input type="number" inputmode="numeric" data-k="reps" data-i="${i}" data-j="${j}" data-rf="1" value="${st.reps}" placeholder="${st.warm?st.target:it.presc.target}"></label></div><button class="btn primary block rf-done" data-act="set-done" data-i="${i}" data-j="${j}" data-rf="1">✓ Serie hecha${nextSet(d.items.map((x,a)=>a===i?Object.assign({},x,{sets:x.sets.map((y,c)=>c===j?Object.assign({},y,{done:true}):y)}):x))?' · descansar':' · terminar'}</button></div>`;}
 function showRest(){const rb=$('#restbar'),fs=$('#restfs');{const sb=fs.querySelector('.sndbtn');if(sb){sb.innerHTML=S.profile.sound?ICO_SND:ICO_MUTE;sb.setAttribute('aria-pressed',String(!S.profile.sound));}}if(!REST.on){rb.hidden=true;fs.hidden=true;document.body.classList.remove('rbon');return;}
   $('#rbLabel').textContent=REST.label;$('#rbSub').textContent=REST.sub||`Toca para verlo en grande`;
@@ -1929,7 +1932,7 @@ function renderTomorrow0(t){
   const ty=typeOn(d);if(!ty||ty==='REST')return '';const P=PLAN[ty];const w2=Math.max(1,Math.min(BL(),weekOf(d)||1));
   const when=k===0?'Mañana':`${DIAS_L[dowIdx(d)][0].toUpperCase()+DIAS_L[dowIdx(d)].slice(1)} ${fmtDate(d)}`;
   let body='';
-  if(P.items)body=`<ul class="tlist">${slotsFor(ty).map(it=>{const e=EX[it.exId];const p=prescribe(it,w2);return `<li><span class="tthumb">${animSvg(e.anim)}</span><span class="tn"><b>${esc(e.n)}</b><small>${p.sets} × ${fmtTarget(it.exId,p.target)}${isLoaded(e)&&(e.kind!=='bw'||p.load>0)?' · '+fmtLoad(it.exId,p.load):''}</small></span><button class="btn sm" data-act="slot-swap" data-type="${ty}" data-slot="${it.slot}">Cambiar</button></li>`;}).join('')}</ul>`;
+  if(P.items)body=`<ul class="tlist">${slotsFor(ty).map(it=>{const e=EX[it.exId];const p=prescribe(it,w2);return `<li><span class="tthumb">${animSvg(e.anim)}</span><span class="tn"><b>${esc(e.n)}</b><small>${p.sets} × ${fmtTargetH(it.exId,p.target)}${isLoaded(e)&&(e.kind!=='bw'||p.load>0)?' · '+fmtLoad(it.exId,p.load):''}</small></span><button class="btn sm" data-act="slot-swap" data-type="${ty}" data-slot="${it.slot}">Cambiar</button></li>`;}).join('')}</ul>`;
   else if(P.cond){const c=condPlan(wk(w2));body=`<p class="small">${esc(c.n)}: ${esc(c.desc)}</p>`;}
   else if(P.cardio){const z=z2Plan(wk(w2));body=`<p class="small">${z.min} min de ${esc(EX[z.ex].n.toLowerCase())} en Zona 2 (${hrZone().txt}) y movilidad.</p>`;}
   return `<section class="card stack"><div class="row between"><div><span class="lbl">${when} · prepárate</span><h3>${esc(P.n)}</h3><p class="small muted">${esc(P.sub)}${P.items?` · ≈ ${sessionMinutes(ty)} min`:''}</p></div></div>${body}${P.items?'<p class="small muted">Si sabes que falta una máquina o equipo, cámbialo ahora.</p>':''}</section>`;
@@ -2277,7 +2280,7 @@ function dayModal(d){
       h+=`<div><h2 style="margin:0">${esc(P.n)}</h2><p class="small muted" style="margin:2px 0 0">${esc(P.sub||'')}${sessionMinutes(ty)?` · ≈ ${sessionMinutes(ty)} min`:''}</p></div>
       <div class="stack" style="gap:6px"><span class="lbl">Dónde entrenas este día</span><div class="seg">${['casa','gym'].map(v=>`<button data-act="day-where" data-d="${d}" data-v="${v}" aria-pressed="${whereOn(d)===v}">${v==='gym'?'Gimnasio':'Casa'}</button>`).join('')}</div></div>`;
       const sl=slotsFor(ty);
-      if(sl.length)h+=`<ul class="tlist">${sl.map(it=>{const e=EX[it.exId];const p=prescribe(it,ww);return `<li><button class="tthumb" data-act="ex-detail" data-id="${it.exId}" aria-label="Ver técnica">${animSvg(e.anim)}</button><span class="tn"><b>${esc(e.n)}</b><small>${p.sets} × ${fmtTarget(it.exId,p.target)}${isLoaded(e)&&(e.kind!=='bw'||p.load>0)?' · '+fmtLoad(it.exId,p.load):''}</small></span></li>`;}).join('')}</ul>`;
+      if(sl.length)h+=`<ul class="tlist">${sl.map(it=>{const e=EX[it.exId];const p=prescribe(it,ww);return `<li><button class="tthumb" data-act="ex-detail" data-id="${it.exId}" aria-label="Ver técnica">${animSvg(e.anim)}</button><span class="tn"><b>${esc(e.n)}</b><small>${p.sets} × ${fmtTargetH(it.exId,p.target)}${isLoaded(e)&&(e.kind!=='bw'||p.load>0)?' · '+fmtLoad(it.exId,p.load):''}</small></span></li>`;}).join('')}</ul>`;
       else if(P.cardio)h+=`<p class="small">Cardio suave en zona 2 y movilidad.</p>`;else if(P.cond)h+=`<p class="small">Intervalos y circuito sin impacto (~35 min).</p>`;
     }finally{WHERE_OVR=pv;if(PLANS[where()])PLAN=PLANS[where()];}
     if(d===t)h+=`<button class="btn primary block" data-act="start" data-type="${ty}">Empezar ahora</button>`;
@@ -2537,7 +2540,7 @@ function renderExProg(){
   const metric=isLoaded(e)&&e.kind!=='bw'?'1RM estimado (kg)':e.kind==='time'?'Mejor tiempo (s)':'Mejores repeticiones';
   const st=exState(id);
   return `<section class="card stack"><label class="field"><span>Ejercicio</span><select id="exSel">${ids.map(x=>`<option value="${x}" ${x===id?'selected':''}>${esc(EX[x].n)}</option>`).join('')}</select></label>
-    <div class="grid2"><div class="stat"><b>${isLoaded(e)?fmtLoad(id,st.load):'—'}</b><small>carga actual</small></div><div class="stat"><b>${st.target!=null?fmtTarget(id,st.target):'—'}</b><small>objetivo actual</small></div></div>
+    <div class="grid2"><div class="stat"><b>${isLoaded(e)?fmtLoad(id,st.load):'—'}</b><small>carga actual</small></div><div class="stat"><b>${st.target!=null?fmtTargetH(id,st.target):'—'}</b><small>objetivo actual</small></div></div>
     <h3>${metric}</h3>${lineChart(h.map((p,i)=>({x:i,y:+p.best.toFixed(1)})),{label:metric,dec:isLoaded(e)&&e.kind!=='bw'?0:0})}
     <div class="tscroll"><table class="t"><thead><tr><th>Fecha</th><th>Series</th><th>Resultado</th></tr></thead><tbody>${h.slice().reverse().map(p=>`<tr><td>${fmtDate(p.date)}<br><span class="muted small">S${p.week}</span></td><td>${p.sets.map(x=>`${isLoaded(e)&&(+x.load||e.kind!=='bw')?fmtNum(+x.load)+'×':''}${x.reps}`).join(', ')}</td><td>${p.res?`<span class="chip ${VERDICT[p.res.verdict][1]}">${VERDICT[p.res.verdict][0]}</span>`:''}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
@@ -2558,7 +2561,7 @@ function renderHist(){const l=sessionsList();return `<section class="stack">${l.
 function renderEjercicios(){
   const groups=[...new Set(DOW)].filter(t=>PLAN[t]&&PLAN[t].items).map(t=>[t,PLAN[t].n]);
   const used=new Set();let html=`<p class="muted">Toca un ejercicio para ver la técnica, tus cargas y cambiarlo por una alternativa.</p>`;
-  const card=id=>{const e=EX[id],st=exState(id);return `<button class="excard" data-act="ex-detail" data-id="${id}"><span class="v">${animSvg(e.anim)}</span><b>${esc(e.n)}</b><small>${isLoaded(e)?fmtLoad(id,st.load)+' · ':''}${st.target!=null?fmtTarget(id,st.target):e.kind==='cardio'?'Zona 2 / intervalos':'objetivo al empezar'}</small></button>`;};
+  const card=id=>{const e=EX[id],st=exState(id);return `<button class="excard" data-act="ex-detail" data-id="${id}"><span class="v">${animSvg(e.anim)}</span><b>${esc(e.n)}</b><small>${isLoaded(e)?fmtLoad(id,st.load)+' · ':''}${st.target!=null?fmtTargetH(id,st.target):e.kind==='cardio'?'Zona 2 / intervalos':'objetivo al empezar'}</small></button>`;};
   for(const [k,l] of groups){const ids=slotsFor(k).map(s=>s.exId);ids.forEach(i=>used.add(i));html+=`<section class="stack"><h2>${l}</h2><div class="exgrid">${ids.map(card).join('')}</div></section>`;}
   const rest=Object.keys(EX).filter(i=>!used.has(i)&&canDo(i)),no=Object.keys(EX).filter(i=>!used.has(i)&&!canDo(i));
   html+=`<section class="stack"><h2>Alternativas disponibles</h2><div class="exgrid">${rest.map(card).join('')}</div></section>`;
@@ -2571,6 +2574,7 @@ function exDetailHTML(id,ctx){
   ${(()=>{const dv=hasArt(e.anim)?'art':(e.anim==='sideplank'?'f':'q');let v=UI.figView||dv;if(v==='art'&&!hasArt(e.anim))v=dv;const vs=(hasArt(e.anim)?[['art','Dibujo']]:[]).concat(VIEW_NAMES);
   return `<div class="bigviz ${v==='art'?'isart':''}">${animSvg(e.anim,v)}</div><div class="seg" role="group" aria-label="Vista">${vs.map(([x,l])=>`<button data-act="fig-view" data-v="${x}" aria-pressed="${v===x}">${l}</button>`).join('')}</div>`;})()}
   <p class="small"><b>Músculos:</b> ${esc(e.m)}</p>
+  ${e.uni?`<div class="ladobox"><b>⇆ Por lado</b><span>${e.kind==='time'?'Aguanta el tiempo indicado con un lado y luego repite con el otro.':'Haz todas las repeticiones con un lado y luego repite con el otro.'} El objetivo indicado es para cada lado.</span></div>`:''}
   ${(()=>{const H=typeof HOWTO!=='undefined'&&HOWTO[id];if(!H)return '';return `<div class="howto"><span class="lbl">Cómo se hace</span>
     <p><b>Posición inicial.</b> ${esc(H.pos)}</p>
     <ol>${H.mov.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
@@ -2683,7 +2687,7 @@ function renderStrengthWork(){
     const ssMate=it.ss?d.items.findIndex((x,j)=>j!==i&&x.ss===it.ss):-1;
     html+=`<article class="ex ${allDone?'alldone':''} ${cur&&cur[0]===i?'curex':''} ${it.ss?'ssx':''}" id="ex-${i}"><div class="ex-h"><button class="thumb" data-act="tech" data-id="${it.exId}" aria-label="Ver técnica de ${esc(e.n)}">${animSvg(e.anim)}</button><div style="min-width:0">
       <h3>${esc(e.n)}${it.ss?`<span class="ss-tag">Superserie ${it.ss}</span>`:''}</h3>
-      <div class="presc"><span class="chip acc">${p.sets} × ${fmtTarget(it.exId,p.target)}</span>${isLoaded(e)&&(e.kind!=='bw'||p.load>0)?`<span class="chip">${fmtLoad(it.exId,p.load)}</span>`:''}<span class="chip">Rango ${p.min}–${p.max}</span><span class="chip">Tempo ${esc(p.tempo)}</span><span class="chip ${p.restPref?'acc':''}">Descanso ${fmtSec(p.rest)}${p.restPref?' · tuyo':''}</span>${p.setsPref?`<span class="chip acc">${p.setsPref>0?'+':''}${p.setsPref} serie${Math.abs(p.setsPref)>1?'s':''} · tuyo</span>`:''}</div>
+      <div class="presc"><span class="chip acc">${p.sets} × ${fmtTargetH(it.exId,p.target)}</span>${isLoaded(e)&&(e.kind!=='bw'||p.load>0)?`<span class="chip">${fmtLoad(it.exId,p.load)}</span>`:''}<span class="chip">Rango ${p.min}–${p.max}</span><span class="chip">Tempo ${esc(p.tempo)}</span><span class="chip ${p.restPref?'acc':''}">Descanso ${fmtSec(p.rest)}${p.restPref?' · tuyo':''}</span>${p.setsPref?`<span class="chip acc">${p.setsPref>0?'+':''}${p.setsPref} serie${Math.abs(p.setsPref)>1?'s':''} · tuyo</span>`:''}</div>
       ${e.kind==='bb'?`<div class="platesline">${platesTxt(p.load,barOf(it.exId))}</div>`:''}
       ${p.bumped?`<div class="platesline" style="color:var(--ok)">Nueva fase: subimos la carga y bajamos las repeticiones.</div>`:''}
     </div></div>
@@ -2727,7 +2731,7 @@ function renderEval(){
     d.items.forEach((it,i)=>{const e=EX[it.exId],p=it.presc;const done=it.sets.filter(s=>s.done&&!s.warm);const reps=done.map(s=>s.reps===''?p.target:s.reps);
       const loads=[...new Set(done.map(s=>+s.load))];const fb=ev.fb[i]||0;
       html+=`<div class="evrow"><div class="row between"><b>${esc(e.n)}</b><span class="small muted">${done.length}/${p.sets} series</span></div>
-      <p class="small">${done.length?`${isLoaded(e)&&(e.kind!=='bw'||loads.some(x=>x>0))?loads.map(x=>fmtLoad(it.exId,x)).join(' / ')+' · ':''}${reps.join(', ')} de ${fmtTarget(it.exId,p.target)}${isLoaded(e)&&e.kind!=='bw'?` · recomendado ${fmtLoad(it.exId,p.load)}`:''}`:'Sin series marcadas'}</p>
+      <p class="small">${done.length?`${isLoaded(e)&&(e.kind!=='bw'||loads.some(x=>x>0))?loads.map(x=>fmtLoad(it.exId,x)).join(' / ')+' · ':''}${reps.join(', ')} de ${fmtTargetH(it.exId,p.target)}${isLoaded(e)&&e.kind!=='bw'?` · recomendado ${fmtLoad(it.exId,p.load)}`:''}`:'Sin series marcadas'}</p>
       <div class="seg"><button data-act="fb" data-i="${i}" data-v="-1" aria-pressed="${fb===-1}">Fácil</button><button data-act="fb" data-i="${i}" data-v="0" aria-pressed="${fb===0&&ev.fb[i]!=null}">Justo</button><button data-act="fb" data-i="${i}" data-v="1" aria-pressed="${fb===1}">Duro</button>
       <button class="tag-hard" data-act="hardest" data-i="${i}" aria-pressed="${ev.hardest===i}">El más duro</button><button class="tag-easy" data-act="easiest" data-i="${i}" aria-pressed="${ev.easiest===i}">El más fácil</button></div></div>`;});
     html+=`</section>`;
@@ -2753,7 +2757,7 @@ function sessionDetail0(s,fresh){
   if(s.items&&s.items.length){
     h+=`<section class="card"><h3 style="margin-bottom:6px">${fresh?'Próxima sesión':'Ajustes que generó'}</h3>`;
     s.items.forEach((it,i)=>{const r=it.res;if(!r)return;const e=EX[it.exId];const v=VERDICT[r.verdict];
-      const ch=r.verdict==='skip'?'—':`${isLoaded(e)&&(e.kind!=='bw'||r.after.load>0||r.before.load>0)?`${fmtLoad(it.exId,r.before.load)} → ${fmtLoad(it.exId,r.after.load)}<br>`:''}${fmtTarget(it.exId,r.before.target)} → ${fmtTarget(it.exId,r.after.target)}`;
+      const ch=r.verdict==='skip'?'—':`${isLoaded(e)&&(e.kind!=='bw'||r.after.load>0||r.before.load>0)?`${fmtLoad(it.exId,r.before.load)} → ${fmtLoad(it.exId,r.after.load)}<br>`:''}${fmtTargetH(it.exId,r.before.target)} → ${fmtTargetH(it.exId,r.after.target)}`;
       h+=`<div class="result"><div><b>${esc(e.n)}</b> <span class="chip ${v[1]}">${v[0]}</span>${s.hardest===i?' <span class="chip bad">El más duro</span>':''}${s.easiest===i?' <span class="chip ok">El más fácil</span>':''}<div class="small muted">${it.sets.filter(x=>x.done).map(x=>`${isLoaded(e)&&(e.kind!=='bw'||+x.load>0)?fmtNum(+x.load)+'×':''}${x.reps}`).join(', ')||'sin series'}</div></div><div class="ch">${ch}</div><div class="msg">${esc(r.msg)}${r.notes&&r.notes.length?' '+esc(r.notes.join(' ')):''}</div></div>`;});
     h+=`</section>`;
   }
@@ -2782,7 +2786,7 @@ function renderModal(){
   else if(M.kind==='preview'){const P=PLAN[M.type];const w2=Math.max(1,Math.min(BL(),weekOf(todayStr())||1));
     c=`<div class="row between"><div><span class="lbl">Vista previa</span><h2>${esc(P.n)}</h2><p class="small muted">${esc(P.sub)} · ≈ ${sessionMinutes(M.type)} min</p></div><button class="btn sm" data-act="modal-close">Cerrar</button></div>
     ${(()=>{const td=todayStr();const isT=M.type===typeOn(td)&&!Object.values(S.sessions).find(x=>x.date===td&&x.type===M.type);return isT?`<div class="row between" style="gap:8px;flex-wrap:wrap"><small class="muted">¿Dónde entrenas hoy?</small><div class="seg">${['casa','gym'].map(v=>`<button data-act="day-where" data-d="${td}" data-v="${v}" aria-pressed="${whereOn(td)===v}">${v==='gym'?'Gimnasio':'Casa'}</button>`).join('')}</div></div>`:'';})()}
-    <ul class="tlist">${slotsFor(M.type).map(it=>{const e=EX[it.exId];const p=prescribe(it,w2);return `<li><button class="tthumb" data-act="ex-detail" data-id="${it.exId}" aria-label="Ver técnica">${animSvg(e.anim)}</button><span class="tn"><b>${esc(e.n)}</b><small>${esc(SLOTS[it.slot].n)} · ${p.sets} × ${fmtTarget(it.exId,p.target)}${isLoaded(e)&&(e.kind!=='bw'||p.load>0)?' · '+fmtLoad(it.exId,p.load):''}</small></span><button class="btn sm" data-act="slot-swap" data-type="${M.type}" data-slot="${it.slot}">Cambiar</button></li>`;}).join('')}</ul>
+    <ul class="tlist">${slotsFor(M.type).map(it=>{const e=EX[it.exId];const p=prescribe(it,w2);return `<li><button class="tthumb" data-act="ex-detail" data-id="${it.exId}" aria-label="Ver técnica">${animSvg(e.anim)}</button><span class="tn"><b>${esc(e.n)}</b><small>${esc(SLOTS[it.slot].n)} · ${p.sets} × ${fmtTargetH(it.exId,p.target)}${isLoaded(e)&&(e.kind!=='bw'||p.load>0)?' · '+fmtLoad(it.exId,p.load):''}</small></span><button class="btn sm" data-act="slot-swap" data-type="${M.type}" data-slot="${it.slot}">Cambiar</button></li>`;}).join('')}</ul>
     <button class="btn primary" data-act="start" data-type="${M.type}">Empezar esta sesión ahora</button>`;}
   else if(M.kind==='slotswap'){const P=PLAN[M.type];const cur=slotsFor(M.type).find(x=>x.slot===M.slot);const opts=slotOptions(M.type,M.slot);
     c=`<div class="row between"><div><span class="lbl">${esc(P.n)} · ${esc(SLOTS[M.slot].n)}</span><h2>Elige el ejercicio</h2></div><button class="btn sm" data-act="modal-close">Cerrar</button></div>
