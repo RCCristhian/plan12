@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-04d">
+<link rel="manifest" href="manifest.json?v=2026-12-04e">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-04d">
-<link rel="stylesheet" href="pin.css?v=2026-12-04d">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04d">
+<meta name="statup-build" content="2026-12-04e">
+<link rel="stylesheet" href="pin.css?v=2026-12-04e">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04e">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -739,6 +739,9 @@ body.rbon #sessScroll,body.rbon #app{padding-bottom:calc(var(--rbh,72px) + 12px)
 .thumb:has(.artanim){width:96px;height:96px}
 .tthumb:has(.artanim){width:64px;height:64px}
 .excard .v:has(.artanim){aspect-ratio:16/9}
+.ex-h:has(>.thumb .artanim){grid-template-columns:1fr;gap:10px}
+.ex-h>.thumb:has(.artanim){width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;overflow:hidden}
+.ex-h>.thumb .artanim{border-radius:12px}
 .itimer .anim:has(.artanim){width:176px;height:99px}
 .bigviz.isart{aspect-ratio:16/9;max-height:min(70vh,520px);margin:0 auto;width:100%}
 
@@ -1074,16 +1077,16 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-04d"></script>
+<script src="config.js?v=2026-12-04e"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-04d"></script>
-<script src="js/catalog.js?v=2026-12-04d"></script>
-<script src="js/figure3d.js?v=2026-12-04d"></script>
-<script src="js/system.js?v=2026-12-04d"></script>
-<script src="js/fx.js?v=2026-12-04d"></script>
-<script src="js/art.js?v=2026-12-04d"></script>
-<script src="js/social.js?v=2026-12-04d"></script>
-<script src="js/guild.js?v=2026-12-04d"></script>
+<script src="pin.js?v=2026-12-04e"></script>
+<script src="js/catalog.js?v=2026-12-04e"></script>
+<script src="js/figure3d.js?v=2026-12-04e"></script>
+<script src="js/system.js?v=2026-12-04e"></script>
+<script src="js/fx.js?v=2026-12-04e"></script>
+<script src="js/art.js?v=2026-12-04e"></script>
+<script src="js/social.js?v=2026-12-04e"></script>
+<script src="js/guild.js?v=2026-12-04e"></script>
 <script>
 "use strict";
 /* =========================================================
