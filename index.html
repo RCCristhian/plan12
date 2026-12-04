@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-04p">
+<link rel="manifest" href="manifest.json?v=2026-12-04q">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-04p">
-<link rel="stylesheet" href="pin.css?v=2026-12-04p">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04p">
+<meta name="statup-build" content="2026-12-04q">
+<link rel="stylesheet" href="pin.css?v=2026-12-04q">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04q">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1093,17 +1093,17 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-04p"></script>
+<script src="config.js?v=2026-12-04q"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-04p"></script>
-<script src="js/catalog.js?v=2026-12-04p"></script>
-<script src="js/figure3d.js?v=2026-12-04p"></script>
-<script src="js/system.js?v=2026-12-04p"></script>
-<script src="js/fx.js?v=2026-12-04p"></script>
-<script src="js/art.js?v=2026-12-04p"></script>
-<script src="js/howto.js?v=2026-12-04p"></script>
-<script src="js/social.js?v=2026-12-04p"></script>
-<script src="js/guild.js?v=2026-12-04p"></script>
+<script src="pin.js?v=2026-12-04q"></script>
+<script src="js/catalog.js?v=2026-12-04q"></script>
+<script src="js/figure3d.js?v=2026-12-04q"></script>
+<script src="js/system.js?v=2026-12-04q"></script>
+<script src="js/fx.js?v=2026-12-04q"></script>
+<script src="js/art.js?v=2026-12-04q"></script>
+<script src="js/howto.js?v=2026-12-04q"></script>
+<script src="js/social.js?v=2026-12-04q"></script>
+<script src="js/guild.js?v=2026-12-04q"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1873,7 +1873,7 @@ function qcard(o){const tag=o.act?'button':'div';
   return `<${tag} class="q${o.done?' done':''}${o.main?' main':''}"${o.id?` id="${o.id}"`:''} ${o.act||''}>${o.art?`<span class="qbg" style="background-image:url(art/${o.art}_a.webp?v=${ART_V})"></span>`:`<span class="qbg qico">${FX.icon(o.icon||'bolt')}</span>`}<span class="qst">${o.chip}</span><span class="qtx"><b class="qh">${esc(o.title)}</b><small>${esc(o.sub||'')}</small>${o.prog!=null&&!o.done?`<span class="qbar"><i style="width:${Math.round(o.prog*100)}%"></i></span>`:''}</span><span class="qchk" aria-label="${o.done?'Hecha':'Pendiente'}">${o.done?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</span></${tag}>`;}
 function qwinHTML(t,m){const c=(S.sys&&S.sys.claims&&S.sys.claims[t])||{};const xp=Object.values(c).reduce((a,x)=>a+(+x||0),0);
   return `<div class="qwin" role="status"><span class="qw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
-  <span class="qw-tx"><b>¡Misiones de hoy completadas!</b><small>Buen trabajo, cazador${xp?` · +${xp} XP hoy`:''}${m.streak.cur?` · racha ${m.streak.cur} ${m.streak.cur===1?'día':'días'}`:''}</small></span></div>`;}
+  <span class="qw-tx"><b>¡Misiones de hoy completadas!</b><small>Buen trabajo, cazador${xp?` · +${xp} XP hoy`:''}</small></span></div>`;}
 function s2Quests(t,type,P,already,W){
   const dm=SYS.dailyMissions(S,t,SCTX);const m=me();const sl=P.items?slotsFor(type):[];
   const arts=sl.map(it=>EX[it.exId]&&EX[it.exId].anim).filter(hasArt);
