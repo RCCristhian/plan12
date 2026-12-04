@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-04i">
+<link rel="manifest" href="manifest.json?v=2026-12-04j">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-04i">
-<link rel="stylesheet" href="pin.css?v=2026-12-04i">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04i">
+<meta name="statup-build" content="2026-12-04j">
+<link rel="stylesheet" href="pin.css?v=2026-12-04j">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04j">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1086,17 +1086,17 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-04i"></script>
+<script src="config.js?v=2026-12-04j"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-04i"></script>
-<script src="js/catalog.js?v=2026-12-04i"></script>
-<script src="js/figure3d.js?v=2026-12-04i"></script>
-<script src="js/system.js?v=2026-12-04i"></script>
-<script src="js/fx.js?v=2026-12-04i"></script>
-<script src="js/art.js?v=2026-12-04i"></script>
-<script src="js/howto.js?v=2026-12-04i"></script>
-<script src="js/social.js?v=2026-12-04i"></script>
-<script src="js/guild.js?v=2026-12-04i"></script>
+<script src="pin.js?v=2026-12-04j"></script>
+<script src="js/catalog.js?v=2026-12-04j"></script>
+<script src="js/figure3d.js?v=2026-12-04j"></script>
+<script src="js/system.js?v=2026-12-04j"></script>
+<script src="js/fx.js?v=2026-12-04j"></script>
+<script src="js/art.js?v=2026-12-04j"></script>
+<script src="js/howto.js?v=2026-12-04j"></script>
+<script src="js/social.js?v=2026-12-04j"></script>
+<script src="js/guild.js?v=2026-12-04j"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1229,7 +1229,7 @@ function condPlan0(W){
   const ab=W.w%2===1?'A':'B';
   if(W.p===0&&ab==='A')return {key:'P0A',n:'EMOM 15 min',desc:'Cada minuto empieza el ejercicio y descansa lo que sobre. 5 rondas.',blocks:emom(15,A0)};
   if(W.p===0)return {key:'P0B',n:'Intervalos en bici + core',desc:'6 × (1 min fuerte / 2 min suave) y 3 rondas de core.',blocks:[blk(180,'Calentamiento suave','rest','bici'),...intervals(6,60,120,'fuerte (RPE 8)'),...[0,1,2].flatMap(i=>[blk(20,`Ronda ${i+1}: plancha`,'work','plancha'),blk(20,`Ronda ${i+1}: escaladores lentos`,'work','escaladores'),blk(20,'Descanso','rest')]),blk(120,'Vuelta a la calma','rest','bici')]};
-  if(W.p===1&&ab==='A')return {key:'P1A',n:'AMRAP 20 min',desc:'Tantas rondas como puedas: 10 swings · 8 flexiones · 8 zancadas por lado (5 kg) · 6 remos invertidos. Apunta las rondas.',amrap:true,blocks:[blk(1200,'AMRAP: 10 swings · 8 flexiones · 8 zancadas/lado · 6 remos invertidos','work','swing')]};
+  if(W.p===1&&ab==='A')return {key:'P1A',n:'AMRAP 20 min',desc:'Tantas rondas como puedas: 10 swings · 8 flexiones · 8 zancadas por lado (5 kg) · 6 remos invertidos. Apunta las rondas.',amrap:true,blocks:[blk(1200,'AMRAP: 10 swings · 8 flexiones · 8 zancadas x lado · 6 remos invertidos','work','swing')]};
   if(W.p===1)return {key:'P1B',n:'Intervalos en bici + circuito',desc:'8 × (45 s al 90 % / 75 s suave) y 3 rondas de circuito sin impacto.',blocks:[blk(180,'Calentamiento suave','rest','bici'),...intervals(8,45,75,'al 90 %'),...[0,1,2].flatMap(i=>[blk(40,`Ronda ${i+1}: 10 sentadillas goblet con pausa`,'work','goblet'),blk(40,`Ronda ${i+1}: 10 flexiones`,'work','flexiones'),blk(30,`Ronda ${i+1}: plancha con toque de hombro`,'work','toques'),blk(60,'Descanso','rest')])]};
   if(ab==='A')return {key:'P2A',n:'EMOM 20 min',desc:'Alterna 4 ejercicios, 5 rondas.',blocks:emom(20,[['15 swings','swing'],['10 burpees sin salto','burpee_ns'],['12 remos con mancuerna por lado','remo_unilateral'],['20 escaladores lentos','escaladores']])};
   return {key:'P2B',n:'Sprints en bici + tabata',desc:'10 × (30 s a tope / 90 s suave) y 4 rondas tabata sin saltos.',blocks:[blk(180,'Calentamiento suave','rest','bici'),...intervals(10,30,90,'¡a tope!'),...[0,1,2,3].flatMap(i=>[['Sentadilla goblet rápida','goblet'],['Flexiones','flexiones'],['Plancha con toque de hombro','toques']].flatMap(e=>[blk(20,`Tabata ${i+1}: ${e[0]}`,'work',e[1]),blk(10,'Descanso','rest')]))]};
@@ -1480,8 +1480,8 @@ function nearestLoad(id,load){const o=loadOptions(id);return o.reduce((b,x)=>Mat
 function platesFor(total,bar){const c=barCfg(bar);let side=+((total-c.bar)/2).toFixed(2);if(side<0)return null;const out=[];for(const [w,cnt] of [...c.plates].sort((a,b)=>b[0]-a[0])){let k=Math.floor(cnt/2);while(k>0&&side>=w-1e-9){out.push(w);side=+(side-w).toFixed(2);k--;}}return side>.01?null:out;}
 const isLoaded=e=>['bb','db','kb','maq'].includes(e.kind)||(e.kind==='bw'&&e.lastre);
 function fmtLoad(id,load){const e=EX[id];if(e.kind==='maq')return `${fmtNum(load)} kg`;if(e.kind==='bb')return `${fmtNum(load)} kg`;if(e.kind==='db')return `${fmtNum(load)} kg${e.uni?'':' c/u'}`;if(e.kind==='kb')return `${fmtNum(load)} kg`;if(e.kind==='bw')return load>0?`+${fmtNum(load)} kg`:'Peso corporal';return '';}
-function fmtTargetH(id,t){const x=fmtTarget(id,t);return x.includes('/lado')?`<span>${x.replace('/lado','<span class="lado">/lado</span>')}</span>`:x;}
-function fmtTarget(id,t){const e=EX[id];if(e.kind==='time')return `${t} s${e.uni?'/lado':''}`;return `${t} reps${e.uni?'/lado':''}`;}
+function fmtTargetH(id,t){const x=fmtTarget(id,t);return x.includes(' x lado')?`<span>${x.replace(' x lado',' <span class="lado">x lado</span>')}</span>`:x;}
+function fmtTarget(id,t){const e=EX[id];if(e.kind==='time')return `${t} s${e.uni?' x lado':''}`;return `${t} reps${e.uni?' x lado':''}`;}
 function slotsFor(type){return ((PLAN[type]&&PLAN[type].items)||[]).map((it,i)=>{const sw=S.progress.swaps[type+':'+it.slot];return Object.assign({},it,{i,exId:sw&&canDo(sw)?sw:it.ex});});}
 function slotOptions(type,slot){const it=(PLAN[type].items||[]).find(x=>x.slot===slot);return it?[it.ex,...it.alts]:[];}
 function setSwap(type,slot,id){const it=(PLAN[type].items||[]).find(x=>x.slot===slot);if(!it)return;if(id===it.ex)delete S.progress.swaps[type+':'+slot];else S.progress.swaps[type+':'+slot]=id;}
