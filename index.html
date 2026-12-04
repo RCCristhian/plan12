@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-04e">
+<link rel="manifest" href="manifest.json?v=2026-12-04f">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-04e">
-<link rel="stylesheet" href="pin.css?v=2026-12-04e">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04e">
+<meta name="statup-build" content="2026-12-04f">
+<link rel="stylesheet" href="pin.css?v=2026-12-04f">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04f">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -600,33 +600,35 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
 .setrow.warmset input{font-size:17px}
 .warmhint{padding:6px 12px 0;margin:0}
 /* descanso a pantalla completa */
-#restfs{position:fixed;inset:0;z-index:70;background:radial-gradient(600px 400px at 50% 20%,rgba(62,198,255,.16),transparent 70%),#05070F;display:flex;flex-direction:column;align-items:center;gap:14px;overflow-y:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))}
+#restfs{position:fixed;inset:0;z-index:70;background:radial-gradient(600px 400px at 50% 20%,rgba(62,198,255,.16),transparent 70%),#05070F;display:flex;flex-direction:column;align-items:center;gap:10px;overflow:hidden;padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px))}
 #restfs[hidden]{display:none}
-.rf-top{width:100%;max-width:520px;display:flex;justify-content:space-between;gap:8px}
-.rf-ring{position:relative;width:min(72vw,300px);aspect-ratio:1;flex:none;margin-top:6px}
+.rf-top{width:100%;max-width:520px;display:flex;justify-content:space-between;gap:8px;flex:none}
+.rf-mid{width:100%;max-width:520px;display:flex;align-items:center;justify-content:center;gap:10px;flex:none;margin:auto 0}
+.rf-sb{flex:none;width:60px;min-height:52px;font-size:17px;padding:0}
+.rf-ring{position:relative;width:min(58vw,34vh,260px);width:min(58vw,34dvh,260px);aspect-ratio:1;flex:none}
 .rf-ring svg{width:100%;height:100%;display:block}
 .rf-bg{fill:none;stroke:rgba(62,198,255,.14);stroke-width:12}
 .rf-fg{fill:none;stroke:url(#rfg);stroke-width:12;stroke-linecap:round;filter:drop-shadow(0 0 8px rgba(62,198,255,.6));transition:stroke-dashoffset .25s linear}
-.rf-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:4px}
-.rf-t{font-family:var(--display);font-size:clamp(48px,16vw,72px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 18px rgba(62,198,255,.6)}
-.rf-l{font-size:14px;color:var(--muted);max-width:200px;margin:0 auto}
+.rf-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:4px;padding:0 14%}
+.rf-t{font-family:var(--display);font-size:clamp(38px,min(13vw,7dvh),64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 18px rgba(62,198,255,.6)}
+.rf-l{font-size:13px;line-height:1.25;color:var(--muted);margin:0 auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #restfs.end .rf-t{color:#3DF5A8;text-shadow:0 0 18px rgba(61,245,168,.7)}
-.rf-adj{display:flex;gap:10px}
-.rf-adj .btn{min-width:96px;min-height:48px;font-size:17px}
-#rfNext{width:100%;max-width:520px}
-.rf-next{background:rgba(14,24,48,.9);border:1px solid rgba(62,198,255,.3);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
-.rf-ex{display:flex;gap:12px;align-items:center}
-.rf-ex .v{width:70px;height:56px;flex:none;display:block}
-.rf-ex b{display:block;font-size:17px}
-.rf-ex small{color:var(--muted)}
-.rf-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+#rfNext{width:100%;max-width:520px;flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:auto}
+.rf-next{flex:0 1 auto;min-height:0;background:rgba(14,24,48,.9);border:1px solid rgba(62,198,255,.3);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.rf-ex{position:relative;flex:0 1 auto;aspect-ratio:4/3;width:100%;min-height:110px;border-radius:10px;overflow:hidden}
+.rf-ex .v{position:absolute;inset:0;display:block}
+.rf-cap{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 9px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff}
+.rf-cap .lbl{color:rgba(255,255,255,.75)}
+.rf-cap b{display:block;font-size:18px;line-height:1.15}
+.rf-cap small{display:block;color:rgba(255,255,255,.8)}
+.rf-in{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .rf-in label{display:flex;align-items:center;gap:8px}
 .rf-in label span{font-size:13px;color:var(--muted)}
-.rf-in input{min-height:52px;font-family:var(--display);font-size:24px;font-weight:700;text-align:center}
+.rf-in input{min-height:50px;font-family:var(--display);font-size:24px;font-weight:700;text-align:center}
 .rb-open{background:none;border:0;color:inherit;text-align:left;padding:0;font:inherit;cursor:pointer}
 #restbar .rb-open.tm{font-family:var(--display);font-weight:700;font-size:44px;line-height:1}
 @media (prefers-reduced-motion: reduce){.rf-fg{transition:none}}
-.rf-done{min-height:56px;font-size:18px;width:100%}
+.rf-done{flex:none;min-height:54px;font-size:18px;width:100%}
 /* descanso minimizado: una sola fila y deja espacio debajo para no tapar las series */
 #restbar .in{flex-wrap:nowrap}
 #restbar .tm,#restbar .rb-open.tm{font-size:34px;min-width:0;background:none;border:0;color:inherit;padding:0}
@@ -1043,9 +1045,9 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
 <div id="app"></div>
 <div id="restfs" hidden role="dialog" aria-modal="true" aria-label="Descanso">
   <div class="rf-top"><button class="btn sm" data-act="rest-min" aria-label="Minimizar el descanso">⌄ Minimizar</button><button class="btn sm sndbtn" data-act="sound-toggle" aria-label="Silenciar o activar sonidos y voz"></button><button class="btn sm" data-act="rest-stop">Saltar descanso</button></div>
-  <div class="rf-ring"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="rfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3EC6FF"/><stop offset="1" stop-color="#8B5CFF"/></linearGradient></defs><circle cx="100" cy="100" r="88" class="rf-bg"/><circle cx="100" cy="100" r="88" class="rf-fg" id="rfRing" transform="rotate(-90 100 100)"/></svg>
-    <div class="rf-c"><div class="rf-t num" id="rfTime" aria-live="off">1:30</div><div class="rf-l" id="rfLabel">Descanso</div></div></div>
-  <div class="rf-adj"><button class="btn" data-act="rest-add" data-v="-15" aria-label="Quitar 15 segundos">−15 s</button><button class="btn" data-act="rest-add" data-v="15" aria-label="Añadir 15 segundos">+15 s</button></div>
+  <div class="rf-mid"><button class="btn rf-sb" data-act="rest-add" data-v="-15" aria-label="Quitar 15 segundos">−15</button>
+<div class="rf-ring"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="rfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3EC6FF"/><stop offset="1" stop-color="#8B5CFF"/></linearGradient></defs><circle cx="100" cy="100" r="88" class="rf-bg"/><circle cx="100" cy="100" r="88" class="rf-fg" id="rfRing" transform="rotate(-90 100 100)"/></svg>
+    <div class="rf-c"><div class="rf-t num" id="rfTime" aria-live="off">1:30</div><div class="rf-l" id="rfLabel">Descanso</div></div></div><button class="btn rf-sb" data-act="rest-add" data-v="15" aria-label="Añadir 15 segundos">+15</button></div>
   <div id="rfNext"></div>
 </div>
 <div id="restbar" hidden>
@@ -1077,16 +1079,16 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-04e"></script>
+<script src="config.js?v=2026-12-04f"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-04e"></script>
-<script src="js/catalog.js?v=2026-12-04e"></script>
-<script src="js/figure3d.js?v=2026-12-04e"></script>
-<script src="js/system.js?v=2026-12-04e"></script>
-<script src="js/fx.js?v=2026-12-04e"></script>
-<script src="js/art.js?v=2026-12-04e"></script>
-<script src="js/social.js?v=2026-12-04e"></script>
-<script src="js/guild.js?v=2026-12-04e"></script>
+<script src="pin.js?v=2026-12-04f"></script>
+<script src="js/catalog.js?v=2026-12-04f"></script>
+<script src="js/figure3d.js?v=2026-12-04f"></script>
+<script src="js/system.js?v=2026-12-04f"></script>
+<script src="js/fx.js?v=2026-12-04f"></script>
+<script src="js/art.js?v=2026-12-04f"></script>
+<script src="js/social.js?v=2026-12-04f"></script>
+<script src="js/guild.js?v=2026-12-04f"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1624,7 +1626,7 @@ function startRest(sec,label,sub,ctx){
 }
 function restNextHTML(){const c=REST.ctx,d=S.draft;if(!c||!c.next||!d||!d.items)return `<p class="muted">${esc(REST.sub||'Respira y prepara la siguiente serie')}</p>`;
   const [i,j]=c.next,it=d.items[i],e=EX[it.exId],st=it.sets[j];const ws=workSets(it);const n=st.warm?null:ws.indexOf(st)+1;
-  return `<div class="rf-next"><span class="lbl">${it.ss?`⇄ Superserie ${it.ss} · `:''}Siguiente</span><div class="rf-ex"><span class="v">${animSvg(e.anim)}</span><div style="min-width:0"><b>${esc(e.n)}</b><small>${st.warm?'Serie de aproximación':`Serie ${n} de ${ws.length}`} · objetivo ${fmtTarget(it.exId,st.warm?st.target:it.presc.target)}</small></div></div>
+  return `<div class="rf-next"><div class="rf-ex"><span class="v">${animSvg(e.anim)}</span><div class="rf-cap"><span class="lbl">${it.ss?`⇄ Superserie ${it.ss} · `:''}Siguiente</span><b>${esc(e.n)}</b><small>${st.warm?'Serie de aproximación':`Serie ${n} de ${ws.length}`} · objetivo ${fmtTarget(it.exId,st.warm?st.target:it.presc.target)}</small></div></div>
   <div class="rf-in">${isLoaded(e)?`<label><span>${e.kind==='bw'?'+kg':'kg'}</span><input type="number" inputmode="decimal" step="0.5" data-k="load" data-i="${i}" data-j="${j}" data-rf="1" value="${st.load}"></label>`:''}<label><span>${e.kind==='time'?'seg':'reps'}</span><input type="number" inputmode="numeric" data-k="reps" data-i="${i}" data-j="${j}" data-rf="1" value="${st.reps}" placeholder="${st.warm?st.target:it.presc.target}"></label></div><button class="btn primary block rf-done" data-act="set-done" data-i="${i}" data-j="${j}" data-rf="1">✓ Serie hecha${nextSet(d.items.map((x,a)=>a===i?Object.assign({},x,{sets:x.sets.map((y,c)=>c===j?Object.assign({},y,{done:true}):y)}):x))?' · descansar':' · terminar'}</button></div>`;}
 function showRest(){const rb=$('#restbar'),fs=$('#restfs');{const sb=fs.querySelector('.sndbtn');if(sb){sb.innerHTML=S.profile.sound?ICO_SND:ICO_MUTE;sb.setAttribute('aria-pressed',String(!S.profile.sound));}}if(!REST.on){rb.hidden=true;fs.hidden=true;document.body.classList.remove('rbon');return;}
   $('#rbLabel').textContent=REST.label;$('#rbSub').textContent=REST.sub||`Toca para verlo en grande`;
