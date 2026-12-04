@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-04h">
+<link rel="manifest" href="manifest.json?v=2026-12-04i">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-04h">
-<link rel="stylesheet" href="pin.css?v=2026-12-04h">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04h">
+<meta name="statup-build" content="2026-12-04i">
+<link rel="stylesheet" href="pin.css?v=2026-12-04i">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04i">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -595,6 +595,8 @@ article.ex.curex{box-shadow:0 0 0 2px rgba(62,198,255,.65),0 0 26px rgba(62,198,
 article.ex.ssx{border-left:4px solid #8B5CFF}
 .ssnote{background:rgba(139,92,255,.16)!important;color:#D9CCFF!important;border:1px solid rgba(139,92,255,.5)}
 .ssnote b{color:#fff;margin-right:6px}
+.ssbtn{display:flex;width:100%;justify-content:center;margin-top:8px}
+.ssoff{display:flex;flex-direction:column}
 .setrow.warmset .sn small{font-size:12px;color:#FFC83D}
 .setrow.warmset{background:rgba(255,200,61,.05)}
 .setrow.warmset input{font-size:17px}
@@ -1084,17 +1086,17 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-04h"></script>
+<script src="config.js?v=2026-12-04i"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-04h"></script>
-<script src="js/catalog.js?v=2026-12-04h"></script>
-<script src="js/figure3d.js?v=2026-12-04h"></script>
-<script src="js/system.js?v=2026-12-04h"></script>
-<script src="js/fx.js?v=2026-12-04h"></script>
-<script src="js/art.js?v=2026-12-04h"></script>
-<script src="js/howto.js?v=2026-12-04h"></script>
-<script src="js/social.js?v=2026-12-04h"></script>
-<script src="js/guild.js?v=2026-12-04h"></script>
+<script src="pin.js?v=2026-12-04i"></script>
+<script src="js/catalog.js?v=2026-12-04i"></script>
+<script src="js/figure3d.js?v=2026-12-04i"></script>
+<script src="js/system.js?v=2026-12-04i"></script>
+<script src="js/fx.js?v=2026-12-04i"></script>
+<script src="js/art.js?v=2026-12-04i"></script>
+<script src="js/howto.js?v=2026-12-04i"></script>
+<script src="js/social.js?v=2026-12-04i"></script>
+<script src="js/guild.js?v=2026-12-04i"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -2692,7 +2694,8 @@ function renderStrengthWork(){
       ${p.bumped?`<div class="platesline" style="color:var(--ok)">Nueva fase: subimos la carga y bajamos las repeticiones.</div>`:''}
     </div></div>
     ${p.note?`<div class="ex-note">${esc(p.note)}</div>`:''}
-    ${ssMate>=0?`<div class="ex-note ssnote"><b>⇄ Superserie ${it.ss}</b> Alterna una serie de este y una de ${esc(EX[d.items[ssMate].exId].n)}; descansa al terminar el par.</div>`:''}
+    ${ssMate>=0?`<div class="ex-note ssnote"><b>⇄ Superserie ${it.ss}</b> Alterna una serie de este y una de ${esc(EX[d.items[ssMate].exId].n)}; descansa al terminar el par.${d.items.some(x=>x.ss===it.ss&&EX[x.exId].kind==='maq')?`<button class="btn sm ssbtn" data-act="ss-off" data-ss="${esc(String(it.ss))}">Omitir superserie · hacer series normales</button>`:''}</div>`:''}
+    ${!it.ss&&it.ssOff?`<div class="ex-note ssoff"><span>Superserie ${esc(String(it.ssOff))} omitida: haz todas las series de este ejercicio con su descanso normal.</span><button class="btn sm ssbtn" data-act="ss-on" data-ss="${esc(String(it.ssOff))}">Volver a superserie</button></div>`:''}
     <div class="sets">${it.sets.map((s,j)=>`<div class="setrow ${s.done?'done':''} ${s.warm?'warmset':''} ${s.warm?'':setRowCls(e,p,s)} ${cur&&cur[0]===i&&cur[1]===j?'cur':''}" id="sr-${i}-${j}"><span class="sn">${s.warm?`<small>C${++wn}</small>`:++sn}</span>
       ${isLoaded(e)?`<label><span>${e.kind==='bw'?'+kg':'kg'}</span><input type="number" inputmode="decimal" step="0.5" id="l-${i}-${j}" data-k="load" data-i="${i}" data-j="${j}" value="${s.load}" aria-label="Carga serie ${j+1}"></label>`:`<span class="fixed">${e.kind==='time'?'tiempo':'peso corporal'}</span>`}
       <label><span>${e.kind==='time'?'seg':'reps'}</span><input type="number" inputmode="numeric" id="r-${i}-${j}" data-k="reps" data-i="${i}" data-j="${j}" value="${s.reps}" placeholder="${s.warm?s.target:p.target}" aria-label="Repeticiones serie ${j+1}"></label>
@@ -2979,6 +2982,7 @@ document.addEventListener('click',e=>{
     case 'rest-stop':stopRest();break;
     case 'rest-min':REST.mini=true;showRest();break;
     case 'rest-open':REST.mini=false;showRest();break;
+    case 'ss-off':case 'ss-on':{const v=b.dataset.ss,on=a==='ss-on';d.items.forEach(x=>{if(on&&String(x.ssOff)===v){x.ss=x.ssOff;delete x.ssOff;}else if(!on&&String(x.ss)===v){x.ssOff=x.ss;x.ss=null;}});saveDraft();keepScroll();toast(on?'Superserie activada':'Superserie omitida: series normales');break;}
     case 'add-set':{const it=d.items[i];const ws=workSets(it);const last=ws[ws.length-1];it.sets.push({load:last?last.load:it.presc.load,reps:'',done:false});learnSets(it);saveDraft();keepScroll();break;}
     case 'del-set':{const it=d.items[i];if(workSets(it).length>1)it.sets.pop();learnSets(it);saveDraft();keepScroll();break;}
     case 'swap-menu':UI.modal={kind:'swap',i};renderModal();break;
