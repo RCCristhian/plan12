@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-04a">
+<link rel="manifest" href="manifest.json?v=2026-12-04b">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-04a">
-<link rel="stylesheet" href="pin.css?v=2026-12-04a">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04a">
+<meta name="statup-build" content="2026-12-04b">
+<link rel="stylesheet" href="pin.css?v=2026-12-04b">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04b">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1063,16 +1063,16 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-04a"></script>
+<script src="config.js?v=2026-12-04b"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-04a"></script>
-<script src="js/catalog.js?v=2026-12-04a"></script>
-<script src="js/figure3d.js?v=2026-12-04a"></script>
-<script src="js/system.js?v=2026-12-04a"></script>
-<script src="js/fx.js?v=2026-12-04a"></script>
-<script src="js/art.js?v=2026-12-04a"></script>
-<script src="js/social.js?v=2026-12-04a"></script>
-<script src="js/guild.js?v=2026-12-04a"></script>
+<script src="pin.js?v=2026-12-04b"></script>
+<script src="js/catalog.js?v=2026-12-04b"></script>
+<script src="js/figure3d.js?v=2026-12-04b"></script>
+<script src="js/system.js?v=2026-12-04b"></script>
+<script src="js/fx.js?v=2026-12-04b"></script>
+<script src="js/art.js?v=2026-12-04b"></script>
+<script src="js/social.js?v=2026-12-04b"></script>
+<script src="js/guild.js?v=2026-12-04b"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1703,7 +1703,7 @@ function saveDraft(now){lsSave();clearTimeout(draftT);if(now)persist('draft');el
 function openSession(type){
   if(S.draft&&S.draft.type!==type){UI.modal={kind:'replaceDraft',type};render();return;}
   if(!S.draft)S.draft=newDraft(type);
-  saveDraft(true);UI.inSession=true;wakeOn();
+  saveDraft(true);UI.inSession=true;UI.modal=null;wakeOn();
   if(S.draft.cond)itLoad(S.draft.cond.blocks);if(S.draft.cardio)itLoad(S.draft.cardio.blocks);
   render();
 }
