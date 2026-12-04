@@ -40,6 +40,15 @@ const SYS = (() => {
   const habitsOk = (S, h) => [protOk(S, h), sleepOk(h), stepsOk(S, h)].filter(Boolean).length;
   function setsDone(s) { return (s.items || []).reduce((a, it) => a + (it.sets || []).filter(x => x.done).length, 0); }
   function loadUps(s) { return (s.items || []).filter(it => it.res && it.res.verdict === 'load_up').length; }
+  /* superaste lo que marcaba el plan: más carga, o más reps con al menos la misma carga, en alguna serie efectiva */
+  function beatPlan(s) {
+    return (s.items || []).some(it => {
+      if (it.res && it.res.verdict === 'load_up') return true;
+      const p = it.presc || {}, pl = +p.load || 0, pt = +p.target || 0;
+      return (it.sets || []).some(x => x.done && !x.warm && +x.reps > 0 &&
+        ((+x.load || 0) > pl + 1e-9 || (pt > 0 && +x.reps > pt && (+x.load || 0) >= pl - 1e-9)));
+    });
+  }
   function sessionXP(s) {
     if (s.items && s.items.length) return 80 + 3 * setsDone(s) + ((s.summary && s.summary.comp >= 1) ? 20 : 0) + 10 * loadUps(s);
     if (s.cond) return 70 + Math.min(30, (s.cond.rounds || 0) * 3);
@@ -60,7 +69,7 @@ const SYS = (() => {
     if (type && type !== 'REST') {
       list.push({ id: 'train', icon: 'sword', n: 'Misión principal', d: `Completa ${ctx.name(type)}`, xp: 50, done: doneToday });
       list.push({ id: 'full', icon: 'flame', n: 'Sin rendirse', d: 'Termina la sesión sin saltarte ninguna serie', xp: 25, done: doneToday && full, prog: doneToday ? prog : null });
-      list.push({ id: 'push', icon: 'up', n: 'Más allá del límite', d: 'Sube de carga o de repeticiones en un ejercicio', xp: 25, done: today.some(s => loadUps(s) > 0) });
+      list.push({ id: 'push', icon: 'up', n: 'Más allá del límite', d: 'Sube de carga o de repeticiones en un ejercicio', xp: 25, done: today.some(s => beatPlan(s)) });
     } else {
       list.push({ id: 'rest', icon: 'moon', n: 'Descanso del cazador', d: 'Hoy toca recuperar: el músculo crece descansando', xp: 20, done: true });
       if (doneToday) list.push({ id: 'extra', icon: 'sword', n: 'Entreno extra', d: 'Entrenaste en tu día libre', xp: 30, done: true });
