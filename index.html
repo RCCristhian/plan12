@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-04j">
+<link rel="manifest" href="manifest.json?v=2026-12-04k">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-04j">
-<link rel="stylesheet" href="pin.css?v=2026-12-04j">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04j">
+<meta name="statup-build" content="2026-12-04k">
+<link rel="stylesheet" href="pin.css?v=2026-12-04k">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04k">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -617,17 +617,17 @@ article.ex.ssx{border-left:4px solid #8B5CFF}
 #restfs.end .rf-t{color:#3DF5A8;text-shadow:0 0 18px rgba(61,245,168,.7)}
 #rfNext{width:100%;max-width:520px;flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:auto}
 .rf-next{flex:0 1 auto;min-height:0;background:rgba(14,24,48,.9);border:1px solid rgba(62,198,255,.3);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:10px}
-.rf-ex{position:relative;flex:0 1 auto;aspect-ratio:4/3;width:100%;min-height:110px;border-radius:10px;overflow:hidden}
-.rf-ex{display:block;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
-.rf-ex .v{position:absolute;inset:0;display:block}
+.rf-ex{flex:0 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.rf-img{position:relative;display:block;flex:0 1 auto;aspect-ratio:16/9;width:100%;min-height:90px;border-radius:10px;overflow:hidden}
+.rf-img .v{position:absolute;inset:0;display:block}
 .rf-info{position:absolute;top:8px;right:8px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff}
-.lado{color:var(--ok);font-weight:700}.rf-cap .lado{color:#5CC98A}
+.lado{color:var(--ok);font-weight:700}
 .ladobox{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--ok);background:var(--ok-soft)}.ladobox b{color:var(--ok);font-size:16px;letter-spacing:.02em}.ladobox span{font-size:14px;line-height:1.4}
 .howto{display:flex;flex-direction:column;gap:6px}.howto p{margin:0;font-size:15px;line-height:1.45}.howto ol{margin:0;padding-left:22px;display:grid;gap:4px;font-size:15px;line-height:1.45}
-.rf-cap{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 9px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff}
-.rf-cap .lbl{color:rgba(255,255,255,.75)}
+.rf-cap{flex:none;padding:0 2px;color:inherit}
+.rf-cap .lbl{color:var(--muted)}
 .rf-cap b{display:block;font-size:18px;line-height:1.15}
-.rf-cap small{display:block;color:rgba(255,255,255,.8)}
+.rf-cap small{display:block;color:var(--muted)}
 .rf-in{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .rf-in label{display:flex;align-items:center;gap:8px}
 .rf-in label span{font-size:13px;color:var(--muted)}
@@ -1086,17 +1086,17 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-04j"></script>
+<script src="config.js?v=2026-12-04k"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-04j"></script>
-<script src="js/catalog.js?v=2026-12-04j"></script>
-<script src="js/figure3d.js?v=2026-12-04j"></script>
-<script src="js/system.js?v=2026-12-04j"></script>
-<script src="js/fx.js?v=2026-12-04j"></script>
-<script src="js/art.js?v=2026-12-04j"></script>
-<script src="js/howto.js?v=2026-12-04j"></script>
-<script src="js/social.js?v=2026-12-04j"></script>
-<script src="js/guild.js?v=2026-12-04j"></script>
+<script src="pin.js?v=2026-12-04k"></script>
+<script src="js/catalog.js?v=2026-12-04k"></script>
+<script src="js/figure3d.js?v=2026-12-04k"></script>
+<script src="js/system.js?v=2026-12-04k"></script>
+<script src="js/fx.js?v=2026-12-04k"></script>
+<script src="js/art.js?v=2026-12-04k"></script>
+<script src="js/howto.js?v=2026-12-04k"></script>
+<script src="js/social.js?v=2026-12-04k"></script>
+<script src="js/guild.js?v=2026-12-04k"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1635,7 +1635,7 @@ function startRest(sec,label,sub,ctx){
 }
 function restNextHTML(){const c=REST.ctx,d=S.draft;if(!c||!c.next||!d||!d.items)return `<p class="muted">${esc(REST.sub||'Respira y prepara la siguiente serie')}</p>`;
   const [i,j]=c.next,it=d.items[i],e=EX[it.exId],st=it.sets[j];const ws=workSets(it);const n=st.warm?null:ws.indexOf(st)+1;
-  return `<div class="rf-next"><button class="rf-ex" data-act="tech" data-id="${it.exId}" aria-label="Ver cómo se hace ${esc(e.n)}"><span class="v">${animSvg(e.anim)}</span><div class="rf-cap"><span class="lbl">${it.ss?`⇄ Superserie ${it.ss} · `:''}Siguiente</span><b>${esc(e.n)}</b><small>${st.warm?'Serie de aproximación':`Serie ${n} de ${ws.length}`} · objetivo ${fmtTargetH(it.exId,st.warm?st.target:it.presc.target)}</small></div><span class="rf-info" aria-hidden="true">ⓘ Cómo se hace</span></button>
+  return `<div class="rf-next"><button class="rf-ex" data-act="tech" data-id="${it.exId}" aria-label="Ver cómo se hace ${esc(e.n)}"><span class="rf-img"><span class="v">${animSvg(e.anim)}</span><span class="rf-info" aria-hidden="true">ⓘ Cómo se hace</span></span><div class="rf-cap"><span class="lbl">${it.ss?`⇄ Superserie ${it.ss} · `:''}Siguiente</span><b>${esc(e.n)}</b><small>${st.warm?'Serie de aproximación':`Serie ${n} de ${ws.length}`} · objetivo ${fmtTargetH(it.exId,st.warm?st.target:it.presc.target)}</small></div></button>
   <div class="rf-in">${isLoaded(e)?`<label><span>${e.kind==='bw'?'+kg':'kg'}</span><input type="number" inputmode="decimal" step="0.5" data-k="load" data-i="${i}" data-j="${j}" data-rf="1" value="${st.load}"></label>`:''}<label><span>${e.kind==='time'?'seg':'reps'}</span><input type="number" inputmode="numeric" data-k="reps" data-i="${i}" data-j="${j}" data-rf="1" value="${st.reps}" placeholder="${st.warm?st.target:it.presc.target}"></label></div><button class="btn primary block rf-done" data-act="set-done" data-i="${i}" data-j="${j}" data-rf="1">✓ Serie hecha${nextSet(d.items.map((x,a)=>a===i?Object.assign({},x,{sets:x.sets.map((y,c)=>c===j?Object.assign({},y,{done:true}):y)}):x))?' · descansar':' · terminar'}</button></div>`;}
 function showRest(){const rb=$('#restbar'),fs=$('#restfs');{const sb=fs.querySelector('.sndbtn');if(sb){sb.innerHTML=S.profile.sound?ICO_SND:ICO_MUTE;sb.setAttribute('aria-pressed',String(!S.profile.sound));}}if(!REST.on){rb.hidden=true;fs.hidden=true;document.body.classList.remove('rbon');return;}
   $('#rbLabel').textContent=REST.label;$('#rbSub').textContent=REST.sub||`Toca para verlo en grande`;
