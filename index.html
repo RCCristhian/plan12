@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-04n">
+<link rel="manifest" href="manifest.json?v=2026-12-04o">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-04n">
-<link rel="stylesheet" href="pin.css?v=2026-12-04n">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04n">
+<meta name="statup-build" content="2026-12-04o">
+<link rel="stylesheet" href="pin.css?v=2026-12-04o">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-04o">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1004,6 +1004,24 @@ button.q{cursor:pointer}button.q:active{transform:scale(.985)}
 .q.done .qchk{background:var(--ok)}
 .q.done{opacity:.86}
 .q.done .qh{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:rgba(238,230,212,.55)}
+.qwin{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:22px 16px 18px;border-radius:16px;border:1.5px solid var(--ok);background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--ok) 26%,transparent),transparent 70%),var(--ok-soft);box-shadow:0 0 0 1px color-mix(in srgb,var(--ok) 20%,transparent),0 10px 34px -12px color-mix(in srgb,var(--ok) 60%,transparent)}
+.qw-ico{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;color:#0B1A10;background:var(--ok);border:3px solid color-mix(in srgb,var(--ok) 45%,#fff);box-shadow:0 0 22px color-mix(in srgb,var(--ok) 55%,transparent);animation:qwpop .6s cubic-bezier(.2,1.4,.4,1) both,qwglow 2.4s ease-in-out .6s infinite}
+.qw-ico .ico{width:36px!important;height:36px!important;display:grid;place-items:center}.qw-ico svg{width:36px!important;height:36px!important;stroke-width:2.4}
+.qw-k{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ok);margin-top:4px}
+.qw-t{font-family:var(--display);font-size:28px;line-height:1.1;color:var(--ok)}
+.qw-s{font-size:15px;line-height:1.4;max-width:30ch}
+.qw-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:4px}
+.qw-c{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 40%,transparent)}
+.qw-c .ico,.qw-c svg{width:14px;height:14px}
+.qw-n{font-size:13px;color:var(--muted);margin-top:2px}
+.qw-sp{position:absolute;inset:0;pointer-events:none}
+.qw-sp i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--ok);opacity:0;animation:qwtw 2.8s ease-in-out infinite}
+.qw-sp i:nth-child(1){left:12%;top:22%}.qw-sp i:nth-child(2){left:84%;top:18%;animation-delay:.5s}.qw-sp i:nth-child(3){left:22%;top:70%;animation-delay:1s;width:4px;height:4px}
+.qw-sp i:nth-child(4){left:78%;top:64%;animation-delay:1.5s;width:4px;height:4px}.qw-sp i:nth-child(5){left:50%;top:8%;animation-delay:2s;width:4px;height:4px}.qw-sp i:nth-child(6){left:92%;top:44%;animation-delay:2.4s}
+@keyframes qwpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes qwglow{50%{box-shadow:0 0 34px color-mix(in srgb,var(--ok) 80%,transparent)}}
+@keyframes qwtw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.qw-ico,.qw-sp i{animation:none}.qw-sp{display:none}}
 .qempty{color:var(--muted);text-align:center;padding:28px 12px;border:1px dashed var(--line);border-radius:14px}
 html[data-style="2"] .tlist .tn b{font-family:var(--display);font-weight:800;font-size:17px}
 html[data-style="2"] .tlist li{border-bottom:1px solid var(--line)}
@@ -1088,17 +1106,17 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-04n"></script>
+<script src="config.js?v=2026-12-04o"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-04n"></script>
-<script src="js/catalog.js?v=2026-12-04n"></script>
-<script src="js/figure3d.js?v=2026-12-04n"></script>
-<script src="js/system.js?v=2026-12-04n"></script>
-<script src="js/fx.js?v=2026-12-04n"></script>
-<script src="js/art.js?v=2026-12-04n"></script>
-<script src="js/howto.js?v=2026-12-04n"></script>
-<script src="js/social.js?v=2026-12-04n"></script>
-<script src="js/guild.js?v=2026-12-04n"></script>
+<script src="pin.js?v=2026-12-04o"></script>
+<script src="js/catalog.js?v=2026-12-04o"></script>
+<script src="js/figure3d.js?v=2026-12-04o"></script>
+<script src="js/system.js?v=2026-12-04o"></script>
+<script src="js/fx.js?v=2026-12-04o"></script>
+<script src="js/art.js?v=2026-12-04o"></script>
+<script src="js/howto.js?v=2026-12-04o"></script>
+<script src="js/social.js?v=2026-12-04o"></script>
+<script src="js/guild.js?v=2026-12-04o"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1866,6 +1884,13 @@ function s2Top(t,w,W){const m=me();const tot=BL()*7,dn=Math.min(tot,Math.max(1,(
   <div class="s2-day"><h1>DÍA ${dn}<small>/${tot}</small></h1><p>Bloque ${BLK().n} · Semana ${w} de ${BL()} · <b>${esc(phaseLabel(W))}</b></p><div class="prog"><i style="width:${Math.round(dn/tot*100)}%"></i></div></div>`;}
 function qcard(o){const tag=o.act?'button':'div';
   return `<${tag} class="q${o.done?' done':''}${o.main?' main':''}"${o.id?` id="${o.id}"`:''} ${o.act||''}>${o.art?`<span class="qbg" style="background-image:url(art/${o.art}_a.webp?v=${ART_V})"></span>`:`<span class="qbg qico">${FX.icon(o.icon||'bolt')}</span>`}<span class="qst">${o.chip}</span><span class="qtx"><b class="qh">${esc(o.title)}</b><small>${esc(o.sub||'')}</small>${o.prog!=null&&!o.done?`<span class="qbar"><i style="width:${Math.round(o.prog*100)}%"></i></span>`:''}</span><span class="qchk" aria-label="${o.done?'Hecha':'Pendiente'}">${o.done?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</span></${tag}>`;}
+function qwinHTML(t,m){const c=(S.sys&&S.sys.claims&&S.sys.claims[t])||{};const xp=Object.values(c).reduce((a,x)=>a+(+x||0),0);
+  return `<div class="qwin" role="status"><span class="qw-sp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  <span class="qw-ico">${FX.icon('crown')}</span><span class="qw-k">Misiones de hoy completadas</span>
+  <b class="qw-t">¡Día conquistado!</b>
+  <span class="qw-s">Lo diste todo, cazador. Hoy eres más fuerte que ayer.</span>
+  <span class="qw-chips">${xp?`<span class="qw-c">+${xp} XP hoy</span>`:''}<span class="qw-c">${FX.icon('flame')} Racha ${m.streak.cur} ${m.streak.cur===1?'día':'días'}</span>${c._all?`<span class="qw-c">${FX.icon('chest')} Cofre abierto</span>`:''}</span>
+  <span class="qw-n">Vuelve mañana para seguir subiendo de nivel.</span></div>`;}
 function s2Quests(t,type,P,already,W){
   const dm=SYS.dailyMissions(S,t,SCTX);const m=me();const sl=P.items?slotsFor(type):[];
   const arts=sl.map(it=>EX[it.exId]&&EX[it.exId].anim).filter(hasArt);
@@ -1884,7 +1909,7 @@ function s2Quests(t,type,P,already,W){
   dm.list.filter(x=>P.rest||x.id!=='train').forEach((x,i)=>Q.push({done:x.done,h:qcard({id:'m-'+x.id,art:arts.length?arts[(i+1)%arts.length]:null,icon:x.icon,chip:x.claimed?`✓ +${x.xp} XP`:`+${x.xp} XP`,title:x.n,sub:x.d,prog:x.prog,done:x.done})}));
   const tab=UI.qtab||'pend';const pend=Q.filter(q=>!q.done),dn=Q.filter(q=>q.done);const show=tab==='pend'?pend:tab==='done'?dn:tab==='extra'?[{h:opt}]:Q;
   return `<section class="s2q" id="missions"><div class="qtabs" role="group" aria-label="Filtrar misiones">${[['pend','Pendientes',pend.length],['done','Hechas',dn.length],['extra','Extras',1],['all','Todas',Q.length]].map(([k,n,c])=>`<button class="qtab" data-act="qtab" data-v="${k}" aria-pressed="${tab===k}">${n} <sup>${c}</sup></button>`).join('')}</div>
-  <div class="qlist">${show.length?show.map(q=>q.h).join(''):`<div class="qempty">${tab==='pend'?(P.rest?'Hoy toca descansar. Nada pendiente. Si quieres moverte, mira Extras.':'Todo hecho por hoy. Buen trabajo, cazador.'):'Aún nada por aquí.'}</div>`}</div>
+  <div class="qlist">${show.length?show.map(q=>q.h).join(''):`${tab==='pend'&&!P.rest?qwinHTML(t,m):`<div class="qempty">${tab==='pend'?'Hoy toca descansar. Nada pendiente. Si quieres moverte, mira Extras.':'Aún nada por aquí.'}</div>`}`}</div>
   <p class="small muted" style="margin:8px 2px 0">${dm.bonusClaimed?`Cofre diario abierto (+${dm.bonusXP} XP). Vuelve mañana.`:`Las misiones se cumplen solas al terminar tu sesión. Complétalas todas para abrir el cofre diario (+${dm.bonusXP} XP).`}</p></section>`;}
 function renderHoy(){
   const t=todayStr();
