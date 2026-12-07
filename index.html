@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-07c">
+<link rel="manifest" href="manifest.json?v=2026-12-07d">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-07c">
-<link rel="stylesheet" href="pin.css?v=2026-12-07c">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-07c">
+<meta name="statup-build" content="2026-12-07d">
+<link rel="stylesheet" href="pin.css?v=2026-12-07d">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-07d">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1109,17 +1109,17 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-07c"></script>
+<script src="config.js?v=2026-12-07d"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-07c"></script>
-<script src="js/catalog.js?v=2026-12-07c"></script>
-<script src="js/figure3d.js?v=2026-12-07c"></script>
-<script src="js/system.js?v=2026-12-07c"></script>
-<script src="js/fx.js?v=2026-12-07c"></script>
-<script src="js/art.js?v=2026-12-07c"></script>
-<script src="js/howto.js?v=2026-12-07c"></script>
-<script src="js/social.js?v=2026-12-07c"></script>
-<script src="js/guild.js?v=2026-12-07c"></script>
+<script src="pin.js?v=2026-12-07d"></script>
+<script src="js/catalog.js?v=2026-12-07d"></script>
+<script src="js/figure3d.js?v=2026-12-07d"></script>
+<script src="js/system.js?v=2026-12-07d"></script>
+<script src="js/fx.js?v=2026-12-07d"></script>
+<script src="js/art.js?v=2026-12-07d"></script>
+<script src="js/howto.js?v=2026-12-07d"></script>
+<script src="js/social.js?v=2026-12-07d"></script>
+<script src="js/guild.js?v=2026-12-07d"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1154,12 +1154,14 @@ const weekAnchor=()=>{const st=S.profile.start;return st?addDays(st,-dowIdx(st))
 const hasArt=id=>typeof ART!=='undefined'&&ART.has(id);
 /* Ejercicios con animación de video (art/vid/<id>.webp, bucle de una repetición) */
 const ART_VID=new Set(['bench','bench_db','bulgarian','calf','curl_bb','deadlift','goblet','hammer','hipthrust','incline_bb','incline_db','lat_pulldown','lateral','negative','ohp','overhead_ext','pullup','pushup','rdl','revfly','row_bb','row_db','skull','squat','stepup']);
-const ART_V='7';
+const ART_V='8';
 const RMOTION=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const artHTML=id=>ART_VID.has(id)&&!RMOTION?`<span class="artanim vid"><video src="art/vid/${id}.mp4?v=${ART_V}" poster="art/${id}_a.webp?v=${ART_V}" autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video></span>`
   :ART_VID.has(id)?`<span class="artanim"><img src="art/${id}_a.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"></span>`
   :`<span class="artanim"><img src="art/${id}_a.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"><img class="b" src="art/${id}_b.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"></span>`;
-const animSvg=(id,view)=>hasArt(id)&&(!view||view==='art')?artHTML(id):FIG.svg(id,view&&view!=='art'?view:(id==='sideplank'?'f':'q'));
+/* Figura 3D de los ejercicios con dibujo propio: reutilizan el movimiento del ejercicio base */
+const ANIM3D={remo_mesa:'invrow',remo_toalla:'invrow',fondos_silla:'pushup_dec',flex_pica:'pushup',flex_diamante:'pushup',yt_suelo:'revfly',curl_toalla:'hammer',zancada_bw:'lunge',bulgara_bw:'bulgarian',pm_bw:'sldl',gemelos_bw:'calf',caminar:'treadmill'};
+const animSvg=(id,view)=>hasArt(id)&&(!view||view==='art')?artHTML(id):FIG.svg(ANIM3D[id]||id,view&&view!=='art'?view:(id==='sideplank'?'f':'q'));
 const mountAnims=root=>FIG.mount(root||document);
 const VIEW_NAMES=[['q','3/4'],['s','Lado'],['f','Frente'],['b','Espalda']];
 
@@ -1212,7 +1214,9 @@ function checkUnlocks(){if(!isSenior())return [];S.progress.unlocked=S.progress.
   const out=[];UNLOCKS.forEach(u=>{if(unlocked(u.id)||!EX[u.id])return;const c=u.base.reduce((a,b)=>a+(good[b]||0),0);if(c>=u.n){S.progress.unlocked[u.id]=todayStr();out.push(u);}});
   if(out.length){buildPlan();persist('progress');}return out;}
 function canDo(id){if(!EX[id])return false;if(isSenior()&&SENIOR_AVOID.has(id)&&!unlocked(id))return false;if(S.program.excluded&&S.program.excluded[id])return false;return (NEEDS[id]||[]).every(r=>r.split('|').some(haveTok));}
-function slotCands(slot){const sl=SLOTS[slot]||{};return (sl[where()]||(where()==='fuera'?sl.casa:null)||[]).filter(canDo);}
+/* Ejercicios improvisados (toalla, mesa, silla): solo sin material, o en casa si no hay ninguna otra opción con el equipo marcado */
+const IMPROV=new Set(['remo_mesa','remo_toalla','curl_toalla','fondos_silla']);
+function slotCands(slot){const sl=SLOTS[slot]||{};const c=(sl[where()]||(where()==='fuera'?sl.casa:null)||[]).filter(canDo);if(where()==='fuera')return c;const r=c.filter(x=>!IMPROV.has(x));return r.length?r:c;}
 const WHERE_L={casa:'Casa',gym:'Gimnasio',fuera:'Sin material'};
 try{Object.defineProperty(EX.sentadilla_libre,'n',{get(){try{return kbList().length?'Sentadilla goblet con pesa rusa':'Sentadilla sin peso';}catch(e){return 'Sentadilla goblet con pesa rusa';}}});}catch(e){}const WHERE_OPTS=['casa','gym','fuera'];
 function cardioEx(){return ['bici','cinta','caminar'].find(canDo)||'caminar';}
@@ -1223,8 +1227,8 @@ function buildPlan0(){
   PLAN={};const fset=focusSlots(pg.focus);const TPL=Object.assign({},TEMPLATES);const ft=focusTemplate(pg.focus);if(ft)TPL.FOC=ft;
   for(const [key,tp] of Object.entries(TPL)){
     const items=[],used=new Set();
-    for(const [slot,role,ss] of tp.slots){
-      const c=slotCands(slot).filter(x=>!used.has(x));if(!c.length)continue;const pick=tp.alt&&c.length>1?c[1]:c[0];used.add(pick);
+    const mk=(slot,role,ss)=>{
+      const c=slotCands(slot).filter(x=>!used.has(x));if(!c.length)return;const pick=tp.alt&&c.length>1?c[1]:c[0];used.add(pick);
       const ex=pick,e=EX[ex];let r=role;
       if(r==='PB'&&e.kind!=='bw')r='M';
       let ph=sc[r].map(x=>[...x]);
@@ -1236,6 +1240,12 @@ function buildPlan0(){
       if(goal==='fuerza'&&r==='M'&&!isSenior())note[2]='Calienta con 3 series de aproximación antes de las series de trabajo.';
       if(key!=='FOC'&&fset.has(slot))ph=ph.map(x=>[Math.min(isSenior()?4:5,x[0]+1),x[1],x[2]]);
       items.push({ex,slot,alts:c.filter(x=>x!==ex),focus:fset.has(slot),ph,tempo:isSenior()?['controlado']:(TEMPO[r]||['2-0-1']),rest:Math.min(240,(sc.rest[r]||90)+(isSenior()?30:0)),main:r==='M'||r==='PB',role:r,ss:ss||null,note});
+    };
+    for(const [slot,role,ss] of tp.slots)mk(slot,role,ss);
+    if(key==='FOC'){/* el día de énfasis dura al menos 35 min: suma series y, si no alcanza, otro ejercicio de esos músculos */
+      const cap=isSenior()?4:5,minOf=p=>10+sum(items.map(i=>i.ph[p][0]*(40+i.rest)))/60;
+      const pad=()=>{for(let p=0;p<3;p++){let k=0,guard=0;while(minOf(p)<35&&guard++<60){const free=items.filter(i=>i.ph[p][0]<cap);if(!free.length)break;const it=free[k++%free.length];it.ph[p]=[it.ph[p][0]+1,it.ph[p][1],it.ph[p][2]];}}};
+      pad();const ext=(tp.extra||[]).slice();while([0,1,2].some(p=>minOf(p)<35)&&ext.length){const x=ext.shift();mk(x,/^core/.test(x)?'C':'A');pad();}
     }
     const cnt={};items.forEach(i=>{if(i.ss)cnt[i.ss]=(cnt[i.ss]||0)+1;});items.forEach(i=>{if(i.ss&&cnt[i.ss]<2)i.ss=null;});
     PLAN[key]={n:tp.n,sub:tp.sub,ab:tp.ab,items};
@@ -1262,9 +1272,11 @@ const FOCUS={pecho:{n:'Pecho',all:['hpush','ipush','ipush2','fly','pushbw'],day:
 const focusList=f=>(Array.isArray(f)?f:[]).filter(k=>FOCUS[k]).slice(0,2);
 const focusNames=f=>{const n=focusList(f).map(k=>FOCUS[k].n.toLowerCase());return n.length>1?n.join(' y '):n[0]||'';};
 function focusSlots(f){const s=new Set();focusList(f).forEach(k=>FOCUS[k].all.forEach(x=>s.add(x)));return s;}
+/* Ejercicios afines para completar el día de énfasis si con los del músculo no llega a 35 min */
+const FOC_FILL={pecho:['tri','vpush'],espalda:['bi','rear'],hombro:['rear','tri'],biceps:['hpull3','bi2','rear'],triceps:['pushbw','tri2','lat'],pierna:['glute2','calf'],gluteo:['single3','ham'],abdomen:['glute2'],gemelos:['single3','glute2','core2']};
 function focusTemplate(f){const L=focusList(f);if(!L.length)return null;const slots=[];L.forEach(k=>FOCUS[k].day.forEach(x=>slots.push(x)));
-  if(slots.length<4)slots.push(['core','C']);const nm=focusNames(f);
-  return {n:`Énfasis: ${nm}`,sub:`Segundo día de ${nm} con otros ejercicios`,ab:'EN',alt:true,slots};}
+  if(slots.length<4)slots.push(['core','C']);const nm=focusNames(f);const inDay=new Set(slots.map(x=>x[0]));const extra=[];const add=x=>{if(!inDay.has(x)&&!extra.includes(x))extra.push(x);};L.forEach(k=>FOCUS[k].all.forEach(add));L.forEach(k=>(FOC_FILL[k]||[]).forEach(add));['core2','core_ext','rear','lat','glute2'].forEach(add);
+  return {n:`Énfasis: ${nm}`,sub:`Segundo día de ${nm} con otros ejercicios`,ab:'EN',alt:true,slots,extra};}
 /* Mete el día de énfasis en la semana: sustituye el acondicionamiento, un cardio repetido o el día de brazos, en el hueco más alejado de los días que ya trabajan esos músculos */
 function weekSched(goal,days,split,focus){const d=schedFor(goal,days,split);const L=focusList(focus);if(!L.length||days<5)return d;
   const fs=focusSlots(focus);const hits=d.map(t=>TEMPLATES[t]&&TEMPLATES[t].slots.some(([sl])=>fs.has(sl)));
@@ -1826,7 +1838,7 @@ function closeSession(){UI.inSession=false;wakeOff();stopRest();clearInterval(IT
 function discardDraft(){S.draft=null;persist('draft');closeSession();toast('Sesión descartada');}
 function swapCands(type,it){const slot=it.slotKey||((PLAN[type].items||[])[it.slot]||{}).slot;const inSess=new Set(S.draft.items.map(x=>x.exId));
   const base=slotOptions(type,slot).filter(x=>EX[x]&&x!==it.exId&&!inSess.has(x)&&canDo(x));const g=muscleGroup(EX[it.exId]);
-  const more=Object.keys(EX).filter(x=>!base.includes(x)&&!inSess.has(x)&&canDo(x)&&EX[x].kind!=='cardio'&&muscleGroup(EX[x])===g);return {base,more};}
+  const more=Object.keys(EX).filter(x=>!base.includes(x)&&!inSess.has(x)&&canDo(x)&&(where()==='fuera'||!IMPROV.has(x))&&EX[x].kind!=='cardio'&&muscleGroup(EX[x])===g);return {base,more};}
 function swapInSession(i,newId,permanent){
   const d=S.draft,item=d.items[i],e=EX[newId];const slot=slotsFor(d.type).find(x=>x.slot===item.slotKey)||slotsFor(d.type)[item.slot];
   if(permanent)setSwap(d.type,slot.slot,newId);
