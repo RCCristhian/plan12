@@ -34,5 +34,6 @@
       "purpose": "maskable"
     }
   ],
-  "id": "./?app=statup"
+  "id": "./?app=statup",
+  "orientation": "portrait"
 }
