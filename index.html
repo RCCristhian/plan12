@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-07b">
+<link rel="manifest" href="manifest.json?v=2026-12-07c">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-07b">
-<link rel="stylesheet" href="pin.css?v=2026-12-07b">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-07b">
+<meta name="statup-build" content="2026-12-07c">
+<link rel="stylesheet" href="pin.css?v=2026-12-07c">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-07c">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1109,17 +1109,17 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-07b"></script>
+<script src="config.js?v=2026-12-07c"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-07b"></script>
-<script src="js/catalog.js?v=2026-12-07b"></script>
-<script src="js/figure3d.js?v=2026-12-07b"></script>
-<script src="js/system.js?v=2026-12-07b"></script>
-<script src="js/fx.js?v=2026-12-07b"></script>
-<script src="js/art.js?v=2026-12-07b"></script>
-<script src="js/howto.js?v=2026-12-07b"></script>
-<script src="js/social.js?v=2026-12-07b"></script>
-<script src="js/guild.js?v=2026-12-07b"></script>
+<script src="pin.js?v=2026-12-07c"></script>
+<script src="js/catalog.js?v=2026-12-07c"></script>
+<script src="js/figure3d.js?v=2026-12-07c"></script>
+<script src="js/system.js?v=2026-12-07c"></script>
+<script src="js/fx.js?v=2026-12-07c"></script>
+<script src="js/art.js?v=2026-12-07c"></script>
+<script src="js/howto.js?v=2026-12-07c"></script>
+<script src="js/social.js?v=2026-12-07c"></script>
+<script src="js/guild.js?v=2026-12-07c"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1220,12 +1220,12 @@ const TEMPO={M:['2-0-1','2-0-1','3-1-1'],S:['2-0-1'],A:['2-0-2'],H:['2-1-2'],C:[
 function buildPlan(){const keep=WHERE_OVR;for(const loc of ['casa','gym','fuera']){WHERE_OVR=loc;buildPlan0();PLANS[loc]=PLAN;}WHERE_OVR=keep;PLAN=PLANS[where()];}
 function buildPlan0(){
   const pg=S.program,goal=SCHEMES[pg.goal]?pg.goal:'recomp',sc=SCHEMES[goal];
-  PLAN={};
-  for(const [key,tp] of Object.entries(TEMPLATES)){
+  PLAN={};const fset=focusSlots(pg.focus);const TPL=Object.assign({},TEMPLATES);const ft=focusTemplate(pg.focus);if(ft)TPL.FOC=ft;
+  for(const [key,tp] of Object.entries(TPL)){
     const items=[],used=new Set();
     for(const [slot,role,ss] of tp.slots){
-      const c=slotCands(slot).filter(x=>!used.has(x));if(!c.length)continue;used.add(c[0]);
-      const ex=c[0],e=EX[ex];let r=role;
+      const c=slotCands(slot).filter(x=>!used.has(x));if(!c.length)continue;const pick=tp.alt&&c.length>1?c[1]:c[0];used.add(pick);
+      const ex=pick,e=EX[ex];let r=role;
       if(r==='PB'&&e.kind!=='bw')r='M';
       let ph=sc[r].map(x=>[...x]);
       if(pg.level==='principiante')ph=ph.map((x,i)=>i===0?[Math.max(2,x[0]-1),x[1],x[2]]:x);
@@ -1234,20 +1234,44 @@ function buildPlan0(){
       if(r==='M'&&goal!=='fuerza'&&!isSenior())note[2]='Última serie: rest-pause (llega a RIR 0, 15 s, repite 2 veces).';
       if(isSenior()){ph=ph.map((x,i)=>[Math.max(2,x[0]-(i===0?1:0)),Math.max(x[1],8),Math.max(x[2],12)]);if(r==='M')note[0]=note[1]=note[2]='Sin llegar al fallo: termina con 2–3 repeticiones en reserva y no aguantes la respiración.';}
       if(goal==='fuerza'&&r==='M'&&!isSenior())note[2]='Calienta con 3 series de aproximación antes de las series de trabajo.';
-      items.push({ex,slot,alts:c.slice(1),ph,tempo:isSenior()?['controlado']:(TEMPO[r]||['2-0-1']),rest:Math.min(240,(sc.rest[r]||90)+(isSenior()?30:0)),main:r==='M'||r==='PB',role:r,ss:ss||null,note});
+      if(key!=='FOC'&&fset.has(slot))ph=ph.map(x=>[Math.min(isSenior()?4:5,x[0]+1),x[1],x[2]]);
+      items.push({ex,slot,alts:c.filter(x=>x!==ex),focus:fset.has(slot),ph,tempo:isSenior()?['controlado']:(TEMPO[r]||['2-0-1']),rest:Math.min(240,(sc.rest[r]||90)+(isSenior()?30:0)),main:r==='M'||r==='PB',role:r,ss:ss||null,note});
     }
     const cnt={};items.forEach(i=>{if(i.ss)cnt[i.ss]=(cnt[i.ss]||0)+1;});items.forEach(i=>{if(i.ss&&cnt[i.ss]<2)i.ss=null;});
     PLAN[key]={n:tp.n,sub:tp.sub,ab:tp.ab,items};
   }
   Object.assign(PLAN,SPECIAL);
   if(S.extraDef)PLAN.EXTRA=extraPlanFrom(S.extraDef);
-  DOW=schedFor(goal,pg.days,pg.split);
+  DOW=weekSched(goal,pg.days,pg.split,pg.focus);
   if(Array.isArray(pg.dow)&&pg.dow.length===7&&pg.dow.slice().sort().join()===DOW.slice().sort().join())DOW=pg.dow.slice();
-  STRENGTH=Object.keys(TEMPLATES);
+  STRENGTH=Object.keys(TPL);
 }
 function schedFor(goal,days,split){const sched=(GOALS[goal]||GOALS.recomp).sched;let d=(sched[days]||sched[6]||GOALS.recomp.sched[6]).slice();
   if(split==='clasica'){const k=d.filter(t=>TEMPLATES[t]).length;const rot=CLASSIC_ROT[k]||CLASSIC_ROT[4];let n=0;d=d.map(t=>TEMPLATES[t]?rot[n++]:t);}
   return d;}
+/* Músculos prioritarios: más series en sus ejercicios y, si la semana lo permite, un día extra de énfasis */
+const FOCUS={pecho:{n:'Pecho',all:['hpush','ipush','ipush2','fly','pushbw'],day:[['hpush','M'],['ipush','S'],['fly','A'],['pushbw','S']]},
+  espalda:{n:'Espalda',all:['vpull','vpull2','hpull','hpull2','hpull3','neg'],day:[['hpull','M'],['vpull2','S'],['hpull3','A']]},
+  hombro:{n:'Hombro',all:['vpush','lat','rear'],day:[['vpush','M'],['lat','H'],['rear','H']]},
+  biceps:{n:'Bíceps',all:['bi','bi2'],day:[['bi','A','A'],['bi2','A','B']]},
+  triceps:{n:'Tríceps',all:['tri','tri2'],day:[['tri','A','A'],['tri2','A','B']]},
+  pierna:{n:'Pierna',all:['squat','squat2','quad','single','single3'],day:[['squat2','M'],['single','S'],['quad','A']]},
+  gluteo:{n:'Glúteo e isquios',all:['hinge','hinge2','glute','glute2','ham','single2'],day:[['hinge2','M'],['glute','S'],['ham','A']]},
+  abdomen:{n:'Abdomen',all:['core_ext','core','core2','core3'],day:[['core_ext','C'],['core','C'],['core3','T']]},
+  gemelos:{n:'Gemelos',all:['calf'],day:[['calf','H']]}};
+const focusList=f=>(Array.isArray(f)?f:[]).filter(k=>FOCUS[k]).slice(0,2);
+const focusNames=f=>{const n=focusList(f).map(k=>FOCUS[k].n.toLowerCase());return n.length>1?n.join(' y '):n[0]||'';};
+function focusSlots(f){const s=new Set();focusList(f).forEach(k=>FOCUS[k].all.forEach(x=>s.add(x)));return s;}
+function focusTemplate(f){const L=focusList(f);if(!L.length)return null;const slots=[];L.forEach(k=>FOCUS[k].day.forEach(x=>slots.push(x)));
+  if(slots.length<4)slots.push(['core','C']);const nm=focusNames(f);
+  return {n:`Énfasis: ${nm}`,sub:`Segundo día de ${nm} con otros ejercicios`,ab:'EN',alt:true,slots};}
+/* Mete el día de énfasis en la semana: sustituye el acondicionamiento, un cardio repetido o el día de brazos, en el hueco más alejado de los días que ya trabajan esos músculos */
+function weekSched(goal,days,split,focus){const d=schedFor(goal,days,split);const L=focusList(focus);if(!L.length||days<5)return d;
+  const fs=focusSlots(focus);const hits=d.map(t=>TEMPLATES[t]&&TEMPLATES[t].slots.some(([sl])=>fs.has(sl)));
+  const z2=d.filter(t=>t==='Z2').length;let cand=d.map((t,i)=>(t==='COND'||(t==='Z2'&&z2>1)||t==='CBR')?i:-1).filter(i=>i>=0);
+  if(!cand.length)cand=d.map((t,i)=>t==='Z2'?i:-1).filter(i=>i>=0);if(!cand.length)return d;
+  const dist=i=>Math.min(...d.map((t,j)=>hits[j]&&j!==i?Math.min(Math.abs(i-j),7-Math.abs(i-j)):9));
+  const best=cand.reduce((b,i)=>dist(i)>=dist(b)?i:b,cand[0]);const out=d.slice();out[best]='FOC';return out;}
 const SPLIT_L={base:'Torso / pierna',clasica:'Clásica: 2 músculos por día'};
 const splitBaseL=(goal,days)=>{const d=schedFor(goal,days,'base');return d.some(t=>['UA','LA','PUSH'].includes(t))?(d.includes('PUSH')?'Empuje / tirón / pierna':'Torso / pierna'):'Cuerpo completo';};
 const plannedPerWeek=()=>DOW.filter(t=>t!=='REST').length;
@@ -2489,10 +2513,10 @@ const GOAL_BLOCK={grasa:'Definición',recomp:'Recomposición',musculo:'Hipertrof
 function goalDaysWhy(goal,n){return ({grasa:`Para perder grasa necesitas al menos ${n} días: 3 de fuerza para conservar músculo y cardio para gastar más.`,recomp:`La recomposición pide ${n} días: cada músculo se entrena 2 veces por semana.`,musculo:`Para ganar músculo conviene ${n} días: más volumen semanal por músculo.`,fuerza:`Para fuerza conviene ${n} días: practicar los básicos 2 veces por semana.`,salud:`Con ${n} días ya mejoras tu forma y tu energía.`,resistencia:`Para ganar resistencia conviene ${n} días: fuerza ligera y cardio para aguantar más.`})[goal]||'';}
 function renderPlanConfig(){
   const pd=UI.planDraft||(UI.planDraft=clone(S.program));const rec=recommend();const st=bodyStats();
-  const changed=JSON.stringify({g:pd.goal,w:pd.where,d:pd.days,l:pd.level,i:pd.lowImpact,s:pd.split||'base'})!==JSON.stringify({g:S.program.goal,w:S.program.where,d:S.program.days,l:S.program.level,i:S.program.lowImpact,s:S.program.split||'base'});
+  const changed=JSON.stringify({g:pd.goal,w:pd.where,d:pd.days,l:pd.level,i:pd.lowImpact,s:pd.split||'base',f:focusList(pd.focus).join()})!==JSON.stringify({g:S.program.goal,w:S.program.where,d:S.program.days,l:S.program.level,i:S.program.lowImpact,s:S.program.split||'base',f:focusList(S.program.focus).join()});
   const nut=nutritionFor(pd.goal,pd.days);
-  const sched=schedFor(pd.goal,pd.days,pd.split);
-  return `<section class="card stack" id="plancfg"><div><span class="lbl">Tu plan</span><h2>${esc(GOALS[S.program.goal].n)} · ${S.program.where==='gym'?'Gimnasio':'Casa'} · ${S.program.days} días</h2><p class="small muted" style="margin:2px 0 0">${S.program.split==='clasica'?'Rutina clásica: 2 músculos por día':esc(splitBaseL(S.program.goal,S.program.days))}</p></div>
+  const sched=weekSched(pd.goal,pd.days,pd.split,pd.focus);const fl=focusList(pd.focus);
+  return `<section class="card stack" id="plancfg"><div><span class="lbl">Tu plan</span><h2>${esc(GOALS[S.program.goal].n)} · ${S.program.where==='gym'?'Gimnasio':'Casa'} · ${S.program.days} días</h2><p class="small muted" style="margin:2px 0 0">${S.program.split==='clasica'?'Rutina clásica: 2 músculos por día':esc(splitBaseL(S.program.goal,S.program.days))}${focusList(S.program.focus).length?` · Prioridad: ${esc(focusNames(S.program.focus))}`:''}</p></div>
   <div class="rec acc"><span class="dot"></span><span><b>Recomendado para ti: ${esc(GOALS[rec.goal].n)}.</b> ${esc(rec.why)} <span class="muted">(${fmtNum(st.w)} kg, ${S.profile.height} cm${S.profile.waist?`, cintura ${S.profile.waist} cm`:''}. Añade tu cintura en Ajustes para afinar.)</span></span></div>
   <div><span class="lbl">Objetivo</span><div class="goals">${Object.entries(GOALS).map(([k,g])=>`<button class="goal" data-act="pd-goal" data-v="${k}" aria-pressed="${pd.goal===k}"><b>${esc(g.n)}${k===rec.goal?' <span class="chip ok">Recomendado</span>':''}</b><small>${esc(g.d)}</small></button>`).join('')}</div></div>
   <div class="grid2">
@@ -2503,7 +2527,9 @@ function renderPlanConfig(){
   </div>
   <div><span class="lbl">Forma de entrenar</span><div class="seg" style="margin-top:6px">${[['base',splitBaseL(pd.goal,pd.days)],['clasica','Clásica: 2 músculos por día']].map(([k,l])=>`<button data-act="pd-split" data-v="${k}" aria-pressed="${(pd.split||'base')===k}">${esc(l)}</button>`).join('')}</div>
     <p class="small muted" style="margin:6px 0 0">${(pd.split||'base')==='clasica'?(schedFor(pd.goal,pd.days,'clasica').some(t=>t.startsWith('C'))?'Cada día trabajas un par de músculos: pecho y tríceps, espalda y bíceps, pierna, hombro y abdomen…':'Con tan pocos días de fuerza conviene cuerpo completo: sube los días para usar la rutina clásica.'):'Cada músculo se entrena 2 veces por semana: es lo más eficiente para progresar.'}</p></div>
-  <div><span class="lbl">Tu semana</span><div class="wkprev">${sched.map((ty,i)=>`<div class="${ty==='REST'?'rest':''}"><small>Día ${i+1}</small><b>${esc((PLAN[ty]||SPECIAL[ty]).n)}</b></div>`).join('')}</div></div>
+  <div><span class="lbl">Músculos a mejorar (opcional, hasta 2)</span><div class="habits" style="margin-top:6px">${Object.entries(FOCUS).map(([k,f])=>`<button class="habit" data-act="pd-focus" data-v="${k}" aria-pressed="${fl.includes(k)}"><span class="box">${fl.includes(k)?'✓':''}</span>${esc(f.n)}</button>`).join('')}</div>
+    <p class="small muted" style="margin:6px 0 0">${fl.length?(sched.includes('FOC')?`Más series de ${esc(focusNames(fl))} en sus días y un día extra de énfasis con otros ejercicios (sustituye ${(()=>{const b=schedFor(pd.goal,pd.days,pd.split)[sched.indexOf('FOC')];return b==='COND'?'al acondicionamiento':b==='Z2'?'a un día de cardio':'al día de brazos';})()}).`:`Más series de ${esc(focusNames(fl))} en sus días. ${pd.days<5?'Con 5 o 6 días por semana también añado un día extra de énfasis.':''}`):'Elige si quieres que algún músculo crezca más rápido: le doy más series y, si cabe, un segundo día a la semana.'}</p></div>
+  <div><span class="lbl">Tu semana</span><div class="wkprev">${sched.map((ty,i)=>`<div class="${ty==='REST'?'rest':''}"><small>Día ${i+1}</small><b>${esc(ty==='FOC'?`Énfasis: ${focusNames(fl)}`:(PLAN[ty]||SPECIAL[ty]).n)}</b></div>`).join('')}</div></div>
   <p class="small muted">Nutrición para este objetivo: ${nut.kcal} kcal/día (gasto estimado ${nut.tdee}) y ${nut.protein} g de proteína.${pd.where==='gym'?' En el gimnasio usaré las máquinas típicas (prensa, jalón, poleas…). Marca en Ajustes las que no haya.':' Usaré solo el equipo que marques en Ajustes.'}</p>
   ${changed&&pd.goal!==S.program.goal?(()=>{const W=weekOf(todayStr());const when=UI.pdWhen||'lunes';const auto=UI.pdAuto&&UI.pdAuto.goal===pd.goal?UI.pdAuto:null;const rec=goalDaysRec(pd.goal,pd.level);
     return `<div class="goalchg"><span class="lbl">Cambias a ${esc(GOALS[pd.goal].n)}</span>
@@ -3017,12 +3043,13 @@ document.addEventListener('click',e=>{
     case 'pd-when':UI.pdWhen=b.dataset.v;keepPlanScroll();break;
     case 'pd-where':UI.planDraft.where=b.dataset.v;keepPlanScroll();break;
     case 'pd-days':UI.planDraft.days=+b.dataset.v;UI.pdAuto=null;keepPlanScroll();break;
+    case 'pd-focus':{const pd=UI.planDraft;let f=focusList(pd.focus);const v=b.dataset.v;f=f.includes(v)?f.filter(x=>x!==v):[...f,v];if(f.length>2){f=f.slice(-2);toast('Máximo 2 músculos a la vez');}pd.focus=f;keepPlanScroll();break;}
     case 'pd-split':UI.planDraft.split=b.dataset.v;keepPlanScroll();break;
     case 'split-switch':{S.program.split=(S.program.split||'base')==='clasica'?'base':'clasica';S.program.dow=null;S.progress.swaps={};buildPlan();persist();UI.modal=null;render();toast(`Forma de entrenar: ${S.program.split==='clasica'?'clásica, 2 músculos por día':splitBaseL(S.program.goal,S.program.days)}`);break;}
     case 'pd-impact':UI.planDraft.lowImpact=!UI.planDraft.lowImpact;keepPlanScroll();break;
     case 'pd-reset':UI.planDraft=null;UI.pdAuto=null;keepPlanScroll();break;
-    case 'pd-apply':{const pd=UI.planDraft;if(b.dataset.mode==='zero'){Object.assign(S.program,{where:pd.where,level:pd.level,lowImpact:pd.lowImpact,split:pd.split||'base'});S.program.dow=null;S.progress.swaps={};const k=GOAL_BLOCK[pd.goal];startNextBlock({kind:k,len:(BLOCK_KINDS[k]||{}).len||12,goal:pd.goal,days:pd.days},UI.pdWhen||'lunes');UI.planDraft=null;UI.pdAuto=null;render();window.scrollTo(0,0);FX.system('Plan desde 0',`${GOALS[pd.goal].n} · ${pd.days} días · empieza ${UI.pdWhen==='hoy'?'hoy':'el lunes'}`,'gold');break;}
-      if((pd.split||'base')!==(S.program.split||'base'))S.program.dow=null;Object.assign(S.program,{goal:pd.goal,where:pd.where,days:pd.days,level:pd.level,lowImpact:pd.lowImpact,split:pd.split||'base'});S.progress.swaps={};buildPlan();
+    case 'pd-apply':{const pd=UI.planDraft;if(b.dataset.mode==='zero'){Object.assign(S.program,{where:pd.where,level:pd.level,lowImpact:pd.lowImpact,split:pd.split||'base',focus:focusList(pd.focus)});S.program.dow=null;S.progress.swaps={};const k=GOAL_BLOCK[pd.goal];startNextBlock({kind:k,len:(BLOCK_KINDS[k]||{}).len||12,goal:pd.goal,days:pd.days},UI.pdWhen||'lunes');UI.planDraft=null;UI.pdAuto=null;render();window.scrollTo(0,0);FX.system('Plan desde 0',`${GOALS[pd.goal].n} · ${pd.days} días · empieza ${UI.pdWhen==='hoy'?'hoy':'el lunes'}`,'gold');break;}
+      if((pd.split||'base')!==(S.program.split||'base'))S.program.dow=null;Object.assign(S.program,{goal:pd.goal,where:pd.where,days:pd.days,level:pd.level,lowImpact:pd.lowImpact,split:pd.split||'base',focus:focusList(pd.focus)});S.progress.swaps={};buildPlan();
       const n=nutritionFor(pd.goal,pd.days);S.profile.kcal=n.kcal;S.profile.protein=n.protein;UI.planDraft=null;persist();render();window.scrollTo(0,0);UI.pdAuto=null;toast(`Plan actualizado: ${GOALS[pd.goal].n}, ${pd.days} días`);break;}
     case 'toggle-item':{saveSettings(true);const it=S.profile.equip.items;it[b.dataset.k]=!it[b.dataset.k];buildPlan();persist();render();
       const bf=BAR_FIELDS[b.dataset.k];if(bf&&it[b.dataset.k]){const inp=$('#eq-'+bf[0]);if(inp){inp.scrollIntoView({block:'center'});inp.focus();inp.select();}toast(`¿Cuánto pesa tu ${bf[1].toLowerCase()}? Indícalo debajo.`);}break;}
