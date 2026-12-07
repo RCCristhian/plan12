@@ -299,7 +299,16 @@ const TEMPLATES={
   PUSH:{n:'Empuje',sub:'Pecho + hombro + tríceps',ab:'EM',slots:[['hpush','M'],['vpush','M'],['ipush','S'],['fly','S'],['lat','H'],['tri','A'],['tri2','A']]},
   PULL:{n:'Tirón',sub:'Espalda + bíceps',ab:'TI',slots:[['vpull','PB'],['hpull','M'],['hpull2','S'],['rear','H'],['bi','A'],['bi2','A'],['core','C']]},
   LEGS:{n:'Pierna',sub:'Cuádriceps + isquios + glúteo',ab:'PI',slots:[['squat','M'],['hinge','M'],['single','S'],['quad','A'],['ham','A'],['adduct','A'],['calf','H'],['core_ext','C']]},
+  /* Rutina clásica: 2 músculos por día */
+  CPT:{n:'Pecho y tríceps',sub:'Pecho + tríceps',ab:'PT',slots:[['hpush','M'],['ipush','M'],['fly','S'],['pushbw','S'],['tri','A'],['tri2','A'],['core','C']]},
+  CEB:{n:'Espalda y bíceps',sub:'Espalda + bíceps',ab:'EB',slots:[['vpull','PB'],['hpull','M'],['hpull2','S'],['vpull2','S'],['rear','H'],['bi','A'],['bi2','A']]},
+  CPI:{n:'Pierna',sub:'Cuádriceps + isquios + glúteo',ab:'PN',slots:[['squat','M'],['hinge','M'],['single','S'],['quad','A'],['ham','A'],['glute','S'],['calf','H'],['core_ext','C']]},
+  CHA:{n:'Hombro y abdomen',sub:'Hombro + core',ab:'HA',slots:[['vpush','M'],['ipush2','S'],['lat','H'],['rear','H'],['core_ext','C'],['core','C'],['core3','T']]},
+  CPH:{n:'Pierna y hombro',sub:'Pierna + hombro',ab:'PH',slots:[['squat','M'],['hinge','M'],['vpush','M'],['single','S'],['lat','H'],['calf','H'],['core_ext','C']]},
+  CBR:{n:'Brazos y core',sub:'Bíceps + tríceps + core',ab:'BR',slots:[['bi','A','A'],['tri','A','A'],['bi2','A','B'],['tri2','A','B'],['calf','H'],['core2','C'],['core3','T']]},
 };
+/* Orden de la rutina clásica según los días de fuerza de la semana */
+const CLASSIC_ROT={1:['FA'],2:['FA','FB'],3:['CPT','CEB','CPH'],4:['CPT','CEB','CPI','CHA'],5:['CPT','CEB','CPI','CHA','CBR'],6:['CPT','CEB','CPI','CHA','CBR','CPH']};
 
 /* ---------- Objetivos ---------- */
 const SCHEMES={
@@ -311,6 +320,8 @@ const SCHEMES={
     rest:{M:90,S:60,A:45,H:45,C:45,T:30,PB:120,N:75}},
   fuerza:{M:[[4,5,6],[5,4,6],[5,3,5]],S:[[3,6,8],[3,6,8],[4,5,7]],A:[[2,8,10],[3,8,10],[3,8,10]],H:[[2,10,12],[3,10,12],[3,10,12]],C:[[3,8,10],[3,8,12],[3,10,12]],T:[[2,25,35],[3,30,40],[3,40,50]],PB:[[5,2,4],[5,3,5],[6,3,5]],N:[[3,3,4],[3,3,4],[3,3,4]],
     rest:{M:210,S:150,A:90,H:75,C:60,T:45,PB:180,N:120}},
+  resistencia:{M:[[2,12,15],[3,12,15],[3,15,20]],S:[[2,15,20],[3,15,20],[3,15,20]],A:[[2,15,20],[3,15,20],[3,15,20]],H:[[2,15,20],[3,15,20],[3,20,25]],C:[[2,12,15],[3,15,20],[3,15,20]],T:[[2,30,40],[3,30,45],[3,40,60]],PB:[[3,3,5],[3,4,6],[4,5,8]],N:[[2,3,3],[2,3,4],[2,3,4]],
+    rest:{M:75,S:60,A:45,H:45,C:40,T:30,PB:120,N:75}},
   salud:{M:[[2,10,12],[3,10,12],[3,8,10]],S:[[2,12,15],[3,12,15],[3,10,12]],A:[[2,12,15],[2,12,15],[3,12,15]],H:[[2,12,15],[2,15,20],[3,15,20]],C:[[2,10,12],[3,10,15],[3,12,15]],T:[[2,20,30],[3,25,35],[3,30,45]],PB:[[3,2,4],[3,3,5],[4,3,6]],N:[[2,3,3],[2,3,3],[2,3,4]],
     rest:{M:90,S:75,A:60,H:60,C:45,T:40,PB:120,N:75}},
 };
@@ -323,7 +334,9 @@ const GOALS={
     sched:{3:['FA','REST','FB','REST','FC','REST','REST'],4:['UA','LA','REST','UB','LB','REST','REST'],5:['PUSH','PULL','LEGS','REST','UA','LA','REST'],6:['PUSH','PULL','LEGS','Z2','UA','LA','REST']}},
   fuerza:{n:'Ganar fuerza',d:'Pocas repeticiones con más carga en los básicos y descansos largos.',kcal:150,prot:1.8,
     sched:{3:['FA','REST','FB','REST','FC','REST','REST'],4:['UA','LA','REST','UB','LB','REST','REST'],5:['UA','LA','REST','UB','LB','Z2','REST'],6:['UA','LA','Z2','UB','LB','COND','REST']}},
-  salud:{n:'Forma y salud',d:'Cuerpo completo, cardio y movilidad. Para empezar o mantenerse en forma.',kcal:0,prot:1.6,
+  resistencia:{n:'Ganar resistencia',d:'Más aguante: series largas, descansos cortos y más cardio para cansarte menos en el día a día.',kcal:0,prot:1.6,
+    sched:{3:['FA','REST','Z2','REST','COND','REST','REST'],4:['FA','Z2','REST','FB','COND','REST','REST'],5:['FA','Z2','FB','REST','COND','Z2','REST'],6:['FA','Z2','FB','COND','FC','Z2','REST']}},
+  salud:{n:'En forma y vital',d:'Cuerpo completo, cardio y movilidad. Para sentirte con energía, moverte mejor y mantenerte en forma.',kcal:0,prot:1.6,
     sched:{3:['FA','REST','Z2','REST','FB','REST','REST'],4:['FA','Z2','FB','REST','COND','REST','REST'],5:['FA','Z2','FB','REST','FC','COND','REST'],6:['FA','Z2','FB','COND','FC','Z2','REST']}},
 };
 const LEVELS={principiante:'Principiante (menos de 6 meses)',intermedio:'Intermedio (6 meses a 2 años)',avanzado:'Avanzado (más de 2 años)'};
