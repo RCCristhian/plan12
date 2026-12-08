@@ -2,7 +2,7 @@
 :root{
   --skin:#F2C29B;--skinF:#D9A07A;--shirt:#22306A;--shirtF:#1A2552;--trim:#3EC6FF;--short:#1A2038;--shortF:#121729;--tights:#1C2550;--tightsF:#151C40;
   --shoe:#F4F7FF;--hair:#141428;--outline:#05070F;--eye:#0B1030;--eyehl:#FFFFFF;
-  --m-metal:#B9C6D8;--m-plate:#24345C;--m-hub:#B9C6D8;--m-frame:#55657F;--m-frame-top:#6F82A0;--m-pad:#2A3352;--m-pad-top:#3A466B;--m-cable:#8FA6C6;--floor:rgba(62,198,255,.16)}
+  --m-metal:#B9C6D8;--m-plate:#2C4378;--m-hub:#C9D4E4;--m-frame:#7486A6;--m-frame-top:#9AABC8;--m-pad:#323E62;--m-pad-top:#4A5A88;--m-cable:#8FA6C6;--floor:rgba(62,198,255,.16)}
 svg.fig{filter:drop-shadow(0 0 1.4px rgba(62,198,255,.55))}
 svg.fig path,svg.fig circle,svg.fig ellipse,svg.fig polygon{stroke:var(--outline);stroke-width:1.15;stroke-linejoin:round;paint-order:stroke}
 svg.fig .skin{fill:var(--skin)} svg.fig .skinF{fill:var(--skinF)}
@@ -19,3 +19,23 @@ svg.fig .floor{fill:var(--floor);stroke:none}
 svg.fig .sil .ol *{fill:var(--outline)!important;stroke:var(--outline)!important;stroke-width:2.1!important}
 svg.fig .sil .fl *{stroke:none!important}
 svg.fig .sil .fl .shirt,svg.fig .sil .fl .shirtF{stroke:none!important}
+/* Pictograma: cuerpo macizo de un color (hombre = acento de la app, mujer = violeta/rosa); lado lejano más apagado */
+svg.fig .pc{--c:var(--accent,#3EC6FF)} svg.fig .pc.w{--c:#B77BFF}
+html[data-style="2"] svg.fig .pc.w{--c:#FF86AE}
+svg.fig .pc path.pb{fill:color-mix(in srgb,var(--c) 7%,#F4F8FF);stroke:none}
+svg.fig .pc path.pf{fill:color-mix(in srgb,var(--c) 14%,#8C99B3);stroke:none}
+svg.fig .pc path.ph{fill:none;stroke:color-mix(in srgb,var(--c) 7%,#F4F8FF);stroke-linecap:round}
+svg.fig:has(.pc){filter:none} svg.fig .pc{filter:drop-shadow(0 0 1.6px color-mix(in srgb,var(--c) 55%,transparent))}
+svg.fig .pc path.po{fill:none;stroke:var(--c);stroke-width:3;stroke-linejoin:round}
+svg.fig .pc path.ph.po{stroke:var(--c);stroke-linecap:round}
+svg.fig .m-mat{fill:#1F3A5C} svg.fig .m-mat-top{fill:#2C5480}
+html[data-style="2"] svg.fig .m-mat{fill:#4A2E1E} html[data-style="2"] svg.fig .m-mat-top{fill:#6B4128}
+svg.fig .m-stack{fill:#2B3E6E} svg.fig .m-stack-top{fill:#3E5590}
+html[data-style="2"] svg.fig .m-stack{fill:#5A3A26} html[data-style="2"] svg.fig .m-stack-top{fill:#7A5034}
+svg.fig .pc.m path.po,svg.fig .pc.m path.ph.po{stroke:#3B4352}
+svg.fig .pc.m path.pb{fill:#F7F9FC} svg.fig .pc.m path.pf{fill:#A9B2C2}
+svg.fig .pc.m{filter:drop-shadow(0 0 1.2px rgba(255,255,255,.35))}
+/* Pesos bien visibles sobre el monigote blanco: disco de color con borde claro */
+svg.fig:has(.pc) .m-plate{fill:#0B0D12;stroke:#9AA3B5;stroke-width:1.1} svg.fig:has(.pc) .m-hub{fill:#6B7385}
+svg.fig:has(.pc) .m-metal,svg.fig:has(.pc) .m-metal-top{fill:#2A2F3A;stroke:#9AA3B5;stroke-width:.7}
+html[data-style="2"] svg.fig:has(.pc) .m-plate{fill:#0B0D12;stroke:#A89A8C}

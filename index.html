@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-07h">
+<link rel="manifest" href="manifest.json?v=2026-12-08a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-07h">
-<link rel="stylesheet" href="pin.css?v=2026-12-07h">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-07h">
+<meta name="statup-build" content="2026-12-08a">
+<link rel="stylesheet" href="pin.css?v=2026-12-08a">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-08a">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1092,6 +1092,13 @@ html[data-style="2"] .plan7 td.today .dn{color:var(--fire)}
 html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,26,.06)}
 .goalchg .choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;height:auto;padding:10px 12px}
 .goalchg .choice small{font-weight:500;color:var(--muted)}
+.ajmenu{padding:4px 0;display:flex;flex-direction:column}
+.ajmenu button{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ajmenu button:last-child{border-bottom:0}.ajmenu .ajic{font-size:20px;width:28px;text-align:center;flex:none}
+.ajmenu .ajtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ajmenu .ajtx small{color:var(--muted)}.ajmenu .ajch{font-size:22px;color:var(--muted)}
+.ajhead{display:flex;align-items:center;gap:12px}.ajhead h2{margin:0;font-size:20px}
+/* Animaciones de ejercicios sin fondo: el monigote va directo sobre la tarjeta (las ilustraciones conservan el suyo) */
+.bigviz,.thumb,.tthumb,.excard .v,.itimer .anim,.rf-img,html[data-style] .bigviz,html[data-style] .thumb,html[data-style] .tthumb,html[data-style] .excard .v{background:transparent!important}
 </style>
 </head>
 <body>
@@ -1137,18 +1144,18 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-07h"></script>
+<script src="config.js?v=2026-12-08a"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-07h"></script>
-<script src="js/catalog.js?v=2026-12-07h"></script>
-<script src="js/figure3d.js?v=2026-12-07h"></script>
-<script src="js/system.js?v=2026-12-07h"></script>
-<script src="js/fx.js?v=2026-12-07h"></script>
-<script src="js/art.js?v=2026-12-07h"></script>
-<script src="js/howto.js?v=2026-12-07h"></script>
-<script src="js/social.js?v=2026-12-07h"></script>
-<script src="js/guild.js?v=2026-12-07h"></script>
-<script src="js/coach.js?v=2026-12-07h"></script>
+<script src="pin.js?v=2026-12-08a"></script>
+<script src="js/catalog.js?v=2026-12-08a"></script>
+<script src="js/figure3d.js?v=2026-12-08a"></script>
+<script src="js/system.js?v=2026-12-08a"></script>
+<script src="js/fx.js?v=2026-12-08a"></script>
+<script src="js/art.js?v=2026-12-08a"></script>
+<script src="js/howto.js?v=2026-12-08a"></script>
+<script src="js/social.js?v=2026-12-08a"></script>
+<script src="js/guild.js?v=2026-12-08a"></script>
+<script src="js/coach.js?v=2026-12-08a"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1189,10 +1196,10 @@ const artHTML=id=>ART_VID.has(id)&&!RMOTION?`<span class="artanim vid"><video sr
   :ART_VID.has(id)?`<span class="artanim"><img src="art/${id}_a.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"></span>`
   :`<span class="artanim"><img src="art/${id}_a.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"><img class="b" src="art/${id}_b.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"></span>`;
 /* Miniatura para listas largas: inicio/fin alternando, sin video (muchos videos a la vez se quedan en negro en el móvil) */
-const animLite=id=>hasArt(id)?`<span class="artanim"><img src="art/${id}_a.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"><img class="b" src="art/${id}_b.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"></span>`:animSvg(id);
+const animLite=id=>animSvg(id);
 /* Figura 3D de los ejercicios con dibujo propio: reutilizan el movimiento del ejercicio base */
-const ANIM3D={remo_mesa:'invrow',remo_toalla:'invrow',fondos_silla:'pushup_dec',flex_pica:'pushup',flex_diamante:'pushup',yt_suelo:'revfly',curl_toalla:'hammer',zancada_bw:'lunge',bulgara_bw:'bulgarian',pm_bw:'sldl',gemelos_bw:'calf',caminar:'treadmill',silla_sentarse:'goblet',flex_pared:'pushup',abd_lateral_pie:'abductor',ext_rodilla_sentado:'leg_ext',curl_rodilla_pie:'leg_curl',puente:'bridge',tandem_pie:'calf',una_pierna:'calf',marcha_talon:'treadmill'};
-const animSvg=(id,view)=>hasArt(id)&&(!view||view==='art')?artHTML(id):FIG.svg(ANIM3D[id]||id,view&&view!=='art'?view:(id==='sideplank'?'f':'q'));
+const ANIM3D={remo_mesa:'invrow',remo_toalla:'invrow',fondos_silla:'chair_dip',flex_pica:'pushup',flex_diamante:'pushup',yt_suelo:'revfly',curl_toalla:'hammer',zancada_bw:'lunge',bulgara_bw:'bulgarian',pm_bw:'sldl',gemelos_bw:'calf',caminar:'treadmill',silla_sentarse:'goblet',flex_pared:'pushup',abd_lateral_pie:'abductor',ext_rodilla_sentado:'leg_ext',curl_rodilla_pie:'leg_curl',puente:'bridge',tandem_pie:'calf',una_pierna:'calf',marcha_talon:'treadmill'};
+const animSvg=(id,view)=>hasArt(id)&&view==='art'?artHTML(id):FIG.svg(ANIM3D[id]||id,view&&view!=='art'?view:(id==='sideplank'?'f':'q'));
 const mountAnims=root=>FIG.mount(root||document);
 const VIEW_NAMES=[['q','3/4'],['s','Lado'],['f','Frente'],['b','Espalda']];
 
@@ -1217,7 +1224,7 @@ function haveTok(tok){
 }
 /* Mayores de 60: ejercicios de más riesgo (impacto, colgarse, carga axial pesada, equilibrio exigente, cabeza abajo) */
 const SENIOR_AGE=60;const isSenior=()=>(+((S&&S.profile&&S.profile.age)||0))>=SENIOR_AGE;
-const SENIOR_AVOID=new Set(['burpee_ns','negativas','dominadas','chinups','rueda','swing','skull_z','flex_pica','elev_piernas','sentadilla','peso_muerto','flex_pies_elev','bulgara','bulgara_bw','pm_una_pierna','pm_bw','escaladores','flex_diamante','fondos_silla']);
+const SENIOR_AVOID=new Set(['burpee_ns','negativas','dominadas','chinups','rueda','swing','skull_z','flex_pica','elev_piernas','sentadilla','peso_muerto','flex_pies_elev','bulgara','bulgara_bw','pm_una_pierna','pm_bw','escaladores','flex_diamante','fondos_silla','fondos_paralelas','buenos_dias','hiperextensiones','sentadilla_frontal','thruster','press_militar_barra','remo_menton','curl_predicador']);
 const SENIOR_SUB={burpee_ns:['sentadilla_libre','10 sentadillas a ritmo cómodo'],swing:['puente_uni','12 puentes de glúteo'],escaladores:['dead_bug','10 dead bugs'],rueda:['plancha','plancha 20 s']};
 const rirTxt=W=>{if(!isSenior())return W.rir;return parseFloat(W.rir)>=3?W.rir:'2–3';};
 /* Ejercicios que se desbloquean al progresar (si al principio se evitaron) */
@@ -1579,7 +1586,7 @@ document.addEventListener('visibilitychange',()=>{
   if(hiddenAt&&Date.now()-hiddenAt>5*60*1000&&UI.unlocked&&hasPin()&&!UI.inSession&&!workoutLive()&&!Pin.isOpen()){UI.unlocked=false;requirePin().then(()=>{UI.unlocked=true;});}
 });
 function routeOf(h){if(h==='progreso'){UI.esub='progreso';return 'estado';}if(h==='ejercicios'){UI.plsub='ejercicios';return 'plan';}return ['hoy','plan','estado','amigos','ajustes'].includes(h)?h:'hoy';}
-window.addEventListener('hashchange',()=>{{const m=/pasos=(\d{1,6})/.exec(location.hash||'');if(m){history.replaceState(null,'',location.pathname+'#hoy');if(UI.unlocked)setSteps(+m[1],'sincronizado desde Atajos',null);else UI.pendingSteps=+m[1];return;}}const v=routeOf((location.hash||'').slice(1));if(v!==UI.view){UI.view=v;render();window.scrollTo(0,0);}});
+window.addEventListener('hashchange',()=>{{const m=/pasos=(\d{1,6})/.exec(location.hash||'');if(m){history.replaceState(null,'',location.pathname+'#hoy');if(UI.unlocked)setSteps(+m[1],'sincronizado desde Atajos',null);else UI.pendingSteps=+m[1];return;}}const v=routeOf((location.hash||'').slice(1));if(v!==UI.view){UI.view=v;UI.aj=null;render();window.scrollTo(0,0);}});
 
 /* =========================================================
    6. Cargas y progresión
@@ -2469,7 +2476,7 @@ function renderBoss(){
 function renderRivalMini(){
   socRefresh();const r=rivalData();if(!r)return '';const a=myCardData();
   const diff=a.xp-r.xp;
-  return `<section class="card stack"><div class="row between"><span class="lbl">Tu rival</span><button class="btn sm" data-act="goto-amigos">Ver</button></div>${vsHTML(a,r)}${radarSVG([{n:a.name||'Tú',stats:a.stats,color:meColor()},{n:r.name||'Rival',stats:r.stats,color:rivColor()}])}
+  return `<section class="card stack"><div class="row between"><span class="lbl">Tu rival</span><button class="btn sm" data-act="goto-amigos">Ver</button></div>${vsHTML(a,r)}
   <p class="small ${diff>=0?'':'muted'}" style="text-align:center">${diff>=0?`Vas <b class="gold">${diff.toLocaleString('es')} XP</b> por delante.`:`Te faltan <b style="color:var(--rival)">${(-diff).toLocaleString('es')} XP</b> para alcanzar a ${esc(r.name)}.`}</p></section>`;
 }
 function renderEstado(){
@@ -2485,8 +2492,8 @@ function renderEstado(){
       ${radarSVG([{n:S.sys.name||'Tú',stats:m.stats,color:meColor()}])}<div class="stack" style="gap:8px">${STATS6.map(([k])=>[k,statVal(m.stats,k)]).map(([k,v])=>`<div class="statrow"><b style="color:${SC[k][1]}">${k}</b><span><span class="sbar"><i style="width:${v/mx*100}%;background:${SC[k][1]};box-shadow:0 0 8px ${SC[k][1]}"></i></span><small class="muted">${SC[k][0]}</small></span><span class="sv">${v}</span></div>`).join('')}</div>
       <p class="small muted">FUE sube con sesiones de fuerza y subidas de carga · AGI con acondicionamiento, extras y movilidad · RES con cardio · VIT con descansos y pesajes · DIS con tu racha y misiones · SAB evaluando tus sesiones, haciendo pruebas y midiendo tu cintura.</p></section>
       ${renderTransform()}
-      <section class="card stack"><span class="lbl">Elige tu personaje</span><div class="avpick">${Object.entries(AVATARS).map(([k,a])=>`<button class="avopt" data-act="pick-avatar" data-k="${k}" aria-pressed="${curAvatar()===k}">${avImg(avFile(k,hairOf(k)),null,'alt=""')}<b>${esc(a.n)}</b><small>${a.sex==='m'?'Mujer':'Hombre'}</small></button>`).join('')}</div><p class="small muted">Tu personaje también es el que hace los ejercicios en las animaciones.</p></section>
-      ${renderOwnPhoto()}
+      ${UI.lookOpen?`<div class="row between"><b>Tu personaje</b><button class="btn sm" data-act="look-open">Cerrar</button></div><section class="card stack"><span class="lbl">Elige tu personaje</span><div class="avpick">${Object.entries(AVATARS).map(([k,a])=>`<button class="avopt" data-act="pick-avatar" data-k="${k}" aria-pressed="${curAvatar()===k}">${avImg(avFile(k,hairOf(k)),null,'alt=""')}<b>${esc(a.n)}</b><small>${a.sex==='m'?'Mujer':'Hombre'}</small></button>`).join('')}</div><p class="small muted">Tu personaje también es el que hace los ejercicios en las animaciones.</p></section>
+      ${renderOwnPhoto()}`:`<section class="card row between"><div><span class="lbl">Tu personaje</span><small class="muted" style="display:block">Aspecto, colores y foto propia</small></div><button class="btn" data-act="look-open">Personalizar</button></section>`}
       <section class="card stack"><span class="lbl">Rangos</span><div class="row" style="gap:8px">${SYS.RANKS.map(R=>`<div style="display:flex;flex-direction:column;align-items:center;gap:2px;opacity:${m.level>=R.min?1:.35}">${rankBadge(R.r,true)}<small class="muted">Nv. ${R.min}</small></div>`).join('')}</div></section>
       <section class="card stack"><span class="lbl">De dónde sale tu XP</span><div class="grid2">${Object.entries(m.parts).map(([k,v])=>`<div class="stat"><b>${v.toLocaleString('es')}</b><small>${k}</small></div>`).join('')}</div></section>`;
   }else if(sub==='logros'){
@@ -2531,7 +2538,7 @@ function renderFriends(){
   socRefresh();
   let h=`<section class="card stack"><span class="lbl">Licencia de cazador</span><div class="hero">${avatarHTML(96)}<div class="stack" style="gap:6px;min-width:0"><div class="row" style="gap:8px;flex-wrap:nowrap">${rankBadge(a.rank)}<div><div class="hname">${esc(a.name)}</div><small class="muted">Nv. ${a.level} · ${a.xp.toLocaleString('es')} XP</small></div></div>
     ${cloud?`<div><small class="muted">Tu código</small><div class="row"><span class="code">${SOCIAL.codeOf(USER.id)}</span><button class="btn sm" data-act="copy-code">Copiar</button></div></div>`:'<small class="muted">Entra con tu cuenta para tener código de cazador.</small>'}</div></div></section>`;
-  if(r)h+=`<section class="card stack"><div class="row between"><span class="lbl">Rival fijado</span>${r.shadow?'<span class="chip">Ritmo de referencia</span>':''}</div>${vsHTML(a,r,true)}${compareHTML(a,r)}
+  if(r)h+=`<section class="card stack"><div class="row between"><span class="lbl">Rival fijado</span>${r.shadow?'<span class="chip">Ritmo de referencia</span>':''}</div>${vsHTML(a,r,true)}${UI.cmpOpen?compareHTML(a,r):''}<button class="btn sm ghost" data-act="cmp-open">${UI.cmpOpen?'Ocultar comparación':'Ver comparación detallada'}</button>
     ${r.shadow?'<p class="small muted">Sombra avanza al ritmo de alguien que cumple el plan cada día. Si le ganas, vas mejor que lo previsto.</p>':`<button class="btn" data-act="friend-view" data-id="${r.id}">Ver perfil de ${esc(r.name)}</button>`}</section>`;
   if(!cloud){h+=`<section class="card stack"><span class="lbl">Amigos</span><p>Para añadir amigos y fijar a uno como rival necesitas entrar con tu cuenta (los amigos también se registran en StatUp).</p>${SB?'<button class="btn primary" data-act="go-login">Entrar con mi cuenta</button>':''}</section>`;return h;}
   if(UI.socErr&&!c)return h+`<section class="card stack"><span class="lbl">Amigos</span><p>No se pudo cargar la lista de amigos. Si es la primera vez, falta activar las tablas de amigos en la nube.</p><button class="btn" data-act="soc-reload">Reintentar</button></section>`;
@@ -2573,7 +2580,7 @@ function renderPlanConfig(){
   const changed=JSON.stringify({g:pd.goal,w:pd.where,d:pd.days,l:pd.level,i:pd.lowImpact,s:pd.split||'base',f:focusList(pd.focus).join()})!==JSON.stringify({g:S.program.goal,w:S.program.where,d:S.program.days,l:S.program.level,i:S.program.lowImpact,s:S.program.split||'base',f:focusList(S.program.focus).join()});
   const nut=nutritionFor(pd.goal,pd.days);
   const SRp=isSenior();const sched=SRp?srSched(pd.goal,pd.days):weekSched(pd.goal,pd.days,pd.split,pd.focus);const fl=SRp?[]:focusList(pd.focus);
-  return `<section class="card stack" id="plancfg"><div><span class="lbl">Tu plan</span><h2>${esc(GOALS[S.program.goal].n)} · ${S.program.where==='gym'?'Gimnasio':'Casa'} · ${S.program.days} días</h2><p class="small muted" style="margin:2px 0 0">${isSenior()?'Fuerza suave, equilibrio y caminatas':S.program.split==='clasica'?'Rutina clásica: 2 músculos por día':esc(splitBaseL(S.program.goal,S.program.days))}${!isSenior()&&focusList(S.program.focus).length?` · Prioridad: ${esc(focusNames(S.program.focus))}`:''}</p></div>
+  const full=`<section class="card stack" id="plancfg"><div><span class="lbl">Tu plan</span><h2>${esc(GOALS[S.program.goal].n)} · ${S.program.where==='gym'?'Gimnasio':'Casa'} · ${S.program.days} días</h2><p class="small muted" style="margin:2px 0 0">${isSenior()?'Fuerza suave, equilibrio y caminatas':S.program.split==='clasica'?'Rutina clásica: 2 músculos por día':esc(splitBaseL(S.program.goal,S.program.days))}${!isSenior()&&focusList(S.program.focus).length?` · Prioridad: ${esc(focusNames(S.program.focus))}`:''}</p></div>
   <div class="rec acc"><span class="dot"></span><span><b>Recomendado para ti: ${esc(GOALS[rec.goal].n)}.</b> ${esc(rec.why)} <span class="muted">(${fmtNum(st.w)} kg, ${S.profile.height} cm${S.profile.waist?`, cintura ${S.profile.waist} cm`:''}. Añade tu cintura en Ajustes para afinar.)</span></span></div>
   <div><span class="lbl">Objetivo</span><div class="goals">${Object.entries(GOALS).map(([k,g])=>`<button class="goal" data-act="pd-goal" data-v="${k}" aria-pressed="${pd.goal===k}"><b>${esc(g.n)}${k===rec.goal?' <span class="chip ok">Recomendado</span>':''}</b><small>${esc(g.d)}</small></button>`).join('')}</div></div>
   <div class="grid2">
@@ -2599,8 +2606,12 @@ function renderPlanConfig(){
     <p class="small muted" style="margin:0">En los dos casos tus cargas, títulos e historial se conservan.</p></div>`;})()
   :changed?`<div class="row"><button class="btn primary" data-act="pd-apply">Aplicar este plan</button><button class="btn" data-act="pd-reset">Deshacer cambios</button></div><p class="small muted">Tus cargas y tu historial se conservan. Los cambios de ejercicio que hiciste a mano se reinician.</p>`:''}
   </section>`;
+  // Plegado: resumen corto + semana; el formulario completo solo al pulsar «Cambiar plan»
+  if(!UI.pcfgOpen&&!changed){const k=full.indexOf('<div class="rec acc">');
+    return full.slice(0,k)+`<div class="wkprev">${sched.map((ty,i)=>`<div class="${ty==='REST'?'rest':''}"><small>Día ${i+1}</small><b>${esc(ty==='FOC'?`Énfasis: ${focusNames(fl)}`:(PLAN[ty]||SPECIAL[ty]).n)}</b></div>`).join('')}</div>
+      <div class="row"><button class="btn" data-act="pcfg-open" data-v="1">Cambiar plan</button></div></section>`;}
+  return full.replace('<div class="rec acc">','<div class="row"><button class="btn sm" data-act="pcfg-open" data-v="">Cerrar</button></div><div class="rec acc">');
 }
-
 /* ---------- Plan ---------- */
 function renderPlan(){
   if(!S.profile.start)return renderPlanConfig()+`<section class="card"><p>Configura tu fecha de inicio en Hoy para ver el calendario.</p></section>`;
@@ -2733,10 +2744,10 @@ function renderEjercicios(){
 function exDetailHTML(id,ctx){
   const e=EX[id],st=exState(id);const opts=loadOptions(id,st);
   let h=`<div class="row between"><h2>${esc(e.n)}</h2><button class="btn sm" data-act="modal-close">Cerrar</button></div>
-  ${(()=>{const dv=hasArt(e.anim)?'art':(e.anim==='sideplank'?'f':'q');let v=UI.figView||dv;if(v==='art'&&!hasArt(e.anim))v=dv;const vs=(hasArt(e.anim)?[['art','Dibujo']]:[]).concat(VIEW_NAMES);
+  ${(()=>{const dv=e.anim==='sideplank'?'f':'q';let v=UI.figView||dv;if(v==='art'&&!hasArt(e.anim))v=dv;const vs=VIEW_NAMES.concat(hasArt(e.anim)?[['art','Ilustración']]:[]);
   return `<div class="bigviz ${v==='art'?'isart':''}">${animSvg(e.anim,v)}</div><div class="seg" role="group" aria-label="Vista">${vs.map(([x,l])=>`<button data-act="fig-view" data-v="${x}" aria-pressed="${v===x}">${l}</button>`).join('')}</div>`;})()}
   <p class="small"><b>Músculos:</b> ${esc(e.m)}</p>
-  ${e.uni?`<div class="ladobox"><b>⇆ Por lado</b><span>${e.kind==='time'?'Aguanta el tiempo indicado con un lado y luego repite con el otro.':'Haz todas las repeticiones con un lado y luego repite con el otro.'} El objetivo indicado es para cada lado.</span></div>`:''}
+  ${e.uni?`<div class="ladobox"><b>⇆ Por lado</b><span>${e.alterna?'Alterna los lados en cada repetición.':e.kind==='time'?'Aguanta el tiempo indicado con un lado y luego repite con el otro.':'Haz todas las repeticiones con un lado y luego repite con el otro.'} El objetivo indicado es para cada lado.</span></div>`:''}
   ${(()=>{const H=typeof HOWTO!=='undefined'&&HOWTO[id];if(!H)return '';return `<div class="howto"><span class="lbl">Cómo se hace</span>
     <p><b>Posición inicial.</b> ${esc(H.pos)}</p>
     <ol>${H.mov.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
@@ -2779,9 +2790,10 @@ function renderAjustes(){
   const it=e.items||{};const gym=S.program.where==='gym'||Object.values(S.dayOv||{}).some(o=>o&&o.w==='gym');
   const exc=Object.keys(S.program.excluded||{}).filter(k=>EX[k]);
   const stv=isS2()?'2':'1';
-  return `<section class="card stack"><div><h3>Estilo de la app</h3><p class="small muted" style="margin:4px 0 0">Cambia cuando quieras. Es la misma app con todo lo que tienes: tus datos, progreso, gremio y amigos no cambian.</p></div>
-    <div class="stylepick">${[['1','Estilo 1 · Sistema','Neón azul, estilo anime'],['2','Estilo 2 · Reset','Cálido, sobrio y editorial']].map(([v,n,d])=>`<button data-act="set-style" data-v="${v}" aria-pressed="${stv===v}"><span class="spv s${v}" aria-hidden="true"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`).join('')}</div></section>
-  <section class="card stack"><h3>Perfil</h3><div class="grid2">
+  // Ajustes como menú: cada apartado abre su propia página para no amontonar todo
+  const B={estilo:`<section class="card stack"><div><h3>Estilo de la app</h3><p class="small muted" style="margin:4px 0 0">Cambia cuando quieras. Es la misma app con todo lo que tienes: tus datos, progreso, gremio y amigos no cambian.</p></div>
+    <div class="stylepick">${[['1','Estilo 1 · Sistema','Neón azul, estilo anime'],['2','Estilo 2 · Reset','Cálido, sobrio y editorial']].map(([v,n,d])=>`<button data-act="set-style" data-v="${v}" aria-pressed="${stv===v}"><span class="spv s${v}" aria-hidden="true"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`).join('')}</div></section>`,
+  perfil:`  <section class="card stack"><div class="grid2">
     <label class="field"><span>Sexo</span><select id="pf-sex" data-set="1"><option value="h" ${p.sex!=='m'?'selected':''}>Hombre</option><option value="m" ${p.sex==='m'?'selected':''}>Mujer</option></select></label>
     <label class="field"><span>Edad</span><input type="number" id="pf-age" data-set="1" value="${p.age}"></label>
     <label class="field"><span>Altura (cm)</span><input type="number" id="pf-height" data-set="1" value="${p.height}"></label>
@@ -2793,14 +2805,14 @@ function renderAjustes(){
     <label class="field"><span>Calorías objetivo</span><input type="number" id="pf-kcal" data-set="1" value="${p.kcal}"></label>
     <label class="field"><span>Proteína (g)</span><input type="number" id="pf-protein" data-set="1" value="${p.protein}"></label>
     <label class="field"><span>Inicio del plan (día 1)</span><input type="date" id="pf-start" data-set="1" value="${p.start||''}"></label></div>
-    <p class="small muted">Tu Zona 2 con ${p.age} años: ${hrZone().txt} (FC máx. estimada ${hrZone().max}). El objetivo, los días y el lugar se eligen en la pestaña Plan.</p>
+    <p class="small muted">Tu Zona 2: ${hrZone().txt} (FC máx. estimada ${hrZone().max}). El objetivo, los días y el lugar se eligen en la pestaña Plan.</p>
     ${isSenior()?`<p class="small muted">Si tienes tensión alta, problemas de corazón, osteoporosis o una operación reciente, consulta a tu médico antes de empezar.</p>`:''}
-    <div class="row between" style="gap:8px;flex-wrap:wrap"><span>Texto grande</span><div class="seg">${[['auto','Auto'],['on','Sí'],['off','No']].map(([k,l])=>`<button data-act="big-text" data-v="${k}" aria-pressed="${(p.bigText==null?'auto':p.bigText?'on':'off')===k}">${l}</button>`).join('')}</div></div></section>
-  ${gym?`<section class="card stack"><h3>Máquinas de tu gimnasio</h3><p class="small muted">Marcadas = disponibles. Quita las que tu gimnasio no tenga y el plan usará alternativas.</p>
+    <div class="row between" style="gap:8px;flex-wrap:wrap"><span>Texto grande</span><div class="seg">${[['auto','Auto'],['on','Sí'],['off','No']].map(([k,l])=>`<button data-act="big-text" data-v="${k}" aria-pressed="${(p.bigText==null?'auto':p.bigText?'on':'off')===k}">${l}</button>`).join('')}</div></div></section>`,
+  equipo:`  ${gym?`<section class="card stack"><p class="small muted">Marcadas = disponibles. Quita las que tu gimnasio no tenga y el plan usará alternativas.</p>
     ${EQUIP_GYM.map(g=>`<div><span class="lbl">${g.g}</span><div class="habits" style="margin-top:6px">${g.items.map(([k,l])=>`<button class="habit" data-act="toggle-mach" data-k="${k}" aria-pressed="${!S.gym.missing[k]}"><span class="box">${!S.gym.missing[k]?'✓':''}</span>${l}</button>`).join('')}</div></div>`).join('')}
     <div><span class="lbl">Barras del gimnasio</span><p class="small muted" style="margin-top:4px">Cada gimnasio tiene barras distintas. Indica cuánto pesan las que vas a usar.</p><div class="barws">${GYM_BAR_FIELDS.map(([f,l,ch])=>barBox('gym',f,l,ch,S.gym[f]??'',(S.gym.barOk||{})[f])).join('')}</div></div>
     <label class="field" style="max-width:240px"><span>Salto de peso de las máquinas (kg)</span><input type="number" step="0.5" id="gym-stack" data-set="1" value="${S.gym.stack||5}"></label></section>`
-  :`<section class="card stack"><h3>Tu equipo en casa</h3><p class="small muted">Marca lo que tienes. El plan solo usa ejercicios que puedes hacer con este equipo y solo recomienda cargas que puedes montar.</p>
+  :`<section class="card stack"><p class="small muted">Marca lo que tienes. El plan solo usa ejercicios que puedes hacer con este equipo y solo recomienda cargas que puedes montar.</p>
     ${EQUIP_HOME.map(g=>`<div><span class="lbl">${g.g}</span><div class="habits" style="margin-top:6px">${g.items.map(([k,l,h])=>`<button class="habit" data-act="toggle-item" data-k="${k}" aria-pressed="${!!it[k]}"><span class="box">${it[k]?'✓':''}</span><span>${l}${h?`<br><small class="muted">${h}</small>`:''}</span></button>`).join('')}</div>${g.g==='Barras y discos'?`<div class="barws">${Object.entries(BAR_FIELDS).filter(([k])=>it[k]).map(([k,[f,l,ch]])=>barBox('eq',f,l,ch,e[f],(e.barOk||{})[f])).join('')}</div>`:''}</div>`).join('')}
     <div class="grid2">
     
@@ -2812,19 +2824,24 @@ function renderAjustes(){
     ${it.pesas_rusas?tbl('kbT','Pesas rusas','Una fila por peso','Unidades'):''}
     </div>
     <p class="small muted" id="loadsPrev">${loadsPrevTxt()}</p></section>`}
-  ${exc.length?`<section class="card stack"><h3>Ejercicios quitados</h3><p class="small muted">Los quitaste porque no podías hacerlos. Toca para recuperarlos.</p><div class="row">${exc.map(k=>`<button class="btn sm" data-act="unexclude" data-id="${k}">↺ ${esc(EX[k].n)}</button>`).join('')}</div></section>`:''}
-  <section class="card stack"><h3>Durante la sesión</h3>
+  ${exc.length?`<section class="card stack"><h3>Ejercicios quitados</h3><p class="small muted">Los quitaste porque no podías hacerlos. Toca para recuperarlos.</p><div class="row">${exc.map(k=>`<button class="btn sm" data-act="unexclude" data-id="${k}">↺ ${esc(EX[k].n)}</button>`).join('')}</div></section>`:''}`,
+  sesion:`  <section class="card stack">
     <button class="habit" data-act="toggle-pref" data-k="autoRest" aria-pressed="${!!p.autoRest}"><span class="box">${p.autoRest?'✓':''}</span>Iniciar descanso al marcar una serie</button>
     <button class="habit" data-act="toggle-share" aria-pressed="${p.shareWorkouts!==false}"><span class="box">${p.shareWorkouts!==false?'✓':''}</span>Compartir mis entrenos con mis amigos (series, pesos y repeticiones)</button>
-    <button class="habit" data-act="toggle-pref" data-k="sound" aria-pressed="${!!p.sound}"><span class="box">${p.sound?'✓':''}</span>Sonido al terminar el descanso</button></section>
-  <button class="btn primary block" data-act="save-settings">Guardar ajustes</button><p class="small muted" style="text-align:center;margin-top:-6px">Los cambios también se guardan solos al salir de cada casilla.</p>
-  <section class="card stack"><h3>Cuenta y seguridad</h3><p class="small muted">${USER?`Conectado como <b>${esc(USER.email||'tu cuenta')}</b>.`:'Usando la app sin cuenta, solo en este dispositivo.'}</p><div class="row"><button class="btn" data-act="change-pin">${hasPin()?'Cambiar código de 4 dígitos':'Crear código de 4 dígitos'}</button>${USER?'<button class="btn" data-act="sync-now">Sincronizar ahora</button><button class="btn danger" data-act="logout">Cerrar sesión</button>':(SB?'<button class="btn primary" data-act="go-login">Entrar con mi cuenta</button>':'')}</div></section>
+    <button class="habit" data-act="toggle-pref" data-k="sound" aria-pressed="${!!p.sound}"><span class="box">${p.sound?'✓':''}</span>Sonido al terminar el descanso</button></section>`,
+  cuenta:`  <section class="card stack"><h3>Cuenta y seguridad</h3><p class="small muted">${USER?`Conectado como <b>${esc(USER.email||'tu cuenta')}</b>.`:'Usando la app sin cuenta, solo en este dispositivo.'}</p><div class="row"><button class="btn" data-act="change-pin">${hasPin()?'Cambiar código de 4 dígitos':'Crear código de 4 dígitos'}</button>${USER?'<button class="btn" data-act="sync-now">Sincronizar ahora</button><button class="btn danger" data-act="logout">Cerrar sesión</button>':(SB?'<button class="btn primary" data-act="go-login">Entrar con mi cuenta</button>':'')}</div></section>
   <section class="card stack"><h3>Copia de seguridad</h3><p class="small muted">${USER?'Tus datos se guardan en tu cuenta (solo tú los ves) y además en este dispositivo.':'Ahora mismo los datos solo están en este dispositivo.'} Exporta una copia de vez en cuando.</p>
     <div class="row"><button class="btn" data-act="export">Descargar copia (.json)</button><button class="btn" data-act="copy-export">Copiar datos</button></div>
     <label class="field"><span>Restaurar desde copia (pega el JSON o elige el archivo)</span><textarea id="importTxt" placeholder='{"profile":...}'></textarea></label>
     <div class="row"><input type="file" id="importFile" accept=".json,application/json" aria-label="Archivo de copia"><button class="btn" data-act="import">Restaurar</button></div></section>
-  <section class="card stack"><h3>Borrar todo</h3><p class="small muted">Elimina sesiones, cargas y mediciones. No se puede deshacer.</p><button class="btn danger" data-act="reset">${UI.confirmReset?'Toca otra vez para borrar todo':'Borrar todos los datos'}</button></section>`;
+  <section class="card stack"><h3>Borrar todo</h3><p class="small muted">Elimina sesiones, cargas y mediciones. No se puede deshacer.</p><button class="btn danger" data-act="reset">${UI.confirmReset?'Toca otra vez para borrar todo':'Borrar todos los datos'}</button></section>`};
+  const saveB=`  <button class="btn primary block" data-act="save-settings">Guardar ajustes</button><p class="small muted" style="text-align:center;margin-top:-6px">Los cambios también se guardan solos al salir de cada casilla.</p>`;
+  const MENU=[['perfil','Perfil y objetivos','Sexo, altura, peso, calorías y pasos','👤'],['equipo',gym?'Máquinas del gimnasio':'Tu equipo en casa',gym?'Qué máquinas y barras tiene tu gimnasio':'Lo que tienes para entrenar y tus pesos','🏋️'],['sesion','Durante la sesión','Descansos, sonido y compartir entrenos','⏱️'],['estilo','Apariencia','Estilo de la app','🎨'],['cuenta','Cuenta y datos','Código, copia de seguridad y borrar datos','🔒']];
+  const cur=MENU.find(m=>m[0]===UI.aj);
+  if(!cur)return `<section class="card ajmenu" aria-label="Ajustes">${MENU.map(([k,n,d,ic])=>`<button data-act="aj-open" data-v="${k}"><span class="ajic" aria-hidden="true">${ic}</span><span class="ajtx"><b>${n}</b><small>${d}</small></span><span class="ajch" aria-hidden="true">›</span></button>`).join('')}</section>`;
+  return `<div class="ajhead"><button class="btn sm" data-act="aj-open" data-v="">‹ Ajustes</button><h2>${cur[1]}</h2></div>${B[cur[0]]}${['perfil','equipo','sesion'].includes(cur[0])?saveB:''}`;
 }
+
 function loadsPrevTxt(){const it=S.profile.equip.items||{};const parts=HOME_BARS.filter(b=>it[b[1]]).map(b=>`barra ${b[3]} ${loadsPreview(b[0])}`);const d=dbList(false);if(it.mancuernas&&d.length)parts.push(`mancuernas por par ${d.map(fmtNum).join(', ')} kg`);return parts.length?'Cargas posibles: '+parts.join(' · '):'';}
 function loadsPreview(bar){const c=barCfg(bar);const l=sideSums(c.plates).map(s=>c.bar+2*s);return l.length>8?`${l[0]}–${l[l.length-1]} kg (${l.length} opciones)`:l.join(', ')+' kg';}
 
@@ -3016,6 +3033,8 @@ document.addEventListener('click',e=>{
     case 'sleep':{const t=todayStr();const h=S.habits[t]=S.habits[t]||{};const prev=SYS.sleepH(h);const d=b.dataset.d;const nx=d==='set7'?7:d==='set8'?8:Math.max(0,Math.min(14,prev+(+d)));h.sueno=nx;persist();
       if(prev<7&&nx>=7){gainFx(b,8);beep(1046,.12);FX.system('Misión cumplida','Regeneración completa');}keepScrollHome();sysCheck();break;}
     case 'steps-save':{const v=Math.max(0,Math.round(num($('#steps-in').value)||0));setSteps(v,'escrito a mano',b);break;}
+    case 'pcfg-open':UI.pcfgOpen=!!b.dataset.v;if(!UI.pcfgOpen)UI.planDraft=null;render();if(UI.pcfgOpen){const c=document.getElementById('plancfg');if(c)c.scrollIntoView({block:'start'});}break;
+    case 'look-open':UI.lookOpen=!UI.lookOpen;render();break;case 'cmp-open':UI.cmpOpen=!UI.cmpOpen;render();break;case 'aj-open':UI.aj=b.dataset.v||null;render();window.scrollTo(0,0);break;
     case 'steps-help':UI.modal={kind:'steps'};renderModal();break;
     case 'copy-steps-url':{const u=location.origin+location.pathname+'#pasos=';try{navigator.clipboard.writeText(u).then(()=>toast('Dirección copiada'),()=>toast(u));}catch(e){toast(u);}break;}
     case 'water':{const t=todayStr();const h=S.habits[t]=S.habits[t]||{};const prev=SYS.water(h);const nx=Math.max(0,Math.min(12,prev+(+b.dataset.d)));h.agua=nx;persist();if(nx>prev&&nx<=8){gainFx(b,nx===8?12:2);beep(nx===8?1175:740,.08);if(nx===8)FX.system('Misión cumplida','Hidratación completa: 8 vasos');}keepScrollHome();sysCheck();break;}
@@ -3109,7 +3128,7 @@ document.addEventListener('click',e=>{
     case 'split-switch':{S.program.split=(S.program.split||'base')==='clasica'?'base':'clasica';S.program.dow=null;S.progress.swaps={};buildPlan();persist();UI.modal=null;render();toast(`Forma de entrenar: ${S.program.split==='clasica'?'clásica, 2 músculos por día':splitBaseL(S.program.goal,S.program.days)}`);break;}
     case 'pd-impact':UI.planDraft.lowImpact=!UI.planDraft.lowImpact;keepPlanScroll();break;
     case 'pd-reset':UI.planDraft=null;UI.pdAuto=null;keepPlanScroll();break;
-    case 'pd-apply':{const pd=UI.planDraft;if(b.dataset.mode==='zero'){Object.assign(S.program,{where:pd.where,level:pd.level,lowImpact:pd.lowImpact,split:pd.split||'base',focus:focusList(pd.focus)});S.program.dow=null;S.progress.swaps={};const k=GOAL_BLOCK[pd.goal];startNextBlock({kind:k,len:(BLOCK_KINDS[k]||{}).len||12,goal:pd.goal,days:pd.days},UI.pdWhen||'lunes');UI.planDraft=null;UI.pdAuto=null;render();window.scrollTo(0,0);FX.system('Plan desde 0',`${GOALS[pd.goal].n} · ${pd.days} días · empieza ${UI.pdWhen==='hoy'?'hoy':'el lunes'}`,'gold');break;}
+    case 'pd-apply':{const pd=UI.planDraft;UI.pcfgOpen=false;if(b.dataset.mode==='zero'){Object.assign(S.program,{where:pd.where,level:pd.level,lowImpact:pd.lowImpact,split:pd.split||'base',focus:focusList(pd.focus)});S.program.dow=null;S.progress.swaps={};const k=GOAL_BLOCK[pd.goal];startNextBlock({kind:k,len:(BLOCK_KINDS[k]||{}).len||12,goal:pd.goal,days:pd.days},UI.pdWhen||'lunes');UI.planDraft=null;UI.pdAuto=null;render();window.scrollTo(0,0);FX.system('Plan desde 0',`${GOALS[pd.goal].n} · ${pd.days} días · empieza ${UI.pdWhen==='hoy'?'hoy':'el lunes'}`,'gold');break;}
       if((pd.split||'base')!==(S.program.split||'base'))S.program.dow=null;Object.assign(S.program,{goal:pd.goal,where:pd.where,days:pd.days,level:pd.level,lowImpact:pd.lowImpact,split:pd.split||'base',focus:focusList(pd.focus)});S.progress.swaps={};buildPlan();
       const n=nutritionFor(pd.goal,pd.days);S.profile.kcal=n.kcal;S.profile.protein=n.protein;UI.planDraft=null;persist();render();window.scrollTo(0,0);UI.pdAuto=null;toast(`Plan actualizado: ${GOALS[pd.goal].n}, ${pd.days} días`);break;}
     case 'toggle-item':{saveSettings(true);const it=S.profile.equip.items;it[b.dataset.k]=!it[b.dataset.k];buildPlan();persist();render();
