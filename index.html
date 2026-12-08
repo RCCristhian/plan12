@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-08a">
+<link rel="manifest" href="manifest.json?v=2026-12-08b">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-08a">
-<link rel="stylesheet" href="pin.css?v=2026-12-08a">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-08a">
+<meta name="statup-build" content="2026-12-08b">
+<link rel="stylesheet" href="pin.css?v=2026-12-08b">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-08b">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1099,6 +1099,23 @@ html[data-style="2"] .goalchg{border-color:var(--fire);background:rgba(255,106,2
 .ajhead{display:flex;align-items:center;gap:12px}.ajhead h2{margin:0;font-size:20px}
 /* Animaciones de ejercicios sin fondo: el monigote va directo sobre la tarjeta (las ilustraciones conservan el suyo) */
 .bigviz,.thumb,.tthumb,.excard .v,.itimer .anim,.rf-img,html[data-style] .bigviz,html[data-style] .thumb,html[data-style] .tthumb,html[data-style] .excard .v{background:transparent!important}
+
+/* franja de descanso minimizada: más visible */
+#restbar{border-top:2px solid var(--accent);background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 26%,#0E1830),color-mix(in srgb,var(--accent) 10%,#1B1040));box-shadow:0 -8px 26px color-mix(in srgb,var(--accent) 40%,transparent)}
+#restbar .bar{height:6px;box-shadow:0 0 10px var(--accent)}
+#restbar .tm,#restbar .rb-open.tm{color:var(--accent);text-shadow:0 0 12px color-mix(in srgb,var(--accent) 60%,transparent)}
+#restbar .btn{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+html[data-style="2"] #restbar{border-top:2px solid var(--fire);background:linear-gradient(90deg,color-mix(in srgb,var(--fire) 24%,#1B1815),#1B1815);box-shadow:0 -8px 26px color-mix(in srgb,var(--fire) 38%,transparent)}
+html[data-style="2"] #restbar .bar{background:var(--fire);box-shadow:0 0 10px var(--fire)}
+html[data-style="2"] #restbar .tm,html[data-style="2"] #restbar .rb-open.tm{color:var(--fire);text-shadow:0 0 12px color-mix(in srgb,var(--fire) 55%,transparent)}
+html[data-style="2"] #restbar .btn{border-color:color-mix(in srgb,var(--fire) 55%,transparent);background:color-mix(in srgb,var(--fire) 12%,transparent)}
+html[data-style] #restbar.end .btn{color:var(--ink);border-color:color-mix(in srgb,var(--ok) 60%,transparent);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+#restbar.end,html[data-style="2"] #restbar.end{color:var(--ink);border-top-color:var(--ok);background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 38%,#0E1410),color-mix(in srgb,var(--ok) 14%,#101814));animation:rbpulse 1.6s ease-in-out infinite}
+#restbar.end .tm,#restbar.end .rb-open.tm,html[data-style="2"] #restbar.end .rb-open.tm{color:var(--ok);text-shadow:0 0 12px color-mix(in srgb,var(--ok) 60%,transparent)}
+#restbar.end .bar,html[data-style="2"] #restbar.end .bar{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+#restbar.end .rb-minus{display:none}
+@keyframes rbpulse{0%,100%{box-shadow:0 -8px 22px color-mix(in srgb,var(--ok) 30%,transparent)}50%{box-shadow:0 -10px 34px color-mix(in srgb,var(--ok) 65%,transparent)}}
+@media (prefers-reduced-motion: reduce){#restbar.end{animation:none}}
 </style>
 </head>
 <body>
@@ -1121,9 +1138,9 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
     <button class="tm rb-open" id="rbTime" data-act="rest-open" aria-label="Abrir el descanso en grande">1:30</button>
     <button class="lb rb-open" data-act="rest-open"><b id="rbLabel">Descanso</b><span id="rbSub">Toca para verlo en grande</span></button>
     <div class="row">
-      <button class="btn" data-act="rest-add" data-v="-15" aria-label="Quitar 15 segundos">−15</button>
+      <button class="btn rb-minus" data-act="rest-add" data-v="-15" aria-label="Quitar 15 segundos">−15</button>
       <button class="btn" data-act="rest-add" data-v="15" aria-label="Añadir 15 segundos">+15</button>
-      <button class="btn" data-act="rest-stop">Saltar</button>
+      <button class="btn" data-act="rest-stop" id="rbStop">Saltar</button>
     </div>
   </div>
 </div>
@@ -1144,18 +1161,18 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-08a"></script>
+<script src="config.js?v=2026-12-08b"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-08a"></script>
-<script src="js/catalog.js?v=2026-12-08a"></script>
-<script src="js/figure3d.js?v=2026-12-08a"></script>
-<script src="js/system.js?v=2026-12-08a"></script>
-<script src="js/fx.js?v=2026-12-08a"></script>
-<script src="js/art.js?v=2026-12-08a"></script>
-<script src="js/howto.js?v=2026-12-08a"></script>
-<script src="js/social.js?v=2026-12-08a"></script>
-<script src="js/guild.js?v=2026-12-08a"></script>
-<script src="js/coach.js?v=2026-12-08a"></script>
+<script src="pin.js?v=2026-12-08b"></script>
+<script src="js/catalog.js?v=2026-12-08b"></script>
+<script src="js/figure3d.js?v=2026-12-08b"></script>
+<script src="js/system.js?v=2026-12-08b"></script>
+<script src="js/fx.js?v=2026-12-08b"></script>
+<script src="js/art.js?v=2026-12-08b"></script>
+<script src="js/howto.js?v=2026-12-08b"></script>
+<script src="js/social.js?v=2026-12-08b"></script>
+<script src="js/guild.js?v=2026-12-08b"></script>
+<script src="js/coach.js?v=2026-12-08b"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1799,10 +1816,10 @@ function tickRest(){
   if(left<=3&&left>0&&!REST.beeped.has(left)){REST.beeped.add(left);if(!say(['uno','dos','tres'][left-1],'es-ES',{rate:1.1}))beep(660,.12);}
   if(leftMs<=0){
     if(!REST.beeped.has(0)){REST.beeped.add(0);sayGo();vibrate([250,120,250]);}
-    $('#restbar').classList.add('end');$('#restfs').classList.add('end');$('#rbTime').textContent='¡Ya!';$('#rfTime').textContent='¡Ya!';$('#rbLabel').textContent='A por la siguiente serie';$('#rfLabel').textContent='A por la siguiente serie';$('#rbBar').style.width='100%';$('#rfRing').style.strokeDashoffset=0;
-    if(leftMs<-15000&&REST.mini)stopRest();return;
+    $('#restbar').classList.add('end');$('#restfs').classList.add('end');const over=Math.floor(-leftMs/1000);$('#rbTime').textContent=over<3?'¡Ya!':'+'+fmtSec(over);$('#rfTime').textContent='¡Ya!';$('#rbLabel').textContent='¡Se acabó!';$('#rbSub').textContent=over<3?'A por la siguiente serie':'Descanso extra';$('#rbStop').textContent='Listo';$('#rfLabel').textContent='A por la siguiente serie';$('#rbBar').style.width='100%';$('#rfRing').style.strokeDashoffset=0;
+    return;
   }
-  $('#restbar').classList.remove('end');$('#restfs').classList.remove('end');
+  $('#restbar').classList.remove('end');$('#restfs').classList.remove('end');if($('#rbStop').textContent!=='Saltar'){$('#rbStop').textContent='Saltar';$('#rbLabel').textContent=REST.label;$('#rbSub').textContent=REST.sub||'Toca para verlo en grande';}
   const t=fmtSec(leftMs/1000),fr=Math.min(1,Math.max(0,1-leftMs/1000/REST.total));
   $('#rbTime').textContent=t;$('#rfTime').textContent=t;$('#rbBar').style.width=`${fr*100}%`;$('#rfRing').style.strokeDasharray=C;$('#rfRing').style.strokeDashoffset=C*(1-fr);
 }
@@ -3172,7 +3189,7 @@ document.addEventListener('click',e=>{
     case 'sound-toggle':{S.profile.sound=!S.profile.sound;persist();if(S.profile.sound){unlockAudio();say('Sonido activado','es-ES');}else{try{speechSynthesis.cancel();}catch(e){}}b.innerHTML=S.profile.sound?ICO_SND:ICO_MUTE;b.setAttribute('aria-pressed',String(!S.profile.sound));b.setAttribute('aria-label',S.profile.sound?'Silenciar sonidos y voz':'Activar sonidos y voz');document.querySelectorAll('[data-act="sound-toggle"]').forEach(x=>{x.innerHTML=b.innerHTML;x.setAttribute('aria-pressed',String(!S.profile.sound));});toast(S.profile.sound?'Sonido y voz activados':'Silencio: sin sonidos ni voz');break;}
     case 'rest-ex':startRest(d.items[i].presc.rest,`Descanso · ${EX[d.items[i].exId].n}`,'',{next:nextSet(d.items),exId:d.items[i].exId,base:d.items[i].presc.rest});break;
     case 'rest-free':startRest(90,'Descanso','',{next:d&&d.items?nextSet(d.items):null});break;
-    case 'rest-add':{const v=+b.dataset.v;REST.end+=v*1000;REST.total=Math.max(5,REST.total+v);REST.adj+=v;if(REST.end<Date.now())REST.end=Date.now();$('#restbar').classList.remove('end');$('#restfs').classList.remove('end');REST.beeped=new Set();tickRest();break;}
+    case 'rest-add':{const v=+b.dataset.v;if(v>0&&REST.end<Date.now())REST.end=Date.now();REST.end+=v*1000;REST.total=Math.max(5,REST.total+v);REST.adj+=v;if(REST.end<Date.now())REST.end=Date.now();$('#restbar').classList.remove('end');$('#restfs').classList.remove('end');REST.beeped=new Set();tickRest();break;}
     case 'rest-stop':stopRest();break;
     case 'big-text':{const v=b.dataset.v;S.profile.bigText=v==='auto'?null:v==='on';persist('profile');render();break;}
     case 'rest-min':REST.mini=true;if(S.draft){S.draft.restMini=true;saveDraft();}showRest();break;
