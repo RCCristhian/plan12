@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-08d">
+<link rel="manifest" href="manifest.json?v=2026-12-08e">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-08d">
-<link rel="stylesheet" href="pin.css?v=2026-12-08d">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-08d">
+<meta name="statup-build" content="2026-12-08e">
+<link rel="stylesheet" href="pin.css?v=2026-12-08e">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-08e">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1161,18 +1161,18 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-08d"></script>
+<script src="config.js?v=2026-12-08e"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-08d"></script>
-<script src="js/catalog.js?v=2026-12-08d"></script>
-<script src="js/figure3d.js?v=2026-12-08d"></script>
-<script src="js/system.js?v=2026-12-08d"></script>
-<script src="js/fx.js?v=2026-12-08d"></script>
-<script src="js/art.js?v=2026-12-08d"></script>
-<script src="js/howto.js?v=2026-12-08d"></script>
-<script src="js/social.js?v=2026-12-08d"></script>
-<script src="js/guild.js?v=2026-12-08d"></script>
-<script src="js/coach.js?v=2026-12-08d"></script>
+<script src="pin.js?v=2026-12-08e"></script>
+<script src="js/catalog.js?v=2026-12-08e"></script>
+<script src="js/figure3d.js?v=2026-12-08e"></script>
+<script src="js/system.js?v=2026-12-08e"></script>
+<script src="js/fx.js?v=2026-12-08e"></script>
+<script src="js/art.js?v=2026-12-08e"></script>
+<script src="js/howto.js?v=2026-12-08e"></script>
+<script src="js/social.js?v=2026-12-08e"></script>
+<script src="js/guild.js?v=2026-12-08e"></script>
+<script src="js/coach.js?v=2026-12-08e"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -3044,9 +3044,9 @@ document.addEventListener('click',e=>{
     case 'replace-draft':S.draft=null;UI.modal=null;openSession(b.dataset.type);break;
     case 'sess-close':if(d&&d.stage==='result'){S.draft=null;persist('draft');closeSession();UI.view='hoy';location.hash='hoy';render();break;}closeSession();break;
     case 'open-sess':UI.modal={kind:'sess',id:b.dataset.id};UI.confirmDel=null;renderModal();break;
-    case 'modal-close':UI.modal=(UI.modal&&UI.modal.back)||null;renderModal();break;
+    case 'modal-close':{UI.modal=(UI.modal&&UI.modal.back)||null;renderModal();const y=UI.modal&&UI.modal.scr;if(y){const sh=document.querySelector('.modal .sheet');if(sh){sh.scrollTop=y;requestAnimationFrame(()=>{sh.scrollTop=y;});}}break;}
     case 'tech':UI.modal={kind:'ex',id:b.dataset.id,ctx:'sess'};renderModal();break;
-    case 'ex-detail':{const pv=UI.modal&&UI.modal.kind!=='ex'?UI.modal:(UI.modal&&UI.modal.back)||null;UI.modal={kind:'ex',id:b.dataset.id,back:pv};renderModal();const sh=document.querySelector('.modal .sheet');if(sh)sh.scrollTop=0;break;}
+    case 'ex-detail':{const pv=UI.modal&&UI.modal.kind!=='ex'?UI.modal:(UI.modal&&UI.modal.back)||null;if(pv&&UI.modal===pv){const sh0=document.querySelector('.modal .sheet');if(sh0)pv.scr=sh0.scrollTop;}UI.modal={kind:'ex',id:b.dataset.id,back:pv};renderModal();const sh=document.querySelector('.modal .sheet');if(sh)sh.scrollTop=0;break;}
     case 'habit':{const t=todayStr();const h=S.habits[t]=S.habits[t]||{};h[b.dataset.k]=!h[b.dataset.k];persist();if(h[b.dataset.k]){gainFx(b,8);beep(988,.08);}keepScrollHome();sysCheck();break;}
     case 'prot':{const t=todayStr();const h=S.habits[t]=S.habits[t]||{};const tgt=SYS.protTarget(S);const prev=SYS.protG(S,h);const nx=b.dataset.d==='full'?Math.max(prev,tgt):Math.max(0,Math.min(400,prev+(+b.dataset.d)));h.protG=nx;delete h.prot;persist();
       if(nx>prev){FX.float(b,`+${nx-prev} g`,'gold');if(prev<tgt&&nx>=tgt){gainFx(b,8);beep(1175,.12);FX.system('Misión cumplida','Combustible completo: '+tgt+' g de proteína');}}keepScrollHome();sysCheck();break;}
