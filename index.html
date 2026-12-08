@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-07f">
+<link rel="manifest" href="manifest.json?v=2026-12-07g">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-07f">
-<link rel="stylesheet" href="pin.css?v=2026-12-07f">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-07f">
+<meta name="statup-build" content="2026-12-07g">
+<link rel="stylesheet" href="pin.css?v=2026-12-07g">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-07g">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -274,7 +274,8 @@ ul.cues{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
 .ktab{width:100%;border-collapse:collapse;font-size:13px}
 .ktab th,.ktab td{text-align:left;vertical-align:top;padding:7px 6px;border-top:1px solid var(--line)}
 .ktab th{font-size:11.5px;color:var(--muted);font-weight:600}
-.ktag{font-size:11px;padding:1px 7px;margin-left:4px;vertical-align:middle}
+.ktag{font-size:10.5px;padding:0 6px;margin-left:4px;vertical-align:1px;line-height:1.6}
+.frbtns{display:flex;flex-direction:column;gap:6px;align-items:stretch}.frbtns .btn{justify-content:center;white-space:nowrap}
 .exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .excard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px;text-align:left;display:flex;flex-direction:column;gap:6px;min-width:0}
 .excard .v{aspect-ratio:4/3;background:var(--sunk);border-radius:8px;width:100%}
@@ -1135,18 +1136,18 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-07f"></script>
+<script src="config.js?v=2026-12-07g"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-07f"></script>
-<script src="js/catalog.js?v=2026-12-07f"></script>
-<script src="js/figure3d.js?v=2026-12-07f"></script>
-<script src="js/system.js?v=2026-12-07f"></script>
-<script src="js/fx.js?v=2026-12-07f"></script>
-<script src="js/art.js?v=2026-12-07f"></script>
-<script src="js/howto.js?v=2026-12-07f"></script>
-<script src="js/social.js?v=2026-12-07f"></script>
-<script src="js/guild.js?v=2026-12-07f"></script>
-<script src="js/coach.js?v=2026-12-07f"></script>
+<script src="pin.js?v=2026-12-07g"></script>
+<script src="js/catalog.js?v=2026-12-07g"></script>
+<script src="js/figure3d.js?v=2026-12-07g"></script>
+<script src="js/system.js?v=2026-12-07g"></script>
+<script src="js/fx.js?v=2026-12-07g"></script>
+<script src="js/art.js?v=2026-12-07g"></script>
+<script src="js/howto.js?v=2026-12-07g"></script>
+<script src="js/social.js?v=2026-12-07g"></script>
+<script src="js/guild.js?v=2026-12-07g"></script>
+<script src="js/coach.js?v=2026-12-07g"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -2535,7 +2536,7 @@ function renderFriends(){
   h+=`<section class="card stack"><span class="lbl">Añadir cazador</span><div class="row" style="flex-wrap:nowrap"><input type="text" id="addq" placeholder="Código SU-XXXXXX o correo" aria-label="Código o correo del amigo"><button class="btn primary" data-act="add-friend">Enviar</button></div><p class="small muted">Comparte tu código para que te añadan.</p></section>`;
   if(c.incoming.length)h+=`<section class="card stack"><span class="lbl">Solicitudes</span>${c.incoming.map(x=>`<div class="fr">${rankBadge((x.profile.card||{}).rank||'E',true)}<span><b>${esc(x.profile.display_name)}</b><br><small>quiere ser tu amigo</small></span><span class="row"><button class="btn sm primary" data-act="fr-accept" data-id="${x.id}">Aceptar</button><button class="btn sm" data-act="fr-remove" data-id="${x.id}">✕</button></span></div>`).join('')}</section>`;
   const list=[...c.friends].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0));
-  h+=`<section class="card stack"><span class="lbl">Clasificación de amigos</span>${[{me:1,profile:{display_name:a.name,card:a}},...list].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0)).map((x,i)=>{const k=x.profile.card||{};return `<div class="fr"><span class="row" style="gap:6px"><b class="num" style="width:18px">${i+1}</b>${faceSm(k.avatar,k.look)}${rankBadge(k.rank||'E',true)}</span><span style="min-width:0"><b>${esc(x.me?a.name+' (tú)':x.profile.display_name)}</b>${x.me?'':coachTag(x.user_id)}<br><small>Nv. ${k.level||1} · ${(k.xp||0).toLocaleString('es')} XP · ${k.weekDone||0}/${k.weekPlanned||0} esta semana</small>${!x.me&&(k.recent||[]).some(r=>r.d===todayStr())?'<br><small class="trained">✓ Entrenó hoy</small>':''}</span>${x.me?'':`<span class="row"><button class="btn sm" data-act="friend-view" data-id="${x.user_id}">Perfil</button>${S.sys.rival===x.user_id?'<span class="chip" style="color:var(--rival)">Rival</span>':`<button class="btn sm" data-act="set-rival" data-id="${x.user_id}">Fijar rival</button>`}</span>`}</div>`;}).join('')}
+  h+=`<section class="card stack"><span class="lbl">Clasificación de amigos</span>${[{me:1,profile:{display_name:a.name,card:a}},...list].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0)).map((x,i)=>{const k=x.profile.card||{};return `<div class="fr"><span class="row" style="gap:6px"><b class="num" style="width:18px">${i+1}</b>${faceSm(k.avatar,k.look)}${rankBadge(k.rank||'E',true)}</span><span style="min-width:0"><b>${esc(x.me?a.name+' (tú)':x.profile.display_name)}</b>${x.me?'':coachTag(x.user_id)}<br><small>Nv. ${k.level||1} · ${(k.xp||0).toLocaleString('es')} XP · ${k.weekDone||0}/${k.weekPlanned||0} esta semana</small>${!x.me&&(k.recent||[]).some(r=>r.d===todayStr())?'<br><small class="trained">✓ Entrenó hoy</small>':''}</span>${x.me?'':`<span class="frbtns"><button class="btn sm" data-act="friend-view" data-id="${x.user_id}">Perfil</button>${S.sys.rival===x.user_id?'<span class="chip" style="color:var(--rival)">Rival</span>':`<button class="btn sm" data-act="set-rival" data-id="${x.user_id}">Fijar rival</button>`}</span>`}</div>`;}).join('')}
     ${S.sys.rival&&S.sys.rival!=='shadow'?'<button class="btn sm" data-act="set-rival" data-id="shadow">Volver a Sombra como rival</button>':''}</section>`;
   if(c.outgoing.length)h+=`<section class="card stack"><span class="lbl">Enviadas</span>${c.outgoing.map(x=>`<div class="fr">${rankBadge('E',true)}<span><b>${esc(x.profile.display_name)}</b><br><small>pendiente</small></span><button class="btn sm" data-act="fr-remove" data-id="${x.id}">Cancelar</button></div>`).join('')}</section>`;
   return h;
