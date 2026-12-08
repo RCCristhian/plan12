@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-07d">
+<link rel="manifest" href="manifest.json?v=2026-12-07e">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-07d">
-<link rel="stylesheet" href="pin.css?v=2026-12-07d">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-07d">
+<meta name="statup-build" content="2026-12-07e">
+<link rel="stylesheet" href="pin.css?v=2026-12-07e">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-07e">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1109,17 +1109,17 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-07d"></script>
+<script src="config.js?v=2026-12-07e"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-07d"></script>
-<script src="js/catalog.js?v=2026-12-07d"></script>
-<script src="js/figure3d.js?v=2026-12-07d"></script>
-<script src="js/system.js?v=2026-12-07d"></script>
-<script src="js/fx.js?v=2026-12-07d"></script>
-<script src="js/art.js?v=2026-12-07d"></script>
-<script src="js/howto.js?v=2026-12-07d"></script>
-<script src="js/social.js?v=2026-12-07d"></script>
-<script src="js/guild.js?v=2026-12-07d"></script>
+<script src="pin.js?v=2026-12-07e"></script>
+<script src="js/catalog.js?v=2026-12-07e"></script>
+<script src="js/figure3d.js?v=2026-12-07e"></script>
+<script src="js/system.js?v=2026-12-07e"></script>
+<script src="js/fx.js?v=2026-12-07e"></script>
+<script src="js/art.js?v=2026-12-07e"></script>
+<script src="js/howto.js?v=2026-12-07e"></script>
+<script src="js/social.js?v=2026-12-07e"></script>
+<script src="js/guild.js?v=2026-12-07e"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1154,13 +1154,13 @@ const weekAnchor=()=>{const st=S.profile.start;return st?addDays(st,-dowIdx(st))
 const hasArt=id=>typeof ART!=='undefined'&&ART.has(id);
 /* Ejercicios con animación de video (art/vid/<id>.webp, bucle de una repetición) */
 const ART_VID=new Set(['bench','bench_db','bulgarian','calf','curl_bb','deadlift','goblet','hammer','hipthrust','incline_bb','incline_db','lat_pulldown','lateral','negative','ohp','overhead_ext','pullup','pushup','rdl','revfly','row_bb','row_db','skull','squat','stepup']);
-const ART_V='8';
+const ART_V='9';
 const RMOTION=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const artHTML=id=>ART_VID.has(id)&&!RMOTION?`<span class="artanim vid"><video src="art/vid/${id}.mp4?v=${ART_V}" poster="art/${id}_a.webp?v=${ART_V}" autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video></span>`
   :ART_VID.has(id)?`<span class="artanim"><img src="art/${id}_a.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"></span>`
   :`<span class="artanim"><img src="art/${id}_a.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"><img class="b" src="art/${id}_b.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"></span>`;
 /* Figura 3D de los ejercicios con dibujo propio: reutilizan el movimiento del ejercicio base */
-const ANIM3D={remo_mesa:'invrow',remo_toalla:'invrow',fondos_silla:'pushup_dec',flex_pica:'pushup',flex_diamante:'pushup',yt_suelo:'revfly',curl_toalla:'hammer',zancada_bw:'lunge',bulgara_bw:'bulgarian',pm_bw:'sldl',gemelos_bw:'calf',caminar:'treadmill'};
+const ANIM3D={remo_mesa:'invrow',remo_toalla:'invrow',fondos_silla:'pushup_dec',flex_pica:'pushup',flex_diamante:'pushup',yt_suelo:'revfly',curl_toalla:'hammer',zancada_bw:'lunge',bulgara_bw:'bulgarian',pm_bw:'sldl',gemelos_bw:'calf',caminar:'treadmill',silla_sentarse:'goblet',flex_pared:'pushup',abd_lateral_pie:'abductor',ext_rodilla_sentado:'leg_ext',curl_rodilla_pie:'leg_curl',puente:'bridge',tandem_pie:'calf',una_pierna:'calf',marcha_talon:'treadmill'};
 const animSvg=(id,view)=>hasArt(id)&&(!view||view==='art')?artHTML(id):FIG.svg(ANIM3D[id]||id,view&&view!=='art'?view:(id==='sideplank'?'f':'q'));
 const mountAnims=root=>FIG.mount(root||document);
 const VIEW_NAMES=[['q','3/4'],['s','Lado'],['f','Frente'],['b','Espalda']];
@@ -1213,7 +1213,7 @@ function checkUnlocks(){if(!isSenior())return [];S.progress.unlocked=S.progress.
   Object.values(S.sessions||{}).forEach(ss=>(ss.items||[]).forEach(it=>{const r=it.res;if(r&&r.verdict!=='skip'&&r.verdict!=='down'&&(r.comp||0)>=1)good[it.exId]=(good[it.exId]||0)+1;}));
   const out=[];UNLOCKS.forEach(u=>{if(unlocked(u.id)||!EX[u.id])return;const c=u.base.reduce((a,b)=>a+(good[b]||0),0);if(c>=u.n){S.progress.unlocked[u.id]=todayStr();out.push(u);}});
   if(out.length){buildPlan();persist('progress');}return out;}
-function canDo(id){if(!EX[id])return false;if(isSenior()&&SENIOR_AVOID.has(id)&&!unlocked(id))return false;if(S.program.excluded&&S.program.excluded[id])return false;return (NEEDS[id]||[]).every(r=>r.split('|').some(haveTok));}
+function canDo(id){if(!EX[id])return false;if(isSenior()&&(SENIOR_AVOID.has(id)||EX[id].kind==='bb')&&!unlocked(id))return false;if(S.program.excluded&&S.program.excluded[id])return false;return (NEEDS[id]||[]).every(r=>r.split('|').some(haveTok));}
 /* Ejercicios improvisados (toalla, mesa, silla): solo sin material, o en casa si no hay ninguna otra opción con el equipo marcado */
 const IMPROV=new Set(['remo_mesa','remo_toalla','curl_toalla','fondos_silla']);
 function slotCands(slot){const sl=SLOTS[slot]||{};const c=(sl[where()]||(where()==='fuera'?sl.casa:null)||[]).filter(canDo);if(where()==='fuera')return c;const r=c.filter(x=>!IMPROV.has(x));return r.length?r:c;}
@@ -1221,10 +1221,16 @@ const WHERE_L={casa:'Casa',gym:'Gimnasio',fuera:'Sin material'};
 try{Object.defineProperty(EX.sentadilla_libre,'n',{get(){try{return kbList().length?'Sentadilla goblet con pesa rusa':'Sentadilla sin peso';}catch(e){return 'Sentadilla goblet con pesa rusa';}}});}catch(e){}const WHERE_OPTS=['casa','gym','fuera'];
 function cardioEx(){return ['bici','cinta','caminar'].find(canDo)||'caminar';}
 const TEMPO={M:['2-0-1','2-0-1','3-1-1'],S:['2-0-1'],A:['2-0-2'],H:['2-1-2'],C:['controlado'],T:['isométrico'],PB:['controlado'],N:['bajada 5 s']};
-function buildPlan(){const keep=WHERE_OVR;for(const loc of ['casa','gym','fuera']){WHERE_OVR=loc;buildPlan0();PLANS[loc]=PLAN;}WHERE_OVR=keep;PLAN=PLANS[where()];}
+function buildPlan(){try{srFixLoads();}catch(e){}const keep=WHERE_OVR;for(const loc of ['casa','gym','fuera']){WHERE_OVR=loc;buildPlan0();PLANS[loc]=PLAN;}WHERE_OVR=keep;PLAN=PLANS[where()];}
+/* Plan multicomponente: series suaves; el objetivo solo cambia el rango de repeticiones */
+function srScheme(goal){const s=JSON.parse(JSON.stringify(SR_SCHEME));const m=s.S.concat(s.A);
+  if(['fuerza','musculo','recomp'].includes(goal))m.forEach(x=>{x[1]=8;x[2]=12;});
+  if(['resistencia','grasa'].includes(goal)){m.forEach(x=>{x[1]=12;x[2]=15;});s.rest.S=75;s.rest.A=60;}
+  return s;}
+function srSched(goal,days){const t=['resistencia','grasa'].includes(goal)?SR_SCHED_CARDIO:SR_SCHED;return (t[Math.max(3,Math.min(6,days||3))]).slice();}
 function buildPlan0(){
-  const pg=S.program,goal=SCHEMES[pg.goal]?pg.goal:'recomp',sc=SCHEMES[goal];
-  PLAN={};const fset=focusSlots(pg.focus);const TPL=Object.assign({},TEMPLATES);const ft=focusTemplate(pg.focus);if(ft)TPL.FOC=ft;
+  const pg=S.program,goal=SCHEMES[pg.goal]?pg.goal:'recomp',SR=isSenior(),sc=SR?srScheme(goal):SCHEMES[goal];
+  PLAN={};const fset=SR?new Set():focusSlots(pg.focus);const TPL=SR?Object.assign({},SR_TEMPLATES):Object.assign({},TEMPLATES);const ft=SR?null:focusTemplate(pg.focus);if(ft)TPL.FOC=ft;
   for(const [key,tp] of Object.entries(TPL)){
     const items=[],used=new Set();
     const mk=(slot,role,ss)=>{
@@ -1233,13 +1239,13 @@ function buildPlan0(){
       if(r==='PB'&&e.kind!=='bw')r='M';
       let ph=sc[r].map(x=>[...x]);
       if(pg.level==='principiante')ph=ph.map((x,i)=>i===0?[Math.max(2,x[0]-1),x[1],x[2]]:x);
-      if(pg.level==='avanzado'&&(r==='M'||r==='S'))ph=ph.map((x,i)=>i>0?[x[0]+1,x[1],x[2]]:x);
+      if(!SR&&pg.level==='avanzado'&&(r==='M'||r==='S'))ph=ph.map((x,i)=>i>0?[x[0]+1,x[1],x[2]]:x);
       const note=['','',''];
       if(r==='M'&&goal!=='fuerza'&&!isSenior())note[2]='Última serie: rest-pause (llega a RIR 0, 15 s, repite 2 veces).';
-      if(isSenior()){ph=ph.map((x,i)=>[Math.max(2,x[0]-(i===0?1:0)),Math.max(x[1],8),Math.max(x[2],12)]);if(r==='M')note[0]=note[1]=note[2]='Sin llegar al fallo: termina con 2–3 repeticiones en reserva y no aguantes la respiración.';}
+      if(SR){note[0]=note[1]=note[2]=r==='B'?'Ten una silla o la pared al lado y apóyate si lo necesitas.':'Esfuerzo moderado: termina sintiendo que podrías hacer 3–4 repeticiones más. No aguantes la respiración.';}
       if(goal==='fuerza'&&r==='M'&&!isSenior())note[2]='Calienta con 3 series de aproximación antes de las series de trabajo.';
       if(key!=='FOC'&&fset.has(slot))ph=ph.map(x=>[Math.min(isSenior()?4:5,x[0]+1),x[1],x[2]]);
-      items.push({ex,slot,alts:c.filter(x=>x!==ex),focus:fset.has(slot),ph,tempo:isSenior()?['controlado']:(TEMPO[r]||['2-0-1']),rest:Math.min(240,(sc.rest[r]||90)+(isSenior()?30:0)),main:r==='M'||r==='PB',role:r,ss:ss||null,note});
+      items.push({ex,slot,alts:c.filter(x=>x!==ex),focus:fset.has(slot),ph,tempo:SR?['controlado']:(TEMPO[r]||['2-0-1']),rest:Math.min(240,sc.rest[r]||90),main:r==='M'||r==='PB',role:r,ss:ss||null,note});
     };
     for(const [slot,role,ss] of tp.slots)mk(slot,role,ss);
     if(key==='FOC'){/* el día de énfasis dura al menos 35 min: suma series y, si no alcanza, otro ejercicio de esos músculos */
@@ -1252,7 +1258,7 @@ function buildPlan0(){
   }
   Object.assign(PLAN,SPECIAL);
   if(S.extraDef)PLAN.EXTRA=extraPlanFrom(S.extraDef);
-  DOW=weekSched(goal,pg.days,pg.split,pg.focus);
+  DOW=SR?srSched(goal,pg.days):weekSched(goal,pg.days,pg.split,pg.focus);
   if(Array.isArray(pg.dow)&&pg.dow.length===7&&pg.dow.slice().sort().join()===DOW.slice().sort().join())DOW=pg.dow.slice();
   STRENGTH=Object.keys(TPL);
 }
@@ -1562,7 +1568,11 @@ function barsFor(id){const e=EX[id]||{};const on=barsOn();const l=on.filter(k=>B
 function barOf(id,st){const e=EX[id];st=st||exState(id);const on=barsFor(id);const want=st.bar||e.bar;if(on.includes(want))return want;
   const pref=BAR_FAM[want]==='z'?['z50','z','fr','oly','std50','std','smith']:want==='hex'?['hex','oly','std50','std','smith']:['oly','std50','std','smith','z50','z','fr','hex'];return pref.find(k=>on.includes(k))||on[0];}
 function sideSums(plates){let sums=new Set([0]);for(const [w,c] of plates){const pairs=Math.floor(c/2);const nx=new Set();for(const s of sums)for(let k=0;k<=pairs;k++)nx.add(+(s+k*w).toFixed(2));sums=nx;}return [...sums].sort((a,b)=>a-b);}
-function exState(id){const P=S.progress.ex;if(!P[id]){const e=EX[id]||{};P[id]={load:e.start||0,target:null,misses:0,ph:null,bar:e.bar||null};}return P[id];}
+/* Carga inicial: muy ligera en el plan multicomponente */
+function startLoad(id){const e=EX[id]||{};if(isSenior()&&SR_START[id]!=null){try{return SR_START[id]>0?nearestLoad(id,SR_START[id]):0;}catch(x){return SR_START[id];}}return e.start||0;}
+function exUsed(id){return Object.values(S.sessions||{}).some(x=>x&&(x.items||[]).some(it=>it.exId===id&&(it.sets||[]).some(st=>st.done)));}
+function srFixLoads(){if(!isSenior())return;const P=S.progress.ex;for(const id of Object.keys(P)){const st=P[id];if(st.srFix)continue;st.srFix=1;if(SR_START[id]!=null&&!exUsed(id)){st.load=startLoad(id);st.target=null;}}}
+function exState(id){const P=S.progress.ex;if(!P[id]){const e=EX[id]||{};P[id]={load:startLoad(id),target:null,misses:0,ph:null,bar:e.bar||null};}return P[id];}
 function dbList(uni){if(where()==='fuera')return [];if(where()==='gym')return GYM_DB;return (S.profile.equip.dbT||[]).filter(r=>+r[1]>=(uni?1:2)).map(r=>+r[0]).sort((a,b)=>a-b);}
 function kbList(){if(where()==='fuera')return [];if(where()==='gym')return GYM_KB;return (S.profile.equip.kbT||[]).filter(r=>+r[1]>=1).map(r=>+r[0]).sort((a,b)=>a-b);}
 function loadOptions(id,st){const e=EX[id],eq=S.profile.equip;st=st||exState(id);
@@ -2003,7 +2013,7 @@ function renderHoy(){
   const s2h=isS2()&&w>=1&&w<=BL();
   let html=s2h?'':renderHero(true)+renderMissions();
   if(S.draft&&S.draft.stage==='result'){S.draft=null;persist('draft');}
-  if(S.draft)html+=`<section class="card" style="border-color:var(--accent)"><div class="row between"><div><span class="lbl">Sesión en curso</span><h3>${esc(PLAN[S.draft.type].n)}</h3><p class="small muted">Empezada ${fmtDate(S.draft.date)} · ${S.draft.items?S.draft.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0)+' series hechas':''}</p></div><button class="btn primary" data-act="resume">Continuar</button></div></section>`;
+  if(S.draft)html+=`<section class="card" style="border-color:var(--accent)"><div class="row between"><div><span class="lbl">Sesión en curso</span><h3>${esc((PLAN[S.draft.type]||{n:"Sesión"}).n)}</h3><p class="small muted">Empezada ${fmtDate(S.draft.date)} · ${S.draft.items?S.draft.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0)+' series hechas':''}</p></div><button class="btn primary" data-act="resume">Continuar</button></div></section>`;
   if(w===0){html+=`<section class="card stack"><span class="lbl">Semana 0</span><h2>Empiezas el ${DIAS_L[dowIdx(S.profile.start)]} ${fmtDate(S.profile.start)}</h2><p>Haz ahora tus pruebas iniciales para comparar en la semana 12.</p><div class="row"><button class="btn primary" data-act="goto-tests">Hacer pruebas iniciales</button><button class="btn" data-act="start-now">Empezar ya esta semana</button></div></section>`;}
   else if(w>BL()){html+=renderBlockEnd();}
   else if(false){html+=`<section class="card stack"><span class="lbl">Ciclo terminado</span><h2>¡Completaste las 12 semanas!</h2><p>Compara tus pruebas y empieza un nuevo ciclo conservando tus cargas actuales.</p><div class="row"><button class="btn primary" data-act="goto-tests">Ver pruebas</button><button class="btn" data-act="new-cycle">Nuevo ciclo desde el lunes</button></div></section>`;}
@@ -2344,7 +2354,7 @@ function renderBlockEnd(){const sm=blockSummary();return `<section class="card s
   <button class="btn primary block" data-act="blk-eval">Ver evaluación y elegir el siguiente bloque</button></section>`;}
 function splitStreak(){const cur=S.program.split||'base';let n=1;for(let k=(S.blocks||[]).length-1;k>=0;k--){if((S.blocks[k].split||'base')===cur)n++;else break;}return n;}
 function blockEndModal(){const sm=blockSummary();const opts=nextBlockOptions(sm);const when=UI.blkWhen||'lunes';const sk=splitStreak();const curSp=S.program.split||'base';
-  const spSug=sk>=2&&schedFor(S.program.goal,S.program.days,'clasica').some(t=>t.startsWith('C'))?`<div class="rec acc"><span class="dot"></span><span>Llevas ${sk} bloques seguidos con la forma «${esc(curSp==='clasica'?'Clásica':splitBaseL(S.program.goal,S.program.days))}». Cambiar de vez en cuando da un estímulo nuevo a los músculos. <button class="btn sm" data-act="split-switch" style="margin-top:6px">Probar ${esc(curSp==='clasica'?splitBaseL(S.program.goal,S.program.days):'la clásica: 2 músculos por día')}</button></span></div>`:'';
+  const spSug=!isSenior()&&sk>=2&&schedFor(S.program.goal,S.program.days,'clasica').some(t=>t.startsWith('C'))?`<div class="rec acc"><span class="dot"></span><span>Llevas ${sk} bloques seguidos con la forma «${esc(curSp==='clasica'?'Clásica':splitBaseL(S.program.goal,S.program.days))}». Cambiar de vez en cuando da un estímulo nuevo a los músculos. <button class="btn sm" data-act="split-switch" style="margin-top:6px">Probar ${esc(curSp==='clasica'?splitBaseL(S.program.goal,S.program.days):'la clásica: 2 músculos por día')}</button></span></div>`:'';
   return `<div class="row between"><span class="lbl">Evaluación del bloque ${sm.n}</span><button class="btn sm" data-act="modal-close">Cerrar</button></div>${spSug}
   <h2>${esc(sm.kind)} · ${sm.len} ${sm.len===1?'semana':'semanas'}${sm.paused?` (+${sm.paused} de descanso)`:''}</h2>
   <div class="grid2"><div class="stat"><b>${sm.sessions}/${sm.planned}</b><small>sesiones · ${Math.round(sm.adherence*100)} %</small></div><div class="stat"><b>${sm.bw?fmtNum(sm.bw.to-sm.bw.from):'—'}${sm.bw?' kg':''}</b><small>cambio de peso</small></div><div class="stat"><b>${sm.avgPct!=null?(sm.avgPct>=0?'+':'')+sm.avgPct+' %':'—'}</b><small>cargas de media</small></div><div class="stat"><b>${sm.feel??'—'}</b><small>esfuerzo medio /5</small></div></div>
@@ -2527,8 +2537,8 @@ function renderPlanConfig(){
   const pd=UI.planDraft||(UI.planDraft=clone(S.program));const rec=recommend();const st=bodyStats();
   const changed=JSON.stringify({g:pd.goal,w:pd.where,d:pd.days,l:pd.level,i:pd.lowImpact,s:pd.split||'base',f:focusList(pd.focus).join()})!==JSON.stringify({g:S.program.goal,w:S.program.where,d:S.program.days,l:S.program.level,i:S.program.lowImpact,s:S.program.split||'base',f:focusList(S.program.focus).join()});
   const nut=nutritionFor(pd.goal,pd.days);
-  const sched=weekSched(pd.goal,pd.days,pd.split,pd.focus);const fl=focusList(pd.focus);
-  return `<section class="card stack" id="plancfg"><div><span class="lbl">Tu plan</span><h2>${esc(GOALS[S.program.goal].n)} · ${S.program.where==='gym'?'Gimnasio':'Casa'} · ${S.program.days} días</h2><p class="small muted" style="margin:2px 0 0">${S.program.split==='clasica'?'Rutina clásica: 2 músculos por día':esc(splitBaseL(S.program.goal,S.program.days))}${focusList(S.program.focus).length?` · Prioridad: ${esc(focusNames(S.program.focus))}`:''}</p></div>
+  const SRp=isSenior();const sched=SRp?srSched(pd.goal,pd.days):weekSched(pd.goal,pd.days,pd.split,pd.focus);const fl=SRp?[]:focusList(pd.focus);
+  return `<section class="card stack" id="plancfg"><div><span class="lbl">Tu plan</span><h2>${esc(GOALS[S.program.goal].n)} · ${S.program.where==='gym'?'Gimnasio':'Casa'} · ${S.program.days} días</h2><p class="small muted" style="margin:2px 0 0">${isSenior()?'Fuerza suave, equilibrio y caminatas':S.program.split==='clasica'?'Rutina clásica: 2 músculos por día':esc(splitBaseL(S.program.goal,S.program.days))}${!isSenior()&&focusList(S.program.focus).length?` · Prioridad: ${esc(focusNames(S.program.focus))}`:''}</p></div>
   <div class="rec acc"><span class="dot"></span><span><b>Recomendado para ti: ${esc(GOALS[rec.goal].n)}.</b> ${esc(rec.why)} <span class="muted">(${fmtNum(st.w)} kg, ${S.profile.height} cm${S.profile.waist?`, cintura ${S.profile.waist} cm`:''}. Añade tu cintura en Ajustes para afinar.)</span></span></div>
   <div><span class="lbl">Objetivo</span><div class="goals">${Object.entries(GOALS).map(([k,g])=>`<button class="goal" data-act="pd-goal" data-v="${k}" aria-pressed="${pd.goal===k}"><b>${esc(g.n)}${k===rec.goal?' <span class="chip ok">Recomendado</span>':''}</b><small>${esc(g.d)}</small></button>`).join('')}</div></div>
   <div class="grid2">
@@ -2537,10 +2547,11 @@ function renderPlanConfig(){
     <label class="field"><span>Nivel</span><select id="pd-level">${Object.entries(LEVELS).map(([k,l])=>`<option value="${k}" ${pd.level===k?'selected':''}>${l}</option>`).join('')}</select></label>
     <div><span class="lbl">Articulaciones</span><button class="habit" style="margin-top:6px" data-act="pd-impact" aria-pressed="${!!pd.lowImpact}"><span class="box">${pd.lowImpact?'✓':''}</span>Evitar saltos e impacto</button></div>
   </div>
-  <div><span class="lbl">Forma de entrenar</span><div class="seg" style="margin-top:6px">${[['base',splitBaseL(pd.goal,pd.days)],['clasica','Clásica: 2 músculos por día']].map(([k,l])=>`<button data-act="pd-split" data-v="${k}" aria-pressed="${(pd.split||'base')===k}">${esc(l)}</button>`).join('')}</div>
+  ${SRp?`<div class="rec ok"><span class="dot"></span><span><b>Plan de fuerza suave y equilibrio.</b> 3 días de ejercicios funcionales (levantarse de la silla, empujar, remar, cadera, gemelos) con peso corporal o poco peso, más ejercicios de equilibrio, y caminatas el resto de días. Esfuerzo moderado y progreso poco a poco.</span></div>`:`  <div><span class="lbl">Forma de entrenar</span><div class="seg" style="margin-top:6px">${[['base',splitBaseL(pd.goal,pd.days)],['clasica','Clásica: 2 músculos por día']].map(([k,l])=>`<button data-act="pd-split" data-v="${k}" aria-pressed="${(pd.split||'base')===k}">${esc(l)}</button>`).join('')}</div>
     <p class="small muted" style="margin:6px 0 0">${(pd.split||'base')==='clasica'?(schedFor(pd.goal,pd.days,'clasica').some(t=>t.startsWith('C'))?'Cada día trabajas un par de músculos: pecho y tríceps, espalda y bíceps, pierna, hombro y abdomen…':'Con tan pocos días de fuerza conviene cuerpo completo: sube los días para usar la rutina clásica.'):'Cada músculo se entrena 2 veces por semana: es lo más eficiente para progresar.'}</p></div>
   <div><span class="lbl">Músculos a mejorar (opcional, hasta 2)</span><div class="habits" style="margin-top:6px">${Object.entries(FOCUS).map(([k,f])=>`<button class="habit" data-act="pd-focus" data-v="${k}" aria-pressed="${fl.includes(k)}"><span class="box">${fl.includes(k)?'✓':''}</span>${esc(f.n)}</button>`).join('')}</div>
     <p class="small muted" style="margin:6px 0 0">${fl.length?(sched.includes('FOC')?`Más series de ${esc(focusNames(fl))} en sus días y un día extra de énfasis con otros ejercicios (sustituye ${(()=>{const b=schedFor(pd.goal,pd.days,pd.split)[sched.indexOf('FOC')];return b==='COND'?'al acondicionamiento':b==='Z2'?'a un día de cardio':'al día de brazos';})()}).`:`Más series de ${esc(focusNames(fl))} en sus días. ${pd.days<5?'Con 5 o 6 días por semana también añado un día extra de énfasis.':''}`):'Elige si quieres que algún músculo crezca más rápido: le doy más series y, si cabe, un segundo día a la semana.'}</p></div>
+`}
   <div><span class="lbl">Tu semana</span><div class="wkprev">${sched.map((ty,i)=>`<div class="${ty==='REST'?'rest':''}"><small>Día ${i+1}</small><b>${esc(ty==='FOC'?`Énfasis: ${focusNames(fl)}`:(PLAN[ty]||SPECIAL[ty]).n)}</b></div>`).join('')}</div></div>
   <p class="small muted">Nutrición para este objetivo: ${nut.kcal} kcal/día (gasto estimado ${nut.tdee}) y ${nut.protein} g de proteína.${pd.where==='gym'?' En el gimnasio usaré las máquinas típicas (prensa, jalón, poleas…). Marca en Ajustes las que no haya.':' Usaré solo el equipo que marques en Ajustes.'}</p>
   ${changed&&pd.goal!==S.program.goal?(()=>{const W=weekOf(todayStr());const when=UI.pdWhen||'lunes';const auto=UI.pdAuto&&UI.pdAuto.goal===pd.goal?UI.pdAuto:null;const rec=goalDaysRec(pd.goal,pd.level);
@@ -2926,7 +2937,7 @@ function renderModal(){
   else if(M.kind==='week')c=weekCfgModal(M.c);
   else if(M.kind==='extra')c=extraModal();
   else if(M.kind==='blockEnd')c=blockEndModal();
-  else if(M.kind==='replaceDraft')c=`<h2>Tienes otra sesión a medias</h2><p>${esc(PLAN[S.draft.type].n)} del ${fmtDate(S.draft.date)} no está terminada.</p><div class="stack"><button class="btn primary" data-act="resume">Continuar esa sesión</button><button class="btn danger" data-act="replace-draft" data-type="${M.type}">Descartarla y empezar ${esc(PLAN[M.type].n)}</button><button class="btn" data-act="modal-close">Cancelar</button></div>`;
+  else if(M.kind==='replaceDraft')c=`<h2>Tienes otra sesión a medias</h2><p>${esc((PLAN[S.draft.type]||{n:"Sesión"}).n)} del ${fmtDate(S.draft.date)} no está terminada.</p><div class="stack"><button class="btn primary" data-act="resume">Continuar esa sesión</button><button class="btn danger" data-act="replace-draft" data-type="${M.type}">Descartarla y empezar ${esc(PLAN[M.type].n)}</button><button class="btn" data-act="modal-close">Cancelar</button></div>`;
   m.innerHTML=`<div class="sheet">${c}</div>`;mountAnims(m);paintAvatars(m);
 }
 

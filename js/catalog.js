@@ -340,3 +340,60 @@ const GOALS={
     sched:{3:['FA','REST','Z2','REST','FB','REST','REST'],4:['FA','Z2','FB','REST','COND','REST','REST'],5:['FA','Z2','FB','REST','FC','COND','REST'],6:['FA','Z2','FB','COND','FC','Z2','REST']}},
 };
 const LEVELS={principiante:'Principiante (menos de 6 meses)',intermedio:'Intermedio (6 meses a 2 años)',avanzado:'Avanzado (más de 2 años)'};
+
+/* ---------- Plan multicomponente (fuerza suave + equilibrio + caminar), basado en Otago / Vivifrail / NSCA ---------- */
+Object.assign(EX,{
+  silla_sentarse:{n:'Sentarse y levantarse de la silla',kind:'bw',start:0,anim:'silla_sentarse',m:'Cuádriceps, glúteo',harder:'sin usar las manos o más lento al bajar',
+    cues:['Silla firme apoyada en la pared.','Pies a la anchura de la cadera, algo por detrás de las rodillas.','Inclina el pecho adelante y levántate empujando con los talones.','Siéntate despacio, sin dejarte caer.'],err:['Dejarse caer en la silla.','Rodillas hacia dentro.'],yt:'sentarse y levantarse de la silla ejercicio mayores',alts:['goblet']},
+  flex_pared:{n:'Flexiones en la pared',kind:'bw',start:0,anim:'flex_pared',m:'Pecho, tríceps, hombros',harder:'pies más lejos de la pared o apoyo en una mesa',
+    cues:['De pie frente a la pared, a un brazo de distancia.','Manos a la altura del pecho, algo más anchas que los hombros.','Acerca el pecho a la pared doblando los codos.','Empuja hasta estirar los brazos con el cuerpo recto.'],err:['Hundir la cadera.','Codos muy abiertos.'],yt:'flexiones en la pared mayores',alts:['flexiones']},
+  abd_lateral_pie:{n:'Elevación lateral de pierna de pie',kind:'bw',uni:true,start:0,anim:'abd_lateral_pie',m:'Glúteo medio, cadera',harder:'tobillera con peso',
+    cues:['De pie, una mano en el respaldo de una silla.','Tronco recto, punta del pie mirando al frente.','Separa la pierna hacia el lado sin inclinarte.','Baja despacio.'],err:['Inclinar el tronco.','Girar el pie hacia arriba.'],yt:'abduccion de cadera de pie mayores',alts:['abductor']},
+  ext_rodilla_sentado:{n:'Extensión de rodilla sentado',kind:'bw',uni:true,start:0,anim:'ext_rodilla_sentado',m:'Cuádriceps',harder:'tobillera con peso',
+    cues:['Sentado erguido en una silla, manos a los lados.','Estira una pierna hasta dejarla recta.','Aguanta 2 s arriba con la punta hacia ti.','Baja despacio.'],err:['Echar el cuerpo atrás.','Bajar de golpe.'],yt:'extension de rodilla sentado otago',alts:['ext_cuad']},
+  curl_rodilla_pie:{n:'Flexión de rodilla de pie',kind:'bw',uni:true,start:0,anim:'curl_rodilla_pie',m:'Isquiotibiales',harder:'tobillera con peso',
+    cues:['De pie, manos en el respaldo de una silla.','Dobla una rodilla llevando el talón hacia el glúteo.','Muslo quieto, sin adelantar la rodilla.','Baja despacio.'],err:['Arquear la espalda.','Mover el muslo.'],yt:'flexion de rodilla de pie otago',alts:['curl_femoral']},
+  puente:{n:'Puente de glúteo',kind:'bw',start:0,anim:'puente',m:'Glúteo, isquios, zona lumbar',harder:'a una pierna',
+    cues:['Boca arriba, rodillas dobladas y pies apoyados.','Brazos a los lados.','Sube la cadera apretando los glúteos.','Pausa 1 s y baja despacio.'],err:['Arquear la espalda.','Empujar con las puntas.'],yt:'puente de gluteo principiantes',alts:['puente_uni']},
+  tandem_pie:{n:'Equilibrio en tándem',kind:'time',start:0,anim:'tandem_pie',m:'Equilibrio, tobillos',harder:'soltar el apoyo o cerrar los ojos',
+    cues:['Junto a una encimera o silla para apoyarte si hace falta.','Pon un pie justo delante del otro, talón con punta.','Mira al frente y aguanta.','Cambia el pie de delante.'],err:['Mirar al suelo.','Aguantar la respiración.'],yt:'equilibrio en tandem ejercicio mayores',alts:[]},
+  una_pierna:{n:'Equilibrio a una pierna',kind:'time',uni:true,start:0,anim:'una_pierna',m:'Equilibrio, cadera, tobillo',harder:'sin apoyo',
+    cues:['Una mano en el respaldo de una silla.','Levanta un pie del suelo.','Tronco recto, mirada al frente.','Aguanta y cambia de pierna.'],err:['Inclinarse hacia el lado.','Bloquear la rodilla.'],yt:'equilibrio a una pierna mayores',alts:[]},
+  marcha_talon:{n:'Caminar talón-punta',kind:'time',start:0,anim:'marcha_talon',m:'Equilibrio, coordinación',harder:'sin apoyo en la pared',
+    cues:['Junto a una pared o encimera.','Da pasos poniendo el talón justo delante de la punta del otro pie.','Mira al frente, no a los pies.','Ve y vuelve despacio.'],err:['Separar los pies.','Ir deprisa.'],yt:'caminar talon punta equilibrio',alts:[]},
+});
+Object.assign(SLOTS,{
+  sr_sts:{casa:['silla_sentarse','goblet'],gym:['prensa','silla_sentarse']},
+  sr_step:{casa:['step_up','silla_sentarse'],gym:['step_up','prensa']},
+  sr_knee:{casa:['ext_rodilla_sentado'],gym:['ext_cuad','ext_rodilla_sentado']},
+  sr_ham:{casa:['curl_rodilla_pie'],gym:['curl_femoral','curl_rodilla_pie']},
+  sr_hipab:{casa:['abd_lateral_pie'],gym:['abductor','abd_lateral_pie']},
+  sr_bridge:{casa:['puente'],gym:['puente']},
+  sr_calf:{casa:['gemelos_bw','gemelos'],gym:['gemelos_bw','gemelos_maq']},
+  sr_push:{casa:['flex_pared','banca_manc'],gym:['press_pecho_maq','flex_pared']},
+  sr_push2:{casa:['banca_manc','press_incl_manc','flex_pared'],gym:['banca_manc','press_pecho_maq','flex_pared']},
+  sr_row:{casa:['remo_unilateral','remo_toalla','yt_suelo'],gym:['remo_polea','remo_unilateral']},
+  sr_pull:{casa:['pajaros','remo_unilateral','remo_toalla','yt_suelo'],gym:['jalon','remo_unilateral']},
+  sr_shoulder:{casa:['press_militar','laterales','flex_pared'],gym:['press_hombro_maq','press_militar']},
+  sr_bi:{casa:['martillo','curl_toalla'],gym:['curl_polea','martillo']},
+  sr_tri:{casa:['ext_overhead','flex_pared'],gym:['triceps_polea','ext_overhead']},
+  sr_core:{casa:['dead_bug'],gym:['dead_bug']},
+  sr_bal1:{casa:['tandem_pie'],gym:['tandem_pie']},
+  sr_bal2:{casa:['una_pierna'],gym:['una_pierna']},
+  sr_bal3:{casa:['marcha_talon'],gym:['marcha_talon']},
+});
+/* Rol B = equilibrio (segundos) */
+const SR_TEMPLATES={
+  VA:{n:'Fuerza y equilibrio A',sub:'Levantarse, empujar, remar y equilibrio',ab:'V1',slots:[['sr_sts','S'],['sr_push','S'],['sr_row','S'],['sr_hipab','A'],['sr_calf','A'],['sr_bal1','B'],['sr_core','C']]},
+  VB:{n:'Fuerza y equilibrio B',sub:'Rodillas, cadera, hombros y equilibrio',ab:'V2',slots:[['sr_knee','S'],['sr_bridge','S'],['sr_shoulder','S'],['sr_pull','S'],['sr_ham','A'],['sr_bal2','B'],['sr_bal3','B']]},
+  VC:{n:'Fuerza y equilibrio C',sub:'Escalón, pecho, brazos y equilibrio',ab:'V3',slots:[['sr_step','S'],['sr_push2','S'],['sr_row','S'],['sr_bi','A'],['sr_tri','A'],['sr_hipab','A'],['sr_bal1','B'],['sr_core','C']]},
+};
+/* Series y repeticiones suaves: esfuerzo moderado (RPE 5–6), 2 series al principio */
+const SR_SCHEME={S:[[2,10,12],[2,10,15],[3,10,15]],A:[[2,10,12],[2,12,15],[2,12,15]],C:[[2,8,10],[2,10,12],[2,10,12]],B:[[2,15,20],[2,20,30],[3,25,35]],
+  rest:{S:90,A:75,C:60,B:45}};
+/* 3 días de fuerza como máximo; los demás, caminar */
+const SR_SCHED={3:['VA','REST','VB','REST','VC','REST','REST'],4:['VA','Z2','VB','REST','VC','REST','REST'],5:['VA','Z2','VB','Z2','VC','REST','REST'],6:['VA','Z2','VB','Z2','VC','Z2','REST']};
+const SR_SCHED_CARDIO={3:['VA','Z2','VB','REST','REST','REST','REST'],4:['VA','Z2','VB','REST','VC','Z2','REST'],5:['VA','Z2','VB','Z2','VC','REST','REST'],6:['VA','Z2','VB','Z2','VC','Z2','REST']};
+/* Cargas iniciales muy ligeras */
+const SR_START={goblet:4,banca_manc:3,press_incl_manc:2,press_militar:2,remo_unilateral:4,laterales:1,pajaros:1,martillo:2,ext_overhead:2,gemelos:0,step_up:0,
+  prensa:20,ext_cuad:10,curl_femoral:10,abductor:15,press_pecho_maq:10,press_hombro_maq:5,jalon:15,remo_polea:15,triceps_polea:5,curl_polea:5,gemelos_maq:10};
