@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-08b">
+<link rel="manifest" href="manifest.json?v=2026-12-08d">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-08b">
-<link rel="stylesheet" href="pin.css?v=2026-12-08b">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-08b">
+<meta name="statup-build" content="2026-12-08d">
+<link rel="stylesheet" href="pin.css?v=2026-12-08d">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-08d">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1161,18 +1161,18 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-08b"></script>
+<script src="config.js?v=2026-12-08d"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-08b"></script>
-<script src="js/catalog.js?v=2026-12-08b"></script>
-<script src="js/figure3d.js?v=2026-12-08b"></script>
-<script src="js/system.js?v=2026-12-08b"></script>
-<script src="js/fx.js?v=2026-12-08b"></script>
-<script src="js/art.js?v=2026-12-08b"></script>
-<script src="js/howto.js?v=2026-12-08b"></script>
-<script src="js/social.js?v=2026-12-08b"></script>
-<script src="js/guild.js?v=2026-12-08b"></script>
-<script src="js/coach.js?v=2026-12-08b"></script>
+<script src="pin.js?v=2026-12-08d"></script>
+<script src="js/catalog.js?v=2026-12-08d"></script>
+<script src="js/figure3d.js?v=2026-12-08d"></script>
+<script src="js/system.js?v=2026-12-08d"></script>
+<script src="js/fx.js?v=2026-12-08d"></script>
+<script src="js/art.js?v=2026-12-08d"></script>
+<script src="js/howto.js?v=2026-12-08d"></script>
+<script src="js/social.js?v=2026-12-08d"></script>
+<script src="js/guild.js?v=2026-12-08d"></script>
+<script src="js/coach.js?v=2026-12-08d"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1290,7 +1290,10 @@ function buildPlan0(){
   for(const [key,tp] of Object.entries(TPL)){
     const items=[],used=new Set();
     const mk=(slot,role,ss)=>{
-      const c=slotCands(slot).filter(x=>!used.has(x));if(!c.length)return;const pick=tp.alt&&c.length>1?c[1]:c[0];used.add(pick);
+      const c=slotCands(slot).filter(x=>!used.has(x));if(!c.length)return;let pick=tp.alt&&c.length>1&&!/^(bi|tri)[34]$/.test(slot)?c[1]:c[0];
+      /* principiante en el gimnasio: máquina de jalón antes que dominadas */
+      if(pg.level==='principiante'&&where()==='gym'&&/^vpull/.test(slot)&&EX[pick].kind==='bw'){const m=c.find(x=>EX[x].kind!=='bw');if(m)pick=m;}
+      used.add(pick);
       const ex=pick,e=EX[ex];let r=role;
       if(r==='PB'&&e.kind!=='bw')r='M';
       let ph=sc[r].map(x=>[...x]);
@@ -1325,8 +1328,8 @@ function schedFor(goal,days,split){const sched=(GOALS[goal]||GOALS.recomp).sched
 const FOCUS={pecho:{n:'Pecho',all:['hpush','ipush','ipush2','fly','pushbw'],day:[['hpush','M'],['ipush','S'],['fly','A'],['pushbw','S']]},
   espalda:{n:'Espalda',all:['vpull','vpull2','hpull','hpull2','hpull3','neg'],day:[['hpull','M'],['vpull2','S'],['hpull3','A']]},
   hombro:{n:'Hombro',all:['vpush','lat','rear'],day:[['vpush','M'],['lat','H'],['rear','H']]},
-  biceps:{n:'Bíceps',all:['bi','bi2'],day:[['bi','A','A'],['bi2','A','B']]},
-  triceps:{n:'Tríceps',all:['tri','tri2'],day:[['tri','A','A'],['tri2','A','B']]},
+  biceps:{n:'Bíceps',all:['bi','bi2','bi3','bi4'],day:[['bi3','A','A'],['bi4','A','B']]},
+  triceps:{n:'Tríceps',all:['tri','tri2','tri3','tri4'],day:[['tri3','A','A'],['tri4','A','B']]},
   pierna:{n:'Pierna',all:['squat','squat2','quad','single','single3'],day:[['squat2','M'],['single','S'],['quad','A']]},
   gluteo:{n:'Glúteo e isquios',all:['hinge','hinge2','glute','glute2','ham','single2'],day:[['hinge2','M'],['glute','S'],['ham','A']]},
   abdomen:{n:'Abdomen',all:['core_ext','core','core2','core3'],day:[['core_ext','C'],['core','C'],['core3','T']]},
@@ -2493,7 +2496,7 @@ function renderBoss(){
 function renderRivalMini(){
   socRefresh();const r=rivalData();if(!r)return '';const a=myCardData();
   const diff=a.xp-r.xp;
-  return `<section class="card stack"><div class="row between"><span class="lbl">Tu rival</span><button class="btn sm" data-act="goto-amigos">Ver</button></div>${vsHTML(a,r)}
+  return `<section class="card stack"><div class="row between"><span class="lbl">Tu rival</span><button class="btn sm" data-act="goto-amigos">Ver</button></div>${vsHTML(a,r)}${radarSVG([{n:a.name||'Tú',stats:a.stats,color:meColor()},{n:r.name||'Rival',stats:r.stats,color:rivColor()}])}
   <p class="small ${diff>=0?'':'muted'}" style="text-align:center">${diff>=0?`Vas <b class="gold">${diff.toLocaleString('es')} XP</b> por delante.`:`Te faltan <b style="color:var(--rival)">${(-diff).toLocaleString('es')} XP</b> para alcanzar a ${esc(r.name)}.`}</p></section>`;
 }
 function renderEstado(){
@@ -2555,7 +2558,7 @@ function renderFriends(){
   socRefresh();
   let h=`<section class="card stack"><span class="lbl">Licencia de cazador</span><div class="hero">${avatarHTML(96)}<div class="stack" style="gap:6px;min-width:0"><div class="row" style="gap:8px;flex-wrap:nowrap">${rankBadge(a.rank)}<div><div class="hname">${esc(a.name)}</div><small class="muted">Nv. ${a.level} · ${a.xp.toLocaleString('es')} XP</small></div></div>
     ${cloud?`<div><small class="muted">Tu código</small><div class="row"><span class="code">${SOCIAL.codeOf(USER.id)}</span><button class="btn sm" data-act="copy-code">Copiar</button></div></div>`:'<small class="muted">Entra con tu cuenta para tener código de cazador.</small>'}</div></div></section>`;
-  if(r)h+=`<section class="card stack"><div class="row between"><span class="lbl">Rival fijado</span>${r.shadow?'<span class="chip">Ritmo de referencia</span>':''}</div>${vsHTML(a,r,true)}${UI.cmpOpen?compareHTML(a,r):''}<button class="btn sm ghost" data-act="cmp-open">${UI.cmpOpen?'Ocultar comparación':'Ver comparación detallada'}</button>
+  if(r)h+=`<section class="card stack"><div class="row between"><span class="lbl">Rival fijado</span>${r.shadow?'<span class="chip">Ritmo de referencia</span>':''}</div>${vsHTML(a,r,true)}${compareHTML(a,r)}
     ${r.shadow?'<p class="small muted">Sombra avanza al ritmo de alguien que cumple el plan cada día. Si le ganas, vas mejor que lo previsto.</p>':`<button class="btn" data-act="friend-view" data-id="${r.id}">Ver perfil de ${esc(r.name)}</button>`}</section>`;
   if(!cloud){h+=`<section class="card stack"><span class="lbl">Amigos</span><p>Para añadir amigos y fijar a uno como rival necesitas entrar con tu cuenta (los amigos también se registran en StatUp).</p>${SB?'<button class="btn primary" data-act="go-login">Entrar con mi cuenta</button>':''}</section>`;return h;}
   if(UI.socErr&&!c)return h+`<section class="card stack"><span class="lbl">Amigos</span><p>No se pudo cargar la lista de amigos. Si es la primera vez, falta activar las tablas de amigos en la nube.</p><button class="btn" data-act="soc-reload">Reintentar</button></section>`;
@@ -3051,7 +3054,7 @@ document.addEventListener('click',e=>{
       if(prev<7&&nx>=7){gainFx(b,8);beep(1046,.12);FX.system('Misión cumplida','Regeneración completa');}keepScrollHome();sysCheck();break;}
     case 'steps-save':{const v=Math.max(0,Math.round(num($('#steps-in').value)||0));setSteps(v,'escrito a mano',b);break;}
     case 'pcfg-open':UI.pcfgOpen=!!b.dataset.v;if(!UI.pcfgOpen)UI.planDraft=null;render();if(UI.pcfgOpen){const c=document.getElementById('plancfg');if(c)c.scrollIntoView({block:'start'});}break;
-    case 'look-open':UI.lookOpen=!UI.lookOpen;render();break;case 'cmp-open':UI.cmpOpen=!UI.cmpOpen;render();break;case 'aj-open':UI.aj=b.dataset.v||null;render();window.scrollTo(0,0);break;
+    case 'look-open':UI.lookOpen=!UI.lookOpen;render();break;case 'aj-open':UI.aj=b.dataset.v||null;render();window.scrollTo(0,0);break;
     case 'steps-help':UI.modal={kind:'steps'};renderModal();break;
     case 'copy-steps-url':{const u=location.origin+location.pathname+'#pasos=';try{navigator.clipboard.writeText(u).then(()=>toast('Dirección copiada'),()=>toast(u));}catch(e){toast(u);}break;}
     case 'water':{const t=todayStr();const h=S.habits[t]=S.habits[t]||{};const prev=SYS.water(h);const nx=Math.max(0,Math.min(12,prev+(+b.dataset.d)));h.agua=nx;persist();if(nx>prev&&nx<=8){gainFx(b,nx===8?12:2);beep(nx===8?1175:740,.08);if(nx===8)FX.system('Misión cumplida','Hidratación completa: 8 vasos');}keepScrollHome();sysCheck();break;}
