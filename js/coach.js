@@ -182,7 +182,7 @@ function kItemHTML(x, j, n) {
   const e = EX[x.ex]; if (!e) return '';
   const t = e.kind === 'time', ld = kLoaded(e);
   const f = (k, l, v, step) => `<label class="kf"><span>${l}</span><input type="number" inputmode="decimal" min="0" step="${step || 1}" value="${v == null ? '' : v}" data-kp="${j}:${k}"></label>`;
-  return `<div class="kit"><div class="kit-h"><button class="tthumb" data-act="ex-detail" data-id="${x.ex}" aria-label="Ver técnica">${animSvg(e.anim)}</button><span class="tn"><b>${esc(e.n)}</b><small class="muted">${esc(K_KIND[e.kind] || '')}${e.uni ? ' · por lado' : ''}</small></span>
+  return `<div class="kit"><div class="kit-h"><button class="tthumb" data-act="ex-detail" data-id="${x.ex}" aria-label="Ver técnica">${animLite(e.anim)}</button><span class="tn"><b>${esc(e.n)}</b><small class="muted">${esc(K_KIND[e.kind] || '')}${e.uni ? ' · por lado' : ''}</small></span>
     <span class="row kit-b"><button class="btn sm" data-act="k-mv" data-j="${j}" data-v="-1" ${j === 0 ? 'disabled' : ''} aria-label="Subir">↑</button><button class="btn sm" data-act="k-mv" data-j="${j}" data-v="1" ${j === n - 1 ? 'disabled' : ''} aria-label="Bajar">↓</button><button class="btn sm danger" data-act="k-del" data-j="${j}" aria-label="Quitar">✕</button></span></div>
     <div class="kfs">${f('sets', 'Series', x.sets)}${f('min', t ? 'Seg mín' : 'Reps mín', x.min)}${f('max', t ? 'Seg máx' : 'Reps máx', x.max)}${ld ? f('kg', e.kind === 'bw' ? 'Lastre kg' : e.kind === 'db' && !e.uni ? 'Kg c/u' : 'Kg', x.kg, 0.5) : ''}${f('rest', 'Descanso s', x.rest, 5)}</div>
     <input type="text" class="knote" placeholder="Indicación (opcional)" value="${esc(x.note || '')}" data-kp="${j}:note" maxlength="120"></div>`;
@@ -191,7 +191,7 @@ function kPickGrid() {
   const K = UI.kp; const q = (K.q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const ids = Object.keys(EX).filter(id => { const e = EX[id]; if (e.kind === 'cardio') return false; if (K.g !== 'todos' && kGroup(e) !== K.g) return false; if (!q) return true; return (e.n + ' ' + (e.m || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q); });
   const inDay = new Set((K.plan.days[K.day].items || []).map(x => x.ex));
-  return ids.length ? ids.map(id => { const e = EX[id]; return `<button class="excard" data-act="k-add" data-id="${id}" ${inDay.has(id) ? 'aria-pressed="true"' : ''}><span class="v">${animSvg(e.anim)}</span><b>${esc(e.n)}</b><small>${esc(K_KIND[e.kind] || '')}${inDay.has(id) ? ' · ya está' : ''}</small></button>`; }).join('') : '<p class="muted">No hay ejercicios con ese nombre.</p>';
+  return ids.length ? ids.map(id => { const e = EX[id]; return `<button class="excard" data-act="k-add" data-id="${id}" aria-pressed="${inDay.has(id)}"><span class="v">${animLite(e.anim)}</span><b>${esc(e.n)}</b><small>${esc(K_KIND[e.kind] || '')}${inDay.has(id) ? ' · <b class="kin">✓ Elegido · toca para quitar</b>' : ''}</small></button>`; }).join('') : '<p class="muted">No hay ejercicios con ese nombre.</p>';
 }
 function coachPlanModal() {
   const K = UI.kp; if (!K) return '';
@@ -259,6 +259,8 @@ function coachReviewModal() {
 }
 
 /* ---------- Acciones ---------- */
+// Marca o desmarca una tarjeta del selector sin volver a pintar la lista (las imágenes no se recargan)
+function kMark(b, on) { const e = EX[b.dataset.id]; b.setAttribute('aria-pressed', String(on)); const sm = b.querySelector('small'); if (sm) sm.innerHTML = esc(K_KIND[e.kind] || '') + (on ? ' · <b class="kin">✓ Elegido · toca para quitar</b>' : ''); }
 function kErr(e, what) { const m = (e && e.message) || 'error'; toast(/row-level|policy|permission/i.test(m) ? `No se pudo ${what}: ${/plan/.test(what) ? 'ya tiene otro entrenador o no sois amigos' : 'no tienes permiso'}` : /relation|does not exist|schema cache/i.test(m) ? 'Falta activar los entrenadores en la nube' : `No se pudo ${what}: ${m}`); }
 function kAfter(msg) { return COACH.load().then(() => { coachSync(); if (msg) toast(msg); renderModal(); render(); }); }
 function coachAct(a, b) {
@@ -273,9 +275,10 @@ function coachAct(a, b) {
     case 'k-pickoff': K.pick = false; renderModal(); break;
     case 'k-g': K.g = b.dataset.v; renderModal(); break;
     case 'k-add': { const id = b.dataset.id, e = EX[id]; const D = K.plan.days[K.day]; D.items = D.items || [];
-      const t = e.kind === 'time';
+      const t = e.kind === 'time'; const at = D.items.findIndex(x => x.ex === id);
+      if (at >= 0) { D.items.splice(at, 1); K.dirty = true; toast(`${e.n} quitado`); kMark(b, false); const ok0 = document.querySelector('[data-act="k-pickoff"].primary'); if (ok0) ok0.textContent = `Listo (${D.items.length} ejercicios)`; break; }
       D.items.push({ ex: id, sets: 3, min: t ? 20 : 8, max: t ? 40 : 12, kg: kLoaded(e) ? (e.kind === 'bw' ? 0 : e.start || 0) : null, rest: t ? 45 : (e.kind === 'bb' ? 120 : 90), note: '' });
-      K.dirty = true; toast(`${e.n} añadido`); const g = $('#kgrid'); if (g) { g.innerHTML = kPickGrid(); mountAnims(g); } const okb = document.querySelector('[data-act="k-pickoff"].primary'); if (okb) okb.textContent = `Listo (${D.items.length} ejercicios)`; break; }
+      K.dirty = true; toast(`${e.n} añadido`); kMark(b, true); const okb = document.querySelector('[data-act="k-pickoff"].primary'); if (okb) okb.textContent = `Listo (${D.items.length} ejercicios)`; break; }
     case 'k-del': { const D = K.plan.days[K.day]; D.items.splice(+b.dataset.j, 1); K.dirty = true; renderModal(); break; }
     case 'k-mv': { const D = K.plan.days[K.day]; const j = +b.dataset.j, k = j + +b.dataset.v; if (k < 0 || k >= D.items.length) break; [D.items[j], D.items[k]] = [D.items[k], D.items[j]]; K.dirty = true; renderModal(); break; }
     case 'k-save': {

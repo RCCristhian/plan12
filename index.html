@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-07g">
+<link rel="manifest" href="manifest.json?v=2026-12-07h">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-07g">
-<link rel="stylesheet" href="pin.css?v=2026-12-07g">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-07g">
+<meta name="statup-build" content="2026-12-07h">
+<link rel="stylesheet" href="pin.css?v=2026-12-07h">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-07h">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -264,6 +264,7 @@ ul.cues{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
 .knote{font-size:14px}
 .kchips{display:flex;flex-wrap:wrap;gap:6px}
 .kchips .btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.kin{color:var(--ok)}
 .excard[aria-pressed="true"]{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
 .kweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .kweek span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);text-align:center;padding:6px 2px;border-radius:8px;background:var(--sunk);overflow:hidden;word-break:break-word}
@@ -1136,18 +1137,18 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-07g"></script>
+<script src="config.js?v=2026-12-07h"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-07g"></script>
-<script src="js/catalog.js?v=2026-12-07g"></script>
-<script src="js/figure3d.js?v=2026-12-07g"></script>
-<script src="js/system.js?v=2026-12-07g"></script>
-<script src="js/fx.js?v=2026-12-07g"></script>
-<script src="js/art.js?v=2026-12-07g"></script>
-<script src="js/howto.js?v=2026-12-07g"></script>
-<script src="js/social.js?v=2026-12-07g"></script>
-<script src="js/guild.js?v=2026-12-07g"></script>
-<script src="js/coach.js?v=2026-12-07g"></script>
+<script src="pin.js?v=2026-12-07h"></script>
+<script src="js/catalog.js?v=2026-12-07h"></script>
+<script src="js/figure3d.js?v=2026-12-07h"></script>
+<script src="js/system.js?v=2026-12-07h"></script>
+<script src="js/fx.js?v=2026-12-07h"></script>
+<script src="js/art.js?v=2026-12-07h"></script>
+<script src="js/howto.js?v=2026-12-07h"></script>
+<script src="js/social.js?v=2026-12-07h"></script>
+<script src="js/guild.js?v=2026-12-07h"></script>
+<script src="js/coach.js?v=2026-12-07h"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1187,6 +1188,8 @@ const RMOTION=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const artHTML=id=>ART_VID.has(id)&&!RMOTION?`<span class="artanim vid"><video src="art/vid/${id}.mp4?v=${ART_V}" poster="art/${id}_a.webp?v=${ART_V}" autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-hidden="true"></video></span>`
   :ART_VID.has(id)?`<span class="artanim"><img src="art/${id}_a.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"></span>`
   :`<span class="artanim"><img src="art/${id}_a.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"><img class="b" src="art/${id}_b.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"></span>`;
+/* Miniatura para listas largas: inicio/fin alternando, sin video (muchos videos a la vez se quedan en negro en el móvil) */
+const animLite=id=>hasArt(id)?`<span class="artanim"><img src="art/${id}_a.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"><img class="b" src="art/${id}_b.webp?v=${ART_V}" alt="" loading="lazy" decoding="async"></span>`:animSvg(id);
 /* Figura 3D de los ejercicios con dibujo propio: reutilizan el movimiento del ejercicio base */
 const ANIM3D={remo_mesa:'invrow',remo_toalla:'invrow',fondos_silla:'pushup_dec',flex_pica:'pushup',flex_diamante:'pushup',yt_suelo:'revfly',curl_toalla:'hammer',zancada_bw:'lunge',bulgara_bw:'bulgarian',pm_bw:'sldl',gemelos_bw:'calf',caminar:'treadmill',silla_sentarse:'goblet',flex_pared:'pushup',abd_lateral_pie:'abductor',ext_rodilla_sentado:'leg_ext',curl_rodilla_pie:'leg_curl',puente:'bridge',tandem_pie:'calf',una_pierna:'calf',marcha_talon:'treadmill'};
 const animSvg=(id,view)=>hasArt(id)&&(!view||view==='art')?artHTML(id):FIG.svg(ANIM3D[id]||id,view&&view!=='art'?view:(id==='sideplank'?'f':'q'));
@@ -2720,7 +2723,7 @@ function renderHist(){const l=sessionsList();return `<section class="stack">${l.
 function renderEjercicios(){
   const groups=[...new Set(DOW)].filter(t=>PLAN[t]&&PLAN[t].items).map(t=>[t,PLAN[t].n]);
   const used=new Set();let html=`<p class="muted">Toca un ejercicio para ver la técnica, tus cargas y cambiarlo por una alternativa.</p>`;
-  const card=id=>{const e=EX[id],st=exState(id);return `<button class="excard" data-act="ex-detail" data-id="${id}"><span class="v">${animSvg(e.anim)}</span><b>${esc(e.n)}</b><small>${isLoaded(e)?fmtLoad(id,st.load)+' · ':''}${st.target!=null?fmtTargetH(id,st.target):e.kind==='cardio'?'Zona 2 / intervalos':'objetivo al empezar'}</small></button>`;};
+  const card=id=>{const e=EX[id],st=exState(id);return `<button class="excard" data-act="ex-detail" data-id="${id}"><span class="v">${animLite(e.anim)}</span><b>${esc(e.n)}</b><small>${isLoaded(e)?fmtLoad(id,st.load)+' · ':''}${st.target!=null?fmtTargetH(id,st.target):e.kind==='cardio'?'Zona 2 / intervalos':'objetivo al empezar'}</small></button>`;};
   for(const [k,l] of groups){const ids=slotsFor(k).map(s=>s.exId);ids.forEach(i=>used.add(i));html+=`<section class="stack"><h2>${l}</h2><div class="exgrid">${ids.map(card).join('')}</div></section>`;}
   const rest=Object.keys(EX).filter(i=>!used.has(i)&&canDo(i)),no=Object.keys(EX).filter(i=>!used.has(i)&&!canDo(i));
   html+=`<section class="stack"><h2>Alternativas disponibles</h2><div class="exgrid">${rest.map(card).join('')}</div></section>`;
