@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-07e">
+<link rel="manifest" href="manifest.json?v=2026-12-07f">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-07e">
-<link rel="stylesheet" href="pin.css?v=2026-12-07e">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-07e">
+<meta name="statup-build" content="2026-12-07f">
+<link rel="stylesheet" href="pin.css?v=2026-12-07f">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-07f">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -249,6 +249,32 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 ul.cues{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
 
 /* Ejercicios */
+.kdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.kdays button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.kdays button small{font-size:11px;color:var(--muted)}
+.kdays button.str{border-color:var(--accent)}.kdays button.z2 small{color:var(--ok)}
+.kdays button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.kdays button[aria-pressed="true"] small{color:inherit}
+.kit{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.kit-h{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center}
+.kit-h .tthumb{width:56px;height:56px}.kit-h .tn{display:flex;flex-direction:column;min-width:0}
+.kit-b{gap:4px;flex-wrap:nowrap}
+.kfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px}
+.kf{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--muted)}
+.kf input{width:100%;min-width:0;text-align:center;font-size:16px;padding:8px 4px}
+.knote{font-size:14px}
+.kchips{display:flex;flex-wrap:wrap;gap:6px}
+.kchips .btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.excard[aria-pressed="true"]{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
+.kweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.kweek span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);text-align:center;padding:6px 2px;border-radius:8px;background:var(--sunk);overflow:hidden;word-break:break-word}
+.kweek span b{font-size:12px;color:var(--ink)}.kweek span.on{background:var(--accent-soft,rgba(62,198,255,.15));color:var(--ink)}.kweek span.z2{color:var(--ok)}
+.kstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kstats span{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 4px;border-radius:10px;background:var(--sunk)}
+.kstats b{font-size:17px}.kstats small{font-size:11px;color:var(--muted)}
+.ktab{width:100%;border-collapse:collapse;font-size:13px}
+.ktab th,.ktab td{text-align:left;vertical-align:top;padding:7px 6px;border-top:1px solid var(--line)}
+.ktab th{font-size:11.5px;color:var(--muted);font-weight:600}
+.ktag{font-size:11px;padding:1px 7px;margin-left:4px;vertical-align:middle}
 .exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .excard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px;text-align:left;display:flex;flex-direction:column;gap:6px;min-width:0}
 .excard .v{aspect-ratio:4/3;background:var(--sunk);border-radius:8px;width:100%}
@@ -1109,17 +1135,18 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-07e"></script>
+<script src="config.js?v=2026-12-07f"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-07e"></script>
-<script src="js/catalog.js?v=2026-12-07e"></script>
-<script src="js/figure3d.js?v=2026-12-07e"></script>
-<script src="js/system.js?v=2026-12-07e"></script>
-<script src="js/fx.js?v=2026-12-07e"></script>
-<script src="js/art.js?v=2026-12-07e"></script>
-<script src="js/howto.js?v=2026-12-07e"></script>
-<script src="js/social.js?v=2026-12-07e"></script>
-<script src="js/guild.js?v=2026-12-07e"></script>
+<script src="pin.js?v=2026-12-07f"></script>
+<script src="js/catalog.js?v=2026-12-07f"></script>
+<script src="js/figure3d.js?v=2026-12-07f"></script>
+<script src="js/system.js?v=2026-12-07f"></script>
+<script src="js/fx.js?v=2026-12-07f"></script>
+<script src="js/art.js?v=2026-12-07f"></script>
+<script src="js/howto.js?v=2026-12-07f"></script>
+<script src="js/social.js?v=2026-12-07f"></script>
+<script src="js/guild.js?v=2026-12-07f"></script>
+<script src="js/coach.js?v=2026-12-07f"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1229,6 +1256,7 @@ function srScheme(goal){const s=JSON.parse(JSON.stringify(SR_SCHEME));const m=s.
   return s;}
 function srSched(goal,days){const t=['resistencia','grasa'].includes(goal)?SR_SCHED_CARDIO:SR_SCHED;return (t[Math.max(3,Math.min(6,days||3))]).slice();}
 function buildPlan0(){
+  if(S.coach&&S.coach.plan&&typeof coachBuild==='function'){coachBuild();return;}
   const pg=S.program,goal=SCHEMES[pg.goal]?pg.goal:'recomp',SR=isSenior(),sc=SR?srScheme(goal):SCHEMES[goal];
   PLAN={};const fset=SR?new Set():focusSlots(pg.focus);const TPL=SR?Object.assign({},SR_TEMPLATES):Object.assign({},TEMPLATES);const ft=SR?null:focusTemplate(pg.focus);if(ft)TPL.FOC=ft;
   for(const [key,tp] of Object.entries(TPL)){
@@ -1457,6 +1485,7 @@ async function enterApp(){
   if(live&&PLAN[S.draft.type]){openSession(S.draft.type);toast('Entreno en curso: seguimos donde lo dejaste');}
   if(UI.pendingSteps!=null){const v=UI.pendingSteps;UI.pendingSteps=null;setTimeout(()=>setSteps(v,'sincronizado desde Atajos',null),400);}
   if(!ANIM_ON){ANIM_ON=true;FIG.start();}
+  coachRefresh(true);
 }
 
 /* --- Cuenta --- */
@@ -1690,7 +1719,7 @@ function calOfPlanWeek(w){let c=Math.max(1,w);for(let k=0;k<60;k++){if(!isPaused
 function dateFor(w,d){return calDateFor(calOfPlanWeek(w),d);}
 const totalCalWeeks=()=>BL()+(BLK().paused||[]).length;
 /* Configuración por semana: cuántos días y cuáles (S.weekCfg[semana calendario]={dows:[0..6]}) */
-function weekPattern(c){const cfg=(S.weekCfg||{})[c]||(S.weekCfg||{}).def;if(!cfg||!Array.isArray(cfg.dows))return DOW;
+function weekPattern(c){if(S.coach)return DOW;const cfg=(S.weekCfg||{})[c]||(S.weekCfg||{}).def;if(!cfg||!Array.isArray(cfg.dows))return DOW;
   const train=DOW.filter(t=>t!=='REST');const pri=[...train].sort((a,b)=>(STRENGTH.includes(a)?0:1)-(STRENGTH.includes(b)?0:1)||train.indexOf(a)-train.indexOf(b));
   const keep=new Set(pri.slice(0,cfg.dows.length));const order=train.filter(t=>keep.has(t));
   const out=Array(7).fill('REST');[...cfg.dows].sort((a,b)=>a-b).forEach((d,i)=>{if(order[i])out[d]=order[i];});return out;}
@@ -2011,7 +2040,7 @@ function renderHoy(){
       <p class="small muted">Antes de empezar, haz las pruebas de la Semana 0 en Progreso → Pruebas: peso, medidas, dominadas y más.</p></section>`+renderNutri();}
   const w=weekOf(t);const W=wk(w);const type=typeOn(t);
   const s2h=isS2()&&w>=1&&w<=BL();
-  let html=s2h?'':renderHero(true)+renderMissions();
+  let html=coachHoyCard()+(s2h?'':renderHero(true)+renderMissions());
   if(S.draft&&S.draft.stage==='result'){S.draft=null;persist('draft');}
   if(S.draft)html+=`<section class="card" style="border-color:var(--accent)"><div class="row between"><div><span class="lbl">Sesión en curso</span><h3>${esc((PLAN[S.draft.type]||{n:"Sesión"}).n)}</h3><p class="small muted">Empezada ${fmtDate(S.draft.date)} · ${S.draft.items?S.draft.items.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0)+' series hechas':''}</p></div><button class="btn primary" data-act="resume">Continuar</button></div></section>`;
   if(w===0){html+=`<section class="card stack"><span class="lbl">Semana 0</span><h2>Empiezas el ${DIAS_L[dowIdx(S.profile.start)]} ${fmtDate(S.profile.start)}</h2><p>Haz ahora tus pruebas iniciales para comparar en la semana 12.</p><div class="row"><button class="btn primary" data-act="goto-tests">Hacer pruebas iniciales</button><button class="btn" data-act="start-now">Empezar ya esta semana</button></div></section>`;}
@@ -2485,10 +2514,10 @@ function renderTransform(){
 
 /* ---------- Amigos y rival ---------- */
 function renderAmigos(){const sub=UI.amsub||'gremio';
-  return `<div class="seg" role="tablist"><button data-act="amsub" data-k="gremio" aria-pressed="${sub==='gremio'}">Gremio</button><button data-act="amsub" data-k="amigos" aria-pressed="${sub==='amigos'}">Amigos</button></div>`+(sub==='gremio'?renderGuild():renderFriends());}
+  return `<div class="seg" role="tablist"><button data-act="amsub" data-k="gremio" aria-pressed="${sub==='gremio'}">Gremio</button><button data-act="amsub" data-k="amigos" aria-pressed="${sub==='amigos'}">Amigos</button>${COACH.isCoach?`<button data-act="amsub" data-k="clientes" aria-pressed="${sub==='clientes'}">Clientes${COACH.due().length?' •':''}</button>`:''}</div>`+(sub==='gremio'?renderGuild():sub==='clientes'&&COACH.isCoach?renderClients():renderFriends());}
 /* Datos de amigos y rival: se vuelven a leer si tienen más de 1 minuto (al entrar en Amigos o al volver a la app) */
 function socRefresh(force){if(!SOCIAL.ok()||UI.socLoading)return;if(!force&&SOCIAL.cache&&Date.now()-(UI.socAt||0)<60000)return;if(!force&&UI.socErr&&!SOCIAL.cache)return;
-  UI.socLoading=true;SOCIAL.load().then(()=>{UI.socLoading=false;UI.socErr=false;UI.socAt=Date.now();if(!UI.inSession&&(UI.view==='amigos'||UI.view==='hoy')&&!UI.modal)render();}).catch(()=>{UI.socLoading=false;UI.socErr=true;if(UI.view==='amigos'&&!UI.modal)render();});}
+  coachRefresh();UI.socLoading=true;SOCIAL.load().then(()=>{UI.socLoading=false;UI.socErr=false;UI.socAt=Date.now();if(!UI.inSession&&(UI.view==='amigos'||UI.view==='hoy')&&!UI.modal)render();}).catch(()=>{UI.socLoading=false;UI.socErr=true;if(UI.view==='amigos'&&!UI.modal)render();});}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&typeof USER!=='undefined'&&USER)socRefresh();});
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.photo||!el.files||!el.files[0])return;const k=el.dataset.photo,f=el.files[0];
   if(!/^image\//.test(f.type)){toast('Elige una imagen');return;}
@@ -2506,7 +2535,7 @@ function renderFriends(){
   h+=`<section class="card stack"><span class="lbl">Añadir cazador</span><div class="row" style="flex-wrap:nowrap"><input type="text" id="addq" placeholder="Código SU-XXXXXX o correo" aria-label="Código o correo del amigo"><button class="btn primary" data-act="add-friend">Enviar</button></div><p class="small muted">Comparte tu código para que te añadan.</p></section>`;
   if(c.incoming.length)h+=`<section class="card stack"><span class="lbl">Solicitudes</span>${c.incoming.map(x=>`<div class="fr">${rankBadge((x.profile.card||{}).rank||'E',true)}<span><b>${esc(x.profile.display_name)}</b><br><small>quiere ser tu amigo</small></span><span class="row"><button class="btn sm primary" data-act="fr-accept" data-id="${x.id}">Aceptar</button><button class="btn sm" data-act="fr-remove" data-id="${x.id}">✕</button></span></div>`).join('')}</section>`;
   const list=[...c.friends].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0));
-  h+=`<section class="card stack"><span class="lbl">Clasificación de amigos</span>${[{me:1,profile:{display_name:a.name,card:a}},...list].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0)).map((x,i)=>{const k=x.profile.card||{};return `<div class="fr"><span class="row" style="gap:6px"><b class="num" style="width:18px">${i+1}</b>${faceSm(k.avatar,k.look)}${rankBadge(k.rank||'E',true)}</span><span style="min-width:0"><b>${esc(x.me?a.name+' (tú)':x.profile.display_name)}</b><br><small>Nv. ${k.level||1} · ${(k.xp||0).toLocaleString('es')} XP · ${k.weekDone||0}/${k.weekPlanned||0} esta semana</small>${!x.me&&(k.recent||[]).some(r=>r.d===todayStr())?'<br><small class="trained">✓ Entrenó hoy</small>':''}</span>${x.me?'':`<span class="row"><button class="btn sm" data-act="friend-view" data-id="${x.user_id}">Perfil</button>${S.sys.rival===x.user_id?'<span class="chip" style="color:var(--rival)">Rival</span>':`<button class="btn sm" data-act="set-rival" data-id="${x.user_id}">Fijar rival</button>`}</span>`}</div>`;}).join('')}
+  h+=`<section class="card stack"><span class="lbl">Clasificación de amigos</span>${[{me:1,profile:{display_name:a.name,card:a}},...list].sort((x,y)=>((y.profile.card||{}).xp||0)-((x.profile.card||{}).xp||0)).map((x,i)=>{const k=x.profile.card||{};return `<div class="fr"><span class="row" style="gap:6px"><b class="num" style="width:18px">${i+1}</b>${faceSm(k.avatar,k.look)}${rankBadge(k.rank||'E',true)}</span><span style="min-width:0"><b>${esc(x.me?a.name+' (tú)':x.profile.display_name)}</b>${x.me?'':coachTag(x.user_id)}<br><small>Nv. ${k.level||1} · ${(k.xp||0).toLocaleString('es')} XP · ${k.weekDone||0}/${k.weekPlanned||0} esta semana</small>${!x.me&&(k.recent||[]).some(r=>r.d===todayStr())?'<br><small class="trained">✓ Entrenó hoy</small>':''}</span>${x.me?'':`<span class="row"><button class="btn sm" data-act="friend-view" data-id="${x.user_id}">Perfil</button>${S.sys.rival===x.user_id?'<span class="chip" style="color:var(--rival)">Rival</span>':`<button class="btn sm" data-act="set-rival" data-id="${x.user_id}">Fijar rival</button>`}</span>`}</div>`;}).join('')}
     ${S.sys.rival&&S.sys.rival!=='shadow'?'<button class="btn sm" data-act="set-rival" data-id="shadow">Volver a Sombra como rival</button>':''}</section>`;
   if(c.outgoing.length)h+=`<section class="card stack"><span class="lbl">Enviadas</span>${c.outgoing.map(x=>`<div class="fr">${rankBadge('E',true)}<span><b>${esc(x.profile.display_name)}</b><br><small>pendiente</small></span><button class="btn sm" data-act="fr-remove" data-id="${x.id}">Cancelar</button></div>`).join('')}</section>`;
   return h;
@@ -2522,6 +2551,7 @@ function friendModal(id){
   <button class="btn block" data-act="fplan-open" data-id="${id}">${FX.icon('bolt')} Ver su plan completo</button>
   <span class="lbl">Tú contra ${esc(k.name)}</span>${vsHTML(a,k,true)}${compareHTML(a,k)}
   <small class="muted">Actualizado ${k.updated?new Date(k.updated).toLocaleString('es'):'—'}</small>
+  ${coachFriendButtons(id)}
   <div class="row">${S.sys.rival===id?'<span class="chip" style="color:var(--rival)">Es tu rival</span>':`<button class="btn primary" data-act="set-rival" data-id="${id}">Fijar como rival</button>`}<button class="btn danger" data-act="fr-remove" data-id="${f.id}">Quitar de amigos</button></div>`;
 }
 
@@ -2534,6 +2564,7 @@ function goalDaysRec(goal,level){const lv=level||'intermedio';return ({grasa:4,r
 const GOAL_BLOCK={grasa:'Definición',recomp:'Recomposición',musculo:'Hipertrofia',fuerza:'Fuerza',salud:'Base',resistencia:'Resistencia'};
 function goalDaysWhy(goal,n){return ({grasa:`Para perder grasa necesitas al menos ${n} días: 3 de fuerza para conservar músculo y cardio para gastar más.`,recomp:`La recomposición pide ${n} días: cada músculo se entrena 2 veces por semana.`,musculo:`Para ganar músculo conviene ${n} días: más volumen semanal por músculo.`,fuerza:`Para fuerza conviene ${n} días: practicar los básicos 2 veces por semana.`,salud:`Con ${n} días ya mejoras tu forma y tu energía.`,resistencia:`Para ganar resistencia conviene ${n} días: fuerza ligera y cardio para aguantar más.`})[goal]||'';}
 function renderPlanConfig(){
+  if(S.coach)return coachPlanBanner();
   const pd=UI.planDraft||(UI.planDraft=clone(S.program));const rec=recommend();const st=bodyStats();
   const changed=JSON.stringify({g:pd.goal,w:pd.where,d:pd.days,l:pd.level,i:pd.lowImpact,s:pd.split||'base',f:focusList(pd.focus).join()})!==JSON.stringify({g:S.program.goal,w:S.program.where,d:S.program.days,l:S.program.level,i:S.program.lowImpact,s:S.program.split||'base',f:focusList(S.program.focus).join()});
   const nut=nutritionFor(pd.goal,pd.days);
@@ -2931,6 +2962,8 @@ function renderModal(){
   else if(M.kind==='friend')c=friendModal(M.id);
   else if(M.kind==='gform')c=guildFormModal(M.edit);
   else if(M.kind==='gmember')c=guildMemberModal(M.id);
+  else if(M.kind==='kplan')c=coachPlanModal();
+  else if(M.kind==='kreview')c=coachReviewModal();
   else if(M.kind==='fplan')c=friendPlanModal(M.id,M.d);
   else if(M.kind==='steps')c=stepsHelpHTML();
   else if(M.kind==='day')c=dayModal(M.d);
@@ -2957,6 +2990,7 @@ document.addEventListener('click',e=>{
   const a=b.dataset.act,i=b.dataset.i!=null?+b.dataset.i:null,j=b.dataset.j!=null?+b.dataset.j:null;
   const d=S.draft;
   if(a.startsWith('g-')){guildAct(a,b);return;}
+  if(a.startsWith('k-')){coachAct(a,b);return;}
   switch(a){
     case 'amsub':UI.amsub=b.dataset.k;render();break;
     case 'set-start':case 'set-start-now':{const ag=num(($('#obAge')||{}).value);const og=($('#obGoal')||{}).value;if(og&&GOALS[og])S.program.goal=og;if(ag&&ag>=12&&ag<=100){S.profile.age=ag;if(ag>=SENIOR_AGE){S.program.level='principiante';S.program.lowImpact=true;S.program.days=Math.min(S.program.days||3,goalDaysRec(S.program.goal,'principiante'),4);S.program.dow=null;}}{const n=nutritionFor(S.program.goal,S.program.days);S.profile.kcal=n.kcal;S.profile.protein=n.protein;}buildPlan();const v=a==='set-start'?($('#startDate').value||nextMonday()):todayStr();S.profile.start=v;persist('profile');cloudSave();render();toast(`Inicio: ${DIAS_L[dowIdx(v)]} ${fmtDate(v)}`);break;}
