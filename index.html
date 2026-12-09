@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#0A0908">
 <script>try{{document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-09g">
+<link rel="manifest" href="manifest.json?v=2026-12-09h">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-09g">
-<link rel="stylesheet" href="pin.css?v=2026-12-09g">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-09g">
+<meta name="statup-build" content="2026-12-09h">
+<link rel="stylesheet" href="pin.css?v=2026-12-09h">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-09h">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -277,11 +277,11 @@ html.mopen,html.mopen body{overflow:hidden}
 #restbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:80px;background:inherit}
 #restbar{padding-top:8px!important;padding-bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 14px))!important}
 #restbar .lb{cursor:default}#rbSub{font-size:11.5px}
-/* Barra de descanso sólida, sin brillo; la línea de arriba se va acortando con una chispa blanca en la punta */
+/* Barra de descanso sólida, sin brillo; la línea de arriba se va acortando con una rayita blanca en la punta */
 html:root body #restbar{background:color-mix(in srgb,var(--rbc,var(--accent)) 16%,#16130F);box-shadow:none;border-top:1px solid color-mix(in srgb,var(--rbc,var(--accent)) 45%,transparent)}
 html[data-style="2"] body #restbar{--rbc:var(--fire)}
 html:root body #restbar .bar{height:3px;background:var(--rbc,var(--accent));box-shadow:none;top:-2px}
-html:root body #restbar .bar::after{content:"";position:absolute;right:-3px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 4px 1px rgba(255,255,255,.7)}
+html:root body #restbar .bar::after{content:"";position:absolute;right:-1px;top:50%;width:2px;height:12px;margin-top:-6px;border-radius:1px;background:#fff;box-shadow:0 0 4px 1px rgba(255,255,255,.55),0 0 9px 2px rgba(255,255,255,.18)}
 html:root body #restbar .tm,html:root body #restbar .rb-open.tm{text-shadow:none}
 html:root body #restbar.end{--rbc:var(--ok);background:color-mix(in srgb,var(--ok) 22%,#101310);animation:none}
 html:root body #restbar.end .tm,html:root body #restbar.end .rb-open.tm{text-shadow:none}
@@ -1235,19 +1235,19 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-09g"></script>
+<script src="config.js?v=2026-12-09h"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-09g"></script>
-<script src="js/catalog.js?v=2026-12-09g"></script>
-<script src="js/figure3d.js?v=2026-12-09g"></script>
-<script src="js/system.js?v=2026-12-09g"></script>
-<script src="js/fx.js?v=2026-12-09g"></script>
-<script src="js/art.js?v=2026-12-09g"></script>
-<script src="js/howto.js?v=2026-12-09g"></script>
-<script src="js/social.js?v=2026-12-09g"></script>
-<script src="js/guild.js?v=2026-12-09g"></script>
-<script src="js/coach.js?v=2026-12-09g"></script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-09g').catch(()=>{}));</script>
+<script src="pin.js?v=2026-12-09h"></script>
+<script src="js/catalog.js?v=2026-12-09h"></script>
+<script src="js/figure3d.js?v=2026-12-09h"></script>
+<script src="js/system.js?v=2026-12-09h"></script>
+<script src="js/fx.js?v=2026-12-09h"></script>
+<script src="js/art.js?v=2026-12-09h"></script>
+<script src="js/howto.js?v=2026-12-09h"></script>
+<script src="js/social.js?v=2026-12-09h"></script>
+<script src="js/guild.js?v=2026-12-09h"></script>
+<script src="js/coach.js?v=2026-12-09h"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-09h').catch(()=>{}));</script>
 <script>
 "use strict";
 /* =========================================================
