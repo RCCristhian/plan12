@@ -64,6 +64,7 @@ function coachBuild() {
     const d = days[i] || { t: 'rest' };
     const items = (d.items || []).filter(x => EX[x.ex]);
     if (d.t === 'z2') { dow.push('Z2'); continue; }
+    if (d.t === 'cond') { dow.push('COND'); continue; }
     if (d.t !== 'str' || !items.length) { dow.push('REST'); continue; }
     const key = 'K' + i; n++; keys.push(key); dow.push(key);
     PLAN[key] = { n: d.n || `Sesión ${n}`, sub: `Plan de ${P.by || 'tu entrenador'}`, ab: 'E' + n, coach: true,
@@ -89,6 +90,7 @@ function coachSync() {
   }
   const P = m.plan || {}; const v = P.v || m.updated_at;
   if (S.coach && S.coach.v === v && S.coach.review_at === m.review_at) return false;
+  const prevMsg = S.coach && S.coach.plan && S.coach.plan.msg;
   const first = !S.coach || S.coach.by !== m.coach_id; const changed = !S.coach || S.coach.v !== v;
   const prev = (S.coach && S.coach.by === m.coach_id && S.coach.kg) || {}; const kg = {};
   const keepWhere = WHERE_OVR; WHERE_OVR = null;
@@ -102,7 +104,9 @@ function coachSync() {
   WHERE_OVR = keepWhere;
   S.coach = { v, by: m.coach_id, name: P.by || kName(m.coach_id) || 'tu entrenador', plan: P, kg, since: (!first && S.coach.since) || todayStr(), review_at: m.review_at };
   buildPlan(); reconcileAll(); persist();
-  if (changed) FX.system(first ? 'Tienes entrenador' : 'Plan actualizado', `${S.coach.name} ${first ? 'te armó un plan personalizado' : 'ajustó tu plan'}. Lo tienes en Plan.`, 'gold');
+  const newMsg = P.msg && (!prevMsg || prevMsg.at !== P.msg.at || prevMsg.t !== P.msg.t);
+  if (changed && newMsg && !first) FX.system('Mensaje de tu entrenador', `${S.coach.name}: «${String(P.msg.t).slice(0, 120)}»`, 'gold');
+  else if (changed) FX.system(first ? 'Tienes entrenador' : 'Plan actualizado', `${S.coach.name} ${first ? 'te armó un plan personalizado' : 'ajustó tu plan'}. Lo tienes en Plan.`, 'gold');
   return true;
 }
 function coachRefresh(force) {
@@ -148,8 +152,9 @@ function renderClients() {
   const L = COACH.clients; const fr = (SOCIAL.cache && SOCIAL.cache.friends) || [];
   const cand = fr.filter(f => !COACH.clientOf(f.user_id));
   let h = coachHoyCard();
+  { const miss = L.filter(c => !KCD[c.client_id]); if (miss.length) Promise.all(miss.map(c => kLoadClient(c.client_id))).then(() => { if (UI.view === 'amigos' && !UI.modal) render(); }); }
   h += `<section class="card stack"><span class="lbl">Tus clientes</span>${L.length ? L.map(c => { const P = c.plan || {}; const n = (P.days || []).filter(d => d.t === 'str' && (d.items || []).length).length; const due = c.review_at <= todayStr();
-    return `<div class="fr"><span>${faceSm(((fr.find(f => f.user_id === c.client_id) || {}).profile || { card: {} }).card.avatar, ((fr.find(f => f.user_id === c.client_id) || {}).profile || { card: {} }).card.look)}</span><span style="min-width:0"><b>${esc(kName(c.client_id) || 'Cliente')}</b><br><small>${n} días de fuerza · revisión ${due ? '<b style="color:var(--warn)">pendiente</b>' : 'el ' + fmtDate(c.review_at)}</small></span><span class="row"><button class="btn sm" data-act="k-review" data-id="${c.client_id}">Progreso</button><button class="btn sm primary" data-act="k-edit" data-id="${c.client_id}">Plan</button></span></div>`; }).join('') : '<p class="small muted" style="margin:0">Aún no tienes clientes. Arma el plan de un amigo y pasará a ser tu cliente.</p>'}</section>`;
+    return `<div class="fr"><span>${faceSm(((fr.find(f => f.user_id === c.client_id) || {}).profile || { card: {} }).card.avatar, ((fr.find(f => f.user_id === c.client_id) || {}).profile || { card: {} }).card.look)}</span><span style="min-width:0"><b>${esc(kName(c.client_id) || 'Cliente')}</b><br><small>${n} días de fuerza · revisión ${due ? '<b style="color:var(--warn)">pendiente</b>' : 'el ' + fmtDate(c.review_at)}</small>${kClientStatus(c.client_id)}</span><span class="row"><button class="btn sm" data-act="k-review" data-id="${c.client_id}">Progreso</button><button class="btn sm primary" data-act="k-edit" data-id="${c.client_id}">Plan</button></span></div>`; }).join('') : '<p class="small muted" style="margin:0">Aún no tienes clientes. Arma el plan de un amigo y pasará a ser tu cliente.</p>'}</section>`;
   if (cand.length) h += `<section class="card stack"><span class="lbl">Armar plan a un amigo</span>${cand.map(f => `<div class="fr"><span>${faceSm((f.profile.card || {}).avatar, (f.profile.card || {}).look)}</span><span><b>${esc(f.profile.display_name)}</b>${coachTag(f.user_id)}</span><button class="btn sm" data-act="k-edit" data-id="${f.user_id}">Armar plan</button></div>`).join('')}</section>`;
   return h;
 }
@@ -160,8 +165,9 @@ function coachPlanBanner() {
   return `<section class="card stack kban"><div class="row between"><span class="lbl">Plan de tu entrenador</span><span class="chip acc">${esc(c.name)}</span></div>
     <p style="margin:0">${esc(c.name)} armó este plan para ti. Después de cada sesión la app ajusta sola el peso, las repeticiones, las series y los descansos según cómo te fue; tu entrenador lo revisa cada 3 semanas.</p>
     ${P.note ? `<p class="small" style="margin:0;white-space:pre-line"><b>Nota:</b> ${esc(P.note)}</p>` : ''}
+    ${P.msg ? `<div class="rec acc"><span class="dot"></span><span><b>Comentario de ${esc(c.name)} (${fmtDate(P.msg.at)}):</b> ${esc(P.msg.t)}</span></div>` : ''}
     ${(() => { const pm = kPerm(P, kMon(0)); return kIsId(pm) ? '' : `<p class="small" style="margin:0"><b>Esta semana</b> ${esc(c.name)} cambió el orden de algunos días.</p>`; })()}
-    <div class="kweek">${K_DAYS.map((d, i) => { const x = (P.days || [])[kPerm(P, kMon(0))[i]] || { t: 'rest' }; const str = x.t === 'str' && (x.items || []).length; return `<span class="${str ? 'on' : x.t === 'z2' ? 'z2' : ''}"><b>${d.slice(0, 3)}</b>${str ? esc(x.n || 'Fuerza') : x.t === 'z2' ? 'Cardio' : 'Descanso'}</span>`; }).join('')}</div>
+    <div class="kweek">${K_DAYS.map((d, i) => { const x = (P.days || [])[kPerm(P, kMon(0))[i]] || { t: 'rest' }; const str = x.t === 'str' && (x.items || []).length; return `<span class="${str ? 'on' : x.t === 'z2' ? 'z2' : ''}"><b>${d.slice(0, 3)}</b>${str ? esc(x.n || 'Fuerza') : x.t === 'z2' ? 'Cardio' : x.t === 'cond' ? 'Circuito' : 'Descanso'}</span>`; }).join('')}</div>
     <button class="btn sm" data-act="k-leave">Dejar el plan del entrenador</button></section>`;
 }
 
@@ -175,6 +181,59 @@ function kFigSync(M) {
     FIG.setStyle({ female: a.sex === 'm', hair: a.style, beard: !!a.beard });
     document.querySelectorAll('svg[data-anim]').forEach(el => { delete el.dataset.m; });
   }
+}
+/* ---------- Datos del cliente: perfil, objetivo y equipo (de su copia en la nube) ---------- */
+const KCD = {};
+function kLoadClient(id, force) {
+  const c = KCD[id]; if (c && !force && (c.data || c.p)) return c.p || Promise.resolve(c);
+  const p = COACH.clientData(id).then(d => { KCD[id] = { data: (d && d.data) || {}, at: d && d.updated_at, t: Date.now() }; return KCD[id]; })
+    .catch(e => { KCD[id] = { err: (e && e.message) || 'error' }; return KCD[id]; });
+  KCD[id] = { p }; return p;
+}
+/* Ejecuta fn como si la app fuera la del cliente (su perfil, objetivo y equipo). Síncrono y sin guardar nada. */
+function kWithClient(D, fn) {
+  const keep = { S, PLAN, DOW, STRENGTH, W: WHERE_OVR, PL: Object.assign({}, PLANS), persist, lsSave };
+  persist = () => {}; lsSave = () => {};
+  try { S = clone(D || {}); try { mergeDefaults(); } catch (e) { /* */ } S.coach = null; WHERE_OVR = (S.program && S.program.where) || 'casa'; return fn(); }
+  finally { S = keep.S; PLAN = keep.PLAN; DOW = keep.DOW; STRENGTH = keep.STRENGTH; WHERE_OVR = keep.W; for (const k of Object.keys(PLANS)) delete PLANS[k]; Object.assign(PLANS, keep.PL); persist = keep.persist; lsSave = keep.lsSave; }
+}
+/* Propuesta automática: el mismo motor que arma el plan de cada usuario, con su objetivo, días y equipo */
+function kPropose(D) {
+  return kWithClient(D, () => {
+    buildPlan0();
+    return DOW.map(k => {
+      if (k === 'Z2') return { t: 'z2', n: '', items: [] };
+      if (k === 'COND') return { t: 'cond', n: '', items: [] };
+      const P = PLAN[k]; if (!P || !P.items || !P.items.length) return { t: 'rest', n: '', items: [] };
+      return { t: 'str', n: P.n, items: slotsFor(k).map(it => { const e = EX[it.exId]; const p = prescribe(it, 1);
+        return { ex: it.exId, sets: p.sets, min: p.min, max: p.max, kg: kLoaded(e) ? p.load : null, rest: p.rest, note: '' }; }) };
+    });
+  });
+}
+const kCanSet = D => kWithClient(D, () => new Set(Object.keys(EX).filter(id => { try { return canDo(id); } catch (e) { return true; } })));
+const K_WHERE = { casa: 'Casa', gym: 'Gimnasio', fuera: 'Al aire libre' };
+const K_LVL = { principiante: 'Principiante', intermedio: 'Intermedio', avanzado: 'Avanzado' };
+function kClientCard(id) {
+  const c = KCD[id];
+  if (!c || c.p && !c.data && !c.err) return `<div class="kcli"><small class="muted">Cargando su perfil…</small></div>`;
+  if (c.err) return `<div class="kcli"><small class="muted">No pude leer su perfil (${esc(c.err)}).</small></div>`;
+  const D = c.data, p = D.profile || {}, g = D.program || {};
+  const bw = Object.entries(D.body || {}).filter(([, v]) => v && v.w).sort((a, b) => a[0] < b[0] ? -1 : 1).pop();
+  const it = (p.equip && p.equip.items) || {};
+  const eq = g.where === 'gym' ? ['Gimnasio completo'] : EQUIP_HOME.flatMap(x => x.items).filter(([k]) => it[k]).map(([, n]) => n);
+  const dbs = g.where === 'gym' ? '' : ((p.equip || {}).dbT || []).filter(r => +r[1] > 0).map(r => fmtNum(+r[0])).join(', ');
+  const chip = (l, v) => v ? `<span class="kc"><small>${l}</small><b>${esc(String(v))}</b></span>` : '';
+  return `<details class="kcli" open><summary><span class="lbl">Su perfil</span><small class="muted">${c.at ? 'datos del ' + fmtDate(String(c.at).slice(0, 10)) : ''}</small></summary>
+    <div class="kcs">${chip('Objetivo', (GOALS[g.goal] || {}).n)}${chip('Días', g.days ? g.days + ' por semana' : '')}${chip('Dónde', K_WHERE[g.where || 'casa'])}${chip('Nivel', K_LVL[g.level])}${chip('Sexo', p.sex === 'm' ? 'Mujer' : 'Hombre')}${chip('Peso', bw ? fmtNum(+bw[1].w) + ' kg' : (p.weight0 ? fmtNum(+p.weight0) + ' kg' : ''))}${chip('Altura', p.height ? p.height + ' cm' : '')}${chip('Énfasis', g.focus && g.focus !== 'none' ? g.focus : '')}</div>
+    <small class="muted"><b>Equipo:</b> ${eq.length ? esc(eq.join(' · ')) : 'sin marcar'}${dbs ? ` · mancuernas de ${dbs} kg` : ''}</small></details>`;
+}
+/* Estado rápido de un cliente para la lista */
+function kClientStatus(id) {
+  const c = KCD[id]; if (!c || !c.data) return '';
+  const ss = Object.values(c.data.sessions || {}).filter(x => x && x.date).sort((a, b) => a.date < b.date ? 1 : -1);
+  const mon = mondayOf(todayStr()); const wk = new Set(ss.filter(x => x.date >= mon && x.type !== 'EXTRA').map(x => x.type)).size;
+  const last = ss[0]; const idle = last ? daysBetween(last.date, todayStr()) : null;
+  return `<small class="kst">Esta semana: <b>${wk}</b> · ${last ? 'último entreno ' + fmtDate(last.date) : 'sin entrenos'}${idle != null && idle >= 7 ? ` · <b class="kwarn">${idle} días sin entrenar</b>` : ''}</small>`;
 }
 /* ---------- Editor del plan ---------- */
 const K_GROUPS = [['todos', 'Todos'], ['pecho', 'Pecho'], ['espalda', 'Espalda'], ['pierna', 'Pierna'], ['hombro', 'Hombro'], ['biceps', 'Bíceps'], ['triceps', 'Tríceps'], ['otro', 'Core y otros']];
@@ -201,6 +260,7 @@ function kOpen(id) {
   const first = plan.days.findIndex(d => d.t === 'str');
   UI.kp = { cid: id, isNew: !c, plan, day: first >= 0 ? first : 0, pick: false, q: '', g: 'todos', dirty: false };
   UI.modal = { kind: 'kplan' }; renderModal(); const sh = document.querySelector('.modal .sheet'); if (sh) sh.scrollTop = 0;
+  kLoadClient(id, true).then(c => { const K = UI.kp; if (!K || K.cid !== id) return; if (c && c.data) { try { K.can = kCanSet(c.data); } catch (e) { K.can = null; } } if (UI.modal && UI.modal.kind === 'kplan') renderModal(); });
 }
 function kItemHTML(x, j, n) {
   const e = EX[x.ex]; if (!e) return '';
@@ -213,7 +273,7 @@ function kItemHTML(x, j, n) {
 }
 function kPickGrid() {
   const K = UI.kp; const q = (K.q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const ids = Object.keys(EX).filter(id => { const e = EX[id]; if (e.kind === 'cardio') return false; if (K.g !== 'todos' && kGroup(e) !== K.g) return false; if (!q) return true; return (e.n + ' ' + (e.m || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q); });
+  const ids = Object.keys(EX).filter(id => { const e = EX[id]; if (e.kind === 'cardio') return false; if (K.can && !K.all && !K.can.has(id)) return false; if (K.g !== 'todos' && kGroup(e) !== K.g) return false; if (!q) return true; return (e.n + ' ' + (e.m || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q); });
   const inDay = new Set((kD(K).items || []).map(x => x.ex));
   return ids.length ? ids.map(id => { const e = EX[id]; return `<button class="excard" data-act="k-add" data-id="${id}" aria-pressed="${inDay.has(id)}"><span class="v">${animLite(e.anim)}</span><b>${esc(e.n)}</b><small>${esc(K_KIND[e.kind] || '')}${inDay.has(id) ? ' · <b class="kin">✓ Elegido · toca para quitar</b>' : ''}</small></button>`; }).join('') : '<p class="muted">No hay ejercicios con ese nombre.</p>';
 }
@@ -223,20 +283,28 @@ function coachPlanModal() {
   const head = `<div class="row between"><div><span class="lbl">${K.isNew ? 'Nuevo plan' : 'Plan'} de ${esc(name)}</span><h2>${K.pick ? 'Añadir ejercicio' : 'Plan semanal'}</h2></div><button class="btn sm" data-act="${K.pick ? 'k-pickoff' : 'k-close'}">${K.pick ? 'Volver' : 'Cerrar'}</button></div>`;
   if (K.pick) return head + `<p class="small muted" style="margin:0">Para el ${K_DAYS[K.day].toLowerCase()}${D.n ? ' · ' + esc(D.n) : ''}. Toca para añadir; puedes añadir varios.</p>
     <input type="search" id="kq" placeholder="Buscar ejercicio o músculo" value="${esc(K.q)}" aria-label="Buscar ejercicio">
-    <div class="kchips">${K_GROUPS.map(([k, l]) => `<button class="btn sm" data-act="k-g" data-v="${k}" aria-pressed="${K.g === k}">${l}</button>`).join('')}</div>
+    <div class="kchips">${K.can ? `<button class="btn sm" data-act="k-all" aria-pressed="${!K.all}">${K.all ? 'Todos los ejercicios' : '✓ Solo con su equipo'}</button>` : ''}${K_GROUPS.map(([k, l]) => `<button class="btn sm" data-act="k-g" data-v="${k}" aria-pressed="${K.g === k}">${l}</button>`).join('')}</div>
     <div class="exgrid" id="kgrid">${kPickGrid()}</div><button class="btn primary block" data-act="k-pickoff">Listo (${(D.items || []).length} ejercicios)</button>`;
   const pv = kView(K); const vsel = `<div class="seg" role="group" aria-label="Qué semana ver">${[['base', 'Plan normal'], ['w0', 'Esta semana'], ['w1', 'La próxima']].map(([k, l]) => `<button data-act="k-view" data-v="${k}" aria-pressed="${(K.view || 'base') === k}">${l}</button>`).join('')}</div>${K.view === 'w0' || K.view === 'w1' ? `<small class="muted">Semana del ${fmtDate(kMon(K.view === 'w1' ? 1 : 0))}, con sus cambios. Si editas ejercicios aquí, cambian en todas las semanas.</small>` : ''}`;
-  const days = vsel + `<div class="kdays">${K_DAYS.map((d, i) => { const x = K.plan.days[pv[i]]; const n = (x.items || []).length; return `<button data-act="k-day" data-v="${i}" aria-pressed="${K.day === i}" class="${x.t === 'str' && n ? 'str' : x.t === 'z2' ? 'z2' : ''}"><b>${d.slice(0, 3)}</b><small>${x.t === 'str' ? n + ' ej.' : x.t === 'z2' ? 'Cardio' : '—'}</small></button>`; }).join('')}</div>`;
-  const kind = `<div class="seg" role="group" aria-label="Tipo de día">${[['rest', 'Descanso'], ['str', 'Fuerza'], ['z2', 'Cardio suave']].map(([k, l]) => `<button data-act="k-type" data-v="${k}" aria-pressed="${D.t === k}">${l}</button>`).join('')}</div>`;
+  const days = vsel + `<div class="kdays">${K_DAYS.map((d, i) => { const x = K.plan.days[pv[i]]; const n = (x.items || []).length; return `<button data-act="k-day" data-v="${i}" aria-pressed="${K.day === i}" class="${x.t === 'str' && n ? 'str' : x.t === 'z2' || x.t === 'cond' ? 'z2' : ''}"><b>${d.slice(0, 3)}</b><small>${x.t === 'str' ? n + ' ej.' : x.t === 'z2' ? 'Cardio' : x.t === 'cond' ? 'Circuito' : '—'}</small></button>`; }).join('')}</div>`;
+  const kind = `<div class="seg" role="group" aria-label="Tipo de día">${[['rest', 'Descanso'], ['str', 'Fuerza'], ['z2', 'Cardio'], ['cond', 'Circuito']].map(([k, l]) => `<button data-act="k-type" data-v="${k}" aria-pressed="${D.t === k}">${l}</button>`).join('')}</div>`;
   let body = '';
   if (D.t === 'str') {
     const n = (D.items || []).length;
     body = `<label class="field"><span>Nombre de la sesión</span><input type="text" value="${esc(D.n || '')}" data-kp="n" maxlength="40" placeholder="Ej.: Pecho y tríceps"></label>
       <div class="stack" style="gap:10px">${(D.items || []).map((x, j) => kItemHTML(x, j, n)).join('') || '<p class="small muted" style="margin:0">Sin ejercicios todavía.</p>'}</div>
       <div class="row"><button class="btn primary" data-act="k-pick">+ Añadir ejercicio</button>${K.plan.days.some((x, i) => i !== K.day && x.t === 'str' && (x.items || []).length) ? `<select id="kcopy" aria-label="Copiar de otro día"><option value="">Copiar de otro día…</option>${K.plan.days.map((x, i) => i !== K.day && x.t === 'str' && (x.items || []).length ? `<option value="${i}">${K_DAYS[i]}${x.n ? ' · ' + esc(x.n) : ''}</option>` : '').join('')}</select>` : ''}</div>`;
-  } else if (D.t === 'z2') body = `<p class="small muted" style="margin:0">Caminata, bici o elíptica a ritmo cómodo (puede hablar mientras lo hace). La app calcula sus pulsaciones de Zona 2 y la duración.</p>`;
+  } else if (D.t === 'cond') body = `<p class="small muted" style="margin:0">Intervalos y circuito sin impacto. La app ajusta la dureza según la fase y cómo le va.</p>`;
+  else if (D.t === 'z2') body = `<p class="small muted" style="margin:0">Caminata, bici o elíptica a ritmo cómodo (puede hablar mientras lo hace). La app calcula sus pulsaciones de Zona 2 y la duración.</p>`;
   else body = `<p class="small muted" style="margin:0">Día libre. La app le sugiere un paseo opcional.</p>`;
   const nStr = K.plan.days.filter(x => x.t === 'str' && (x.items || []).length).length;
+  const cd = KCD[K.cid] && KCD[K.cid].data;
+  const tpls = (S.coachTpl || []);
+  const tools = `<div class="ktools">${kClientCard(K.cid)}
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="k-propose" ${cd ? '' : 'disabled'}>✨ Crear propuesta automática</button>
+    ${tpls.length ? `<select id="ktpl" aria-label="Usar una plantilla"><option value="">Usar plantilla…</option>${tpls.map((t, i) => `<option value="${i}">${esc(t.n)}</option>`).join('')}</select>` : ''}
+    ${nStr ? '<button class="btn" data-act="k-tpl-save">Guardar como plantilla</button>' : ''}</div>
+    ${cd ? '<small class="muted">La propuesta usa su objetivo, sus días y su equipo, con el mismo motor que la app. Luego ajústala a tu gusto.</small>' : ''}</div>`;
   const sw = K.sw ? `<div class="kswap"><b>Intercambiar el ${K_DAYS[K.day].toLowerCase()} con…</b>
       <div class="kd7">${K_DAYS.map((d, i) => i === K.day ? '' : `<button class="btn sm" data-act="k-sw-to" data-v="${i}" aria-pressed="${K.swTo === i}">${d.slice(0, 3)}</button>`).join('')}</div>
       <div class="seg" role="group" aria-label="Cuándo">${[['w0', 'Esta semana'], ['w1', 'La próxima'], ['all', 'Siempre']].map(([k, l]) => `<button data-act="k-sw-when" data-v="${k}" aria-pressed="${K.swWhen === k}">${l}</button>`).join('')}</div>
@@ -244,7 +312,7 @@ function coachPlanModal() {
       <div class="row"><button class="btn primary" data-act="k-sw-do" ${K.swTo == null ? 'disabled' : ''}>Intercambiar</button><button class="btn" data-act="k-sw">Cancelar</button></div></div>` : '';
   const wl = kSwapLines(K.plan);
   const wks = wl.length ? `<div class="stack" style="gap:6px"><span class="lbl">Cambios temporales</span>${wl.map(x => `<div class="kwk"><span>Semana del ${fmtDate(x.mon)} · ${esc(x.txt)}</span><button class="btn sm" data-act="k-wk-del" data-v="${x.mon}">Quitar</button></div>`).join('')}</div>` : '';
-  return head + days + wks + `<section class="card stack"><div class="row between"><b>${K_DAYS[K.day]}</b><button class="btn sm" data-act="k-sw" aria-pressed="${!!K.sw}">⇄ Mover a otro día</button></div>${sw}${kind}${body}</section>
+  return head + tools + days + wks + `<section class="card stack"><div class="row between"><b>${K_DAYS[K.day]}</b><button class="btn sm" data-act="k-sw" aria-pressed="${!!K.sw}">⇄ Mover a otro día</button></div>${sw}${kind}${body}</section>
     <label class="field"><span>Nota para ${esc(name)} (opcional)</span><textarea rows="2" data-kp="note" maxlength="400" placeholder="Objetivo, cuidados, cómo calentar…">${esc(K.plan.note || '')}</textarea></label>
     <p class="small muted" style="margin:0">Tú pones el punto de partida. Tras cada sesión la app sube o baja peso y repeticiones según lo que haga y aprende sus series y descansos. Cada 3 semanas te aviso para revisar y ajustar.</p>
     <button class="btn primary block" data-act="k-save" ${nStr ? '' : 'disabled'}>${K.isNew ? `Guardar plan · ${esc(name)} pasa a ser tu cliente` : 'Guardar cambios'}</button>
@@ -287,6 +355,8 @@ function coachReviewModal() {
     <div class="kstats"><span><b>${strS.length}/${planned}</b><small>sesiones de fuerza</small></span><span><b>${comp == null ? '—' : Math.round(comp * 100) + ' %'}</b><small>cumplimiento</small></span><span><b>${feelTxt(feel)}</b><small>cómo lo sintió</small></span><span><b>${bwNow ? fmtNum(bwNow[1].w) + ' kg' : '—'}</b><small>${bwNow && bwOld && bwOld !== bwNow ? (bwNow[1].w - bwOld[1].w >= 0 ? '+' : '') + fmtNum(+(bwNow[1].w - bwOld[1].w).toFixed(1)) + ' kg' : 'peso'}</small></span></div>
     <section class="stack"><span class="lbl">Ejercicios: lo que pusiste → cómo va</span><div class="plan-scroll"><table class="ktab"><thead><tr><th>Ejercicio</th><th>Tu plan</th><th>Ahora</th><th>Última vez</th></tr></thead><tbody>${rows || '<tr><td colspan="4">Sin ejercicios.</td></tr>'}</tbody></table></div></section>
     <section class="stack"><span class="lbl">Sesiones</span>${sess.length ? sess.map(s => `<div class="fr"><span class="chip">${fmtDate(s.date)}</span><span><b>${esc(dname(s.type))}</b><br><small class="muted">${s.summary ? Math.round((s.summary.comp || 0) * 100) + ' % · ' + feelTxt(s.feel) : s.cardio ? 'Cardio' : ''}${s.notes ? ' · «' + esc(String(s.notes).slice(0, 80)) + '»' : ''}</small></span><span></span></div>`).join('') : '<p class="small muted" style="margin:0">No entrenó en estas 3 semanas.</p>'}</section>
+    ${(() => { const prs = sess.reduce((a, s) => a + ((s.summary && s.summary.prs) || []).length, 0); return prs ? `<p class="small" style="margin:0">🏆 <b>${prs}</b> récord${prs === 1 ? '' : 's'} personal${prs === 1 ? '' : 'es'} en estas 3 semanas.</p>` : ''; })()}
+    <section class="stack" style="gap:6px"><span class="lbl">Comentario para ${esc(name)}</span>${P.msg ? `<small class="muted">Último (${fmtDate(P.msg.at)}): «${esc(P.msg.t)}»</small>` : ''}<textarea id="kmsg" rows="2" maxlength="500" placeholder="Qué va bien, qué cambiar, cómo te ha visto…"></textarea><button class="btn" data-act="k-msg">Enviar comentario</button><small class="muted">Lo verá en su pestaña Plan.</small></section>
     <div class="stack"><button class="btn primary block" data-act="k-edit" data-id="${R.cid}">Ajustar plan</button><button class="btn block" data-act="k-done" data-id="${R.cid}">Marcar revisado · próxima en 3 semanas</button></div>`;
 }
 
@@ -318,10 +388,23 @@ function coachAct(a, b) {
     case 'k-pick': K.pick = true; K.q = ''; renderModal(); { const sh = document.querySelector('.modal .sheet'); if (sh) sh.scrollTop = 0; } break;
     case 'k-pickoff': K.pick = false; renderModal(); break;
     case 'k-g': K.g = b.dataset.v; renderModal(); break;
+    case 'k-all': K.all = !K.all; renderModal(); break;
+    case 'k-propose': { const c = KCD[K.cid]; if (!c || !c.data) break; const has = K.plan.days.some(d => d.t === 'str' && (d.items || []).length);
+      if (has && !confirm('La propuesta reemplaza los días del plan actual. ¿Continuar?')) break;
+      try { K.plan.days = kPropose(c.data); K.plan.wk = {}; K.dirty = true; K.view = 'base'; const f = K.plan.days.findIndex(d => d.t === 'str'); K.day = f >= 0 ? f : 0;
+        toast('Propuesta creada: revísala y guarda'); } catch (e) { console.warn(e); toast('No se pudo crear la propuesta'); }
+      renderModal(); break; }
+    case 'k-tpl-save': { const n = prompt('Nombre de la plantilla', (kName(K.cid) ? 'Plan de ' + kName(K.cid) : 'Mi plantilla')); if (!n) break;
+      S.coachTpl = (S.coachTpl || []).filter(t => t.n !== n); S.coachTpl.unshift({ n: n.slice(0, 40), at: todayStr(), days: clone(K.plan.days), note: K.plan.note || '' }); S.coachTpl = S.coachTpl.slice(0, 20);
+      persist(); toast('Plantilla guardada'); renderModal(); break; }
+    case 'k-msg': { const R = UI.kr; const c = R && COACH.clientOf(R.cid); const el = document.getElementById('kmsg'); const t = el && el.value.trim(); if (!c || !t) break;
+      const P = clone(c.plan || {}); P.msg = { t: t.slice(0, 500), at: todayStr() }; P.v = Date.now(); b.disabled = true;
+      COACH.savePlan(R.cid, P, false).then(() => kAfter('Comentario enviado')).catch(e => { b.disabled = false; kErr(e, 'enviar el comentario'); }); break; }
     case 'k-add': { const id = b.dataset.id, e = EX[id]; const D = kD(K); D.items = D.items || [];
       const t = e.kind === 'time'; const at = D.items.findIndex(x => x.ex === id);
       if (at >= 0) { D.items.splice(at, 1); K.dirty = true; toast(`${e.n} quitado`); kMark(b, false); const ok0 = document.querySelector('[data-act="k-pickoff"].primary'); if (ok0) ok0.textContent = `Listo (${D.items.length} ejercicios)`; break; }
-      D.items.push({ ex: id, sets: 3, min: t ? 20 : 8, max: t ? 40 : 12, kg: kLoaded(e) ? (e.kind === 'bw' ? 0 : e.start || 0) : null, rest: t ? 45 : (e.kind === 'bb' ? 120 : 90), note: '' });
+      const hist = KCD[K.cid] && KCD[K.cid].data && KCD[K.cid].data.progress && KCD[K.cid].data.progress.ex && KCD[K.cid].data.progress.ex[id];
+      D.items.push({ ex: id, sets: 3, min: t ? 20 : 8, max: t ? 40 : 12, kg: kLoaded(e) ? (hist && hist.load != null ? +hist.load : e.kind === 'bw' ? 0 : e.start || 0) : null, rest: t ? 45 : (e.kind === 'bb' ? 120 : 90), note: '' });
       K.dirty = true; toast(`${e.n} añadido`); kMark(b, true); const okb = document.querySelector('[data-act="k-pickoff"].primary'); if (okb) okb.textContent = `Listo (${D.items.length} ejercicios)`; break; }
     case 'k-del': { const D = kD(K); D.items.splice(+b.dataset.j, 1); K.dirty = true; renderModal(); break; }
     case 'k-mv': { const D = kD(K); const j = +b.dataset.j, k = j + +b.dataset.v; if (k < 0 || k >= D.items.length) break; [D.items[j], D.items[k]] = [D.items[k], D.items[j]]; K.dirty = true; renderModal(); break; }
@@ -353,7 +436,12 @@ document.addEventListener('input', e => {
   x[f] = f === 'note' ? el.value : (el.value === '' ? (f === 'kg' ? null : '') : +String(el.value).replace(',', '.'));
 });
 document.addEventListener('change', e => {
-  const el = e.target; const K = UI.kp; if (!K || el.id !== 'kcopy' || el.value === '') return;
+  const el = e.target; const K = UI.kp; if (!K || el.value === '') return;
+  if (el.id === 'ktpl') { const t = (S.coachTpl || [])[+el.value]; if (!t) return; if (K.plan.days.some(d => d.t === 'str' && (d.items || []).length) && !confirm(`¿Usar la plantilla «${t.n}»? Reemplaza los días actuales.`)) { el.value = ''; return; }
+    K.plan.days = clone(t.days); while (K.plan.days.length < 7) K.plan.days.push({ t: 'rest', n: '', items: [] }); if (t.note && !K.plan.note) K.plan.note = t.note; K.plan.wk = {}; K.dirty = true;
+    const hist = (KCD[K.cid] && KCD[K.cid].data && KCD[K.cid].data.progress && KCD[K.cid].data.progress.ex) || {}; K.plan.days.forEach(d => (d.items || []).forEach(x => { if (hist[x.ex] && hist[x.ex].load != null && EX[x.ex] && kLoaded(EX[x.ex])) x.kg = +hist[x.ex].load; }));
+    toast(`Plantilla «${t.n}» aplicada`); renderModal(); return; }
+  if (el.id !== 'kcopy') return;
   const src = K.plan.days[+el.value]; const D = kD(K);
   D.items = clone(src.items || []); if (!D.n) D.n = src.n || ''; D.t = 'str'; K.dirty = true; renderModal();
 });

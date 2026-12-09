@@ -39,3 +39,11 @@ svg.fig .pc.m{filter:drop-shadow(0 0 1.2px rgba(255,255,255,.35))}
 svg.fig:has(.pc) .m-plate{fill:#0B0D12;stroke:#9AA3B5;stroke-width:1.1} svg.fig:has(.pc) .m-hub{fill:#6B7385}
 svg.fig:has(.pc) .m-metal,svg.fig:has(.pc) .m-metal-top{fill:#2A2F3A;stroke:#9AA3B5;stroke-width:.7}
 html[data-style="2"] svg.fig:has(.pc) .m-plate{fill:#0B0D12;stroke:#A89A8C}
+
+/* Implementos de casa */
+svg.fig .m-band{fill:#E0533F;stroke:none} svg.fig .m-band-top{fill:#E0533F}
+svg.fig .m-strap{fill:#15171C;stroke:#E8B931;stroke-width:.5} svg.fig .m-rope{fill:#8C95A6;stroke:none}
+svg.fig .m-ball{fill:#3D6FB8;fill-opacity:.85;stroke:#9DB8E0;stroke-width:1}
+svg.fig .m-mball{fill:#2B2F38;stroke:#C9A45C;stroke-width:1.1}
+svg.fig .m-slider{fill:#C9D1DD} svg.fig .m-slider-top{fill:#E4E9F0}
+html[data-style="2"] svg.fig .m-ball{fill:#7A4A2E;stroke:#C89B6E}

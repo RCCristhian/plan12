@@ -207,7 +207,13 @@ function gCheckLeader() {
 
 /* ---------- Pantalla ---------- */
 function renderGuild() {
-  if (!SOCIAL.ok()) return `<section class="card stack"><span class="lbl">Gremio</span><p>Para crear o unirte a un gremio necesitas entrar con tu cuenta.</p>${SB ? '<button class="btn primary" data-act="go-login">Entrar con mi cuenta</button>' : ''}</section>`;
+  if (!SOCIAL.ok()) {
+    const it = (ic, t, d) => `<div class="prev-it"><span class="prev-ic" aria-hidden="true">${FX.icon(ic)}</span><span><b>${t}</b><small class="muted">${d}</small></span></div>`;
+    return `<section class="card stack prevcard"><span class="lbl">Entrena acompañado</span><h3 style="margin:0">Gremio, amigos y rivales</h3>
+      <div class="stack" style="gap:12px">${it('shield', 'Gremio', 'Únete con tus amigos y sumad XP juntos en el ranking semanal del gremio.')}${it('bolt', 'Rival', 'Fija a un amigo como rival y compara rango, nivel y estadísticas cada semana.')}${it('star', 'Entrenos compartidos', 'Mira las series y pesos de tus amigos (solo si ellos lo permiten).')}</div>
+      <p class="small muted" style="margin:0">Necesitas una cuenta gratis: tus datos se guardan en la nube y no los pierdes si cambias de móvil. Mientras tanto, tu rival es la Sombra (en Estado).</p>
+      ${SB ? '<button class="btn primary block" data-act="go-login">Crear cuenta o entrar</button>' : ''}</section>`;
+  }
   const GG = SOCIAL.guild;
   if (!GG) { gLoad(); return UI.gErr ? `<section class="card stack"><span class="lbl">Gremio</span><p>No se pudo cargar el gremio.</p><button class="btn" data-act="g-reload">Reintentar</button></section>` : `<section class="card"><p class="muted">Cargando gremio…</p></section>`; }
   gLoad();

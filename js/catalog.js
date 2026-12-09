@@ -524,3 +524,122 @@ const SR_SCHED_CARDIO={3:['VA','Z2','VB','REST','REST','REST','REST'],4:['VA','Z
 /* Cargas iniciales muy ligeras */
 const SR_START={goblet:4,banca_manc:3,press_incl_manc:2,press_militar:2,remo_unilateral:4,laterales:1,pajaros:1,martillo:2,ext_overhead:2,gemelos:0,step_up:0,
   prensa:20,ext_cuad:10,curl_femoral:10,abductor:15,press_pecho_maq:10,press_hombro_maq:5,jalon:15,remo_polea:15,triceps_polea:5,curl_polea:5,gemelos_maq:10};
+
+/* ---------- Implementos de casa: ligas, fitball, balón medicinal, TRX, deslizadores, chaleco y comba ---------- */
+Object.assign(EX,{
+  remo_banda:{n:'Remo sentado con banda',kind:'bw',start:0,anim:'band_row',m:'Espalda media, dorsal, bíceps',harder:'banda más dura o agarra la banda más corta',
+    cues:['Sentado con las piernas estiradas y la banda rodeando las plantas de los pies.','Espalda recta y pecho alto.','Tira llevando los codos atrás, pegados al cuerpo, y junta las escápulas.','Vuelve despacio sin redondear la espalda.'],
+    err:['Echar el tronco atrás para tirar.','Subir los hombros hacia las orejas.'],yt:'remo sentado con banda elastica',alts:['remo_trx']},
+  press_banda:{n:'Press de pecho con banda',kind:'bw',start:0,anim:'band_press',m:'Pecho, hombro anterior, tríceps',harder:'banda más dura o un paso más lejos del anclaje',
+    cues:['Ancla la banda a la altura del pecho detrás de ti (puerta o poste).','Un pie delante del otro y abdomen firme.','Empuja al frente hasta estirar los brazos.','Vuelve despacio hasta tener las manos junto al pecho.'],
+    err:['Arquear la zona lumbar.','Dejar que la banda tire de golpe al volver.'],yt:'press de pecho con banda elastica de pie',alts:['flexiones']},
+  jalon_banda:{n:'Jalón con banda de rodillas',kind:'bw',start:0,anim:'band_pulldown',m:'Dorsal, bíceps, espalda media',harder:'banda más dura',
+    cues:['Ancla la banda arriba (marco de la puerta) y arrodíllate delante.','Brazos estirados hacia arriba, abdomen firme.','Tira llevando los codos hacia las costillas.','Sube despacio hasta estirar los brazos.'],
+    err:['Echar el cuerpo atrás.','Tirar solo con los brazos sin bajar las escápulas.'],yt:'jalon al pecho con banda elastica de rodillas',alts:['remo_banda']},
+  face_pull_banda:{n:'Face pull con banda',kind:'bw',start:0,anim:'band_facepull',m:'Deltoide posterior, manguito rotador',harder:'banda más dura o pausa de 2 s',
+    cues:['Ancla la banda a la altura de la cara.','Agárrala con las palmas hacia abajo y da un paso atrás.','Tira hacia la cara abriendo los codos alto.','Gira las manos hacia atrás al final y vuelve despacio.'],
+    err:['Tirar con los codos bajos.','Arquear la espalda.'],yt:'face pull con banda elastica',alts:['pull_apart']},
+  pull_apart:{n:'Aperturas con banda (pull-apart)',kind:'bw',start:0,anim:'band_pullapart',m:'Deltoide posterior, romboides',harder:'banda más dura o agarre más estrecho',
+    cues:['De pie, brazos estirados al frente a la altura del pecho.','Agarra la banda con las manos a la anchura de los hombros.','Abre los brazos hasta que la banda toque el pecho.','Vuelve despacio.'],
+    err:['Doblar mucho los codos.','Subir los hombros.'],yt:'band pull apart tecnica',alts:['face_pull_banda']},
+  curl_banda:{n:'Curl de bíceps con banda',kind:'bw',start:0,anim:'band_curl',m:'Bíceps, antebrazo',harder:'banda más dura o pisa la banda con los pies más separados',
+    cues:['Pisa la banda con los dos pies.','Codos pegados al cuerpo y palmas al frente.','Sube las manos hacia los hombros.','Baja despacio hasta estirar.'],
+    err:['Balancear el cuerpo.','Separar los codos.'],yt:'curl de biceps con banda elastica',alts:['curl_toalla']},
+  triceps_banda:{n:'Extensión de tríceps con banda',kind:'bw',start:0,anim:'band_pushdown',m:'Tríceps',harder:'banda más dura',
+    cues:['Ancla la banda arriba (marco de la puerta).','Codos pegados a los costados.','Empuja hacia abajo hasta estirar los brazos.','Sube despacio sin mover los codos.'],
+    err:['Mover los codos adelante y atrás.','Inclinarse para empujar con el cuerpo.'],yt:'extension de triceps con banda en puerta',alts:['flex_diamante']},
+  press_hombro_banda:{n:'Press de hombro con banda',kind:'bw',start:0,anim:'band_ohp',m:'Hombro, tríceps',harder:'banda más dura',
+    cues:['Pisa la banda y sube los agarres a la altura de los hombros.','Abdomen y glúteos firmes.','Empuja hacia arriba hasta estirar los brazos.','Baja despacio a los hombros.'],
+    err:['Arquear la zona lumbar.','Echar la cabeza hacia delante.'],yt:'press militar con banda elastica',alts:['flex_pica']},
+  laterales_banda:{n:'Elevaciones laterales con banda',kind:'bw',start:0,anim:'band_lateral',m:'Deltoide lateral',harder:'banda más dura',
+    cues:['Pisa la banda con los pies juntos.','Codos un poco doblados.','Sube los brazos hacia los lados hasta la altura de los hombros.','Baja despacio.'],
+    err:['Subir por encima de los hombros.','Encoger el cuello.'],yt:'elevaciones laterales con banda elastica',alts:['laterales']},
+  pallof_banda:{n:'Press Pallof con banda',kind:'bw',uni:true,start:0,anim:'band_pallof',m:'Core (anti-rotación), oblicuos',harder:'un paso más lejos del anclaje',
+    cues:['Ancla la banda a la altura del pecho y ponte de lado.','Manos juntas en el esternón.','Estira los brazos al frente sin dejar que el cuerpo gire.','Aguanta 2 s y vuelve.'],
+    err:['Girar la cadera hacia el anclaje.','Arquear la espalda.'],yt:'pallof press con banda',alts:['plancha_lat']},
+  rdl_banda:{n:'Peso muerto rumano con banda',kind:'bw',start:0,anim:'band_rdl',m:'Isquios, glúteo, zona lumbar',harder:'banda más dura',
+    cues:['Pisa la banda con los pies a la anchura de la cadera.','Rodillas un poco dobladas, espalda recta.','Lleva la cadera atrás bajando las manos junto a las piernas.','Sube apretando glúteos.'],
+    err:['Redondear la espalda.','Doblar demasiado las rodillas.'],yt:'peso muerto rumano con banda elastica',alts:['pm_bw']},
+  paso_lateral_banda:{n:'Paso lateral con mini banda',kind:'bw',start:0,anim:'band_walk',m:'Glúteo medio, cadera',harder:'mini banda más dura o bájala a los tobillos',
+    cues:['Mini banda alrededor de las dos piernas, encima de las rodillas.','Media sentadilla con el pecho alto.','Da pasos laterales cortos manteniendo la banda tensa.','Las rodillas empujan hacia fuera, no hacia dentro.'],
+    err:['Juntar los pies del todo.','Dejar que las rodillas se vayan hacia dentro.'],yt:'paso lateral con mini banda gluteo',alts:['puente_banda']},
+  puente_banda:{n:'Puente de glúteo con mini banda',kind:'bw',start:0,anim:'band_bridge',m:'Glúteo mayor y medio',harder:'pausa de 3 s arriba o a una pierna',
+    cues:['Boca arriba, mini banda encima de las rodillas.','Pies apoyados a la anchura de la cadera.','Sube la cadera empujando las rodillas hacia fuera.','Pausa 1 s y baja despacio.'],
+    err:['Juntar las rodillas.','Arquear la zona lumbar.'],yt:'puente de gluteo con mini banda',alts:['puente_uni']},
+  curl_fitball:{n:'Curl femoral en fitball',kind:'bw',start:0,anim:'ball_curl',m:'Isquiotibiales, glúteo',harder:'a una pierna',
+    cues:['Boca arriba con los talones sobre la pelota y los brazos en el suelo.','Sube la cadera hasta alinear hombros, cadera y talones.','Lleva la pelota hacia ti doblando las rodillas.','Estira despacio sin bajar la cadera.'],
+    err:['Dejar caer la cadera.','Ir rápido y perder el control de la pelota.'],yt:'curl femoral con fitball',alts:['curl_desliz']},
+  crunch_fitball:{n:'Crunch en fitball',kind:'bw',start:0,anim:'ball_crunch',m:'Recto abdominal',harder:'balón medicinal en el pecho',
+    cues:['Siéntate y rueda hasta tener la zona lumbar sobre la pelota.','Pies firmes y separados.','Sube despegando la parte alta de la espalda.','Baja despacio estirando el abdomen.'],
+    err:['Tirar del cuello con las manos.','Rebotar abajo.'],yt:'crunch en fitball tecnica',alts:['crunch']},
+  plancha_fitball:{n:'Plancha en fitball',kind:'time',start:0,anim:'ball_plank',m:'Core anti-extensión, hombros',harder:'círculos pequeños con los antebrazos',
+    cues:['Antebrazos sobre la pelota y pies en el suelo.','Cuerpo recto de talones a cabeza.','Aprieta glúteos y abdomen.','Respira sin perder la posición.'],
+    err:['Hundir la cadera.','Subir demasiado el culo.'],yt:'plancha en fitball',alts:['plancha']},
+  slam_balon:{n:'Lanzamiento de balón al suelo',kind:'bw',start:0,anim:'ball_slam',m:'Core, dorsal, cuerpo completo',harder:'balón más pesado',
+    cues:['Usa un balón que no bote (slam ball) y espacio despejado.','Sube el balón por encima de la cabeza.','Lánzalo contra el suelo delante de ti doblando cadera y rodillas.','Recógelo con la espalda recta.'],
+    err:['Redondear la espalda al recoger.','Usar un balón que rebota hacia la cara.'],yt:'slam ball tecnica',alts:['giros_balon']},
+  giros_balon:{n:'Giros rusos con balón',kind:'bw',start:0,anim:'ball_russian',m:'Oblicuos, core',harder:'balón más pesado o pies en el aire',
+    cues:['Sentado con las rodillas dobladas y el tronco algo inclinado atrás.','Sujeta el balón frente al pecho.','Gira el tronco a un lado y al otro.','Espalda recta todo el tiempo.'],
+    err:['Mover solo los brazos.','Redondear la espalda.'],yt:'giros rusos con balon medicinal',alts:['giros_rusos']},
+  goblet_balon:{n:'Sentadilla con balón medicinal',kind:'bw',start:0,anim:'ball_goblet',m:'Cuádriceps, glúteo, core',harder:'balón más pesado o pausa abajo',
+    cues:['Balón pegado al pecho.','Pies a la anchura de los hombros.','Baja con el pecho alto y las rodillas hacia fuera.','Sube empujando el suelo.'],
+    err:['Levantar los talones.','Redondear la espalda.'],yt:'sentadilla con balon medicinal',alts:['sentadilla_chaleco']},
+  remo_trx:{n:'Remo en TRX',kind:'bw',start:0,anim:'trx_row',m:'Espalda media, dorsal, bíceps',harder:'pies más adelantados (cuerpo más horizontal)',
+    cues:['Agarra las asas y camina con los pies hacia el anclaje.','Cuerpo recto de talones a cabeza.','Tira del pecho hacia las manos juntando las escápulas.','Baja despacio.'],
+    err:['Hundir la cadera.','Encoger los hombros.'],yt:'remo en trx tecnica',alts:['remo_banda']},
+  sentadilla_trx:{n:'Sentadilla asistida con TRX',kind:'bw',start:0,anim:'trx_squat',m:'Cuádriceps, glúteo',harder:'usa menos los brazos o a una pierna',
+    cues:['Agarra las asas con los brazos casi estirados.','Pies a la anchura de los hombros.','Baja llevando la cadera atrás, las cintas te ayudan a no caer.','Sube empujando con las piernas, no con los brazos.'],
+    err:['Tirar con los brazos para subir.','Dejar que las rodillas se vayan hacia dentro.'],yt:'sentadilla trx principiante',alts:['sentadilla_libre']},
+  curl_desliz:{n:'Curl femoral con deslizadores',kind:'bw',start:0,anim:'slide_curl',m:'Isquiotibiales, glúteo',harder:'a una pierna',
+    cues:['Boca arriba, talones sobre los deslizadores (o toallas en suelo liso).','Sube la cadera en puente.','Desliza los talones hasta casi estirar las piernas sin bajar la cadera.','Tira de los talones de vuelta.'],
+    err:['Dejar caer la cadera al estirar.','Ir demasiado rápido.'],yt:'curl femoral con sliders',alts:['curl_fitball']},
+  zancada_desliz:{n:'Zancada atrás con deslizador',kind:'bw',uni:true,start:0,anim:'slide_lunge',m:'Cuádriceps, glúteo',harder:'mancuernas en las manos',
+    cues:['Un pie sobre el deslizador y el otro firme en el suelo.','Desliza el pie hacia atrás bajando la rodilla.','El peso va sobre la pierna de delante.','Vuelve tirando con la pierna de delante.'],
+    err:['Cargar el peso en el pie que desliza.','Dejar que la rodilla de delante se vaya hacia dentro.'],yt:'zancada atras con slider',alts:['zancada_bw']},
+  escaladores_desliz:{n:'Escaladores con deslizadores',kind:'bw',start:0,anim:'climber_slide',m:'Core, hombros, cardio',harder:'más rápido sin perder la posición',
+    cues:['Plancha alta con los pies sobre los deslizadores.','Lleva una rodilla al pecho deslizando el pie.','Alterna las piernas a ritmo controlado.','Cadera baja y estable.'],
+    err:['Subir la cadera.','Hundir los hombros.'],yt:'mountain climbers sliders',alts:['escaladores']},
+  flex_chaleco:{n:'Flexiones con chaleco lastrado',kind:'bw',start:0,anim:'pushup',m:'Pecho, tríceps, hombro anterior',harder:'más peso en el chaleco',
+    cues:['Ponte el chaleco bien ajustado.','Manos un poco más anchas que los hombros.','Baja el pecho con el cuerpo recto.','Empuja hasta estirar los brazos.'],
+    err:['Hundir la cadera.','Abrir los codos a 90°.'],yt:'flexiones con chaleco lastrado',alts:['flexiones']},
+  sentadilla_chaleco:{n:'Sentadilla con chaleco lastrado',kind:'bw',start:0,anim:'air_squat',m:'Cuádriceps, glúteo',harder:'más peso en el chaleco o pausa abajo',
+    cues:['Chaleco bien ajustado.','Pies a la anchura de los hombros y brazos al frente.','Baja con el pecho alto hasta que los muslos queden paralelos.','Sube empujando el suelo.'],
+    err:['Levantar los talones.','Dejar que las rodillas se vayan hacia dentro.'],yt:'sentadilla con chaleco lastrado',alts:['sentadilla_libre']},
+  comba:{n:'Saltar la comba',kind:'cardio',start:0,anim:'jumprope',m:'Sistema cardiovascular, gemelos',
+    cues:['Saltos bajos sobre la punta de los pies.','Codos pegados al cuerpo; giran las muñecas.','Rodillas un poco flexionadas al caer.','Suelo que amortigüe y buen calzado.'],
+    err:['Saltar muy alto.','Caer con las piernas rígidas.'],yt:'saltar la comba principiante',alts:['caminar']},
+});
+Object.assign(NEEDS,{
+  remo_banda:['bandh'],press_banda:['bandh'],jalon_banda:['bandh'],face_pull_banda:['bandh'],pull_apart:['bandh'],curl_banda:['bandh'],triceps_banda:['bandh'],
+  press_hombro_banda:['bandh'],laterales_banda:['bandh'],pallof_banda:['bandh'],rdl_banda:['bandh'],paso_lateral_banda:['bandm'],puente_banda:['bandm'],
+  curl_fitball:['fitball'],crunch_fitball:['fitball'],plancha_fitball:['fitball'],slam_balon:['mball'],giros_balon:['mball'],goblet_balon:['mball'],
+  remo_trx:['trx'],sentadilla_trx:['trx'],curl_desliz:['slider'],zancada_desliz:['slider'],escaladores_desliz:['slider'],flex_chaleco:['vest'],sentadilla_chaleco:['vest'],comba:['rope'],
+});
+EQUIP_HOME.splice(EQUIP_HOME.findIndex(g=>g.g==='Cardio'),0,
+  {g:'Bandas y suspensión',items:[['banda_asas','Bandas con asas (tubos)','Con anclaje para la puerta'],['banda_larga','Banda larga (power band)','Bucle largo de látex'],['mini_banda','Mini bandas','Bucle corto para glúteo y cadera'],['trx','TRX o cintas de suspensión','']]},
+  {g:'Pelotas y otros',items:[['fitball','Fitball (pelota grande)','La de yoga o pilates'],['balon_med','Balón medicinal','Mejor uno que no bote'],['deslizadores','Deslizadores (sliders)','O toallas en suelo liso'],['chaleco','Chaleco lastrado','']]});
+EQUIP_HOME.find(g=>g.g==='Cardio').items.push(['comba','Cuerda de saltar','Solo se usa si aceptas impacto']);
+EQUIP_GYM.push({g:'Accesorios',items:[['bandas_g','Bandas elásticas'],['fitball_g','Fitball'],['balon_g','Balones medicinales'],['trx_g','TRX']]});
+Object.assign(TOKEN_MAP.casa,{bandh:['banda_asas','banda_larga'],bandm:['mini_banda'],fitball:['fitball'],mball:['balon_med'],trx:['trx'],slider:['deslizadores'],vest:['chaleco'],rope:['comba']});
+Object.assign(TOKEN_MAP.gym,{bandh:['bandas_g'],bandm:['bandas_g'],fitball:['fitball_g'],mball:['balon_g'],trx:['trx_g'],slider:[],vest:[],rope:[]});
+/* Dónde entran en el plan: después del material con carga y antes de los sustitutos improvisados */
+(()=>{const ins=(slot,id,after)=>{const L=SLOTS[slot].casa;if(L.includes(id))return;const i=after==null?-1:after==='^'?0:L.indexOf(after)+1;if(i<=0&&after!=='^')L.push(id);else L.splice(i,0,id);};
+  ins('hpush','press_banda');
+  ins('hpull','remo_trx','remo_invertido');ins('hpull','remo_banda','remo_trx');
+  ins('hpull2','remo_trx','remo_invertido');ins('hpull2','remo_banda','remo_trx');
+  ins('hpull3','face_pull_banda','^');
+  ins('vpull','jalon_banda','dominadas');ins('vpull','remo_trx','jalon_banda');ins('vpull2','jalon_banda','dominadas');
+  ins('vpush','press_hombro_banda','press_militar');ins('vpush2','press_hombro_banda');ins('vpush3','press_hombro_banda');
+  ins('lat','laterales_banda','laterales');ins('rear','pull_apart','pajaros');ins('rear','face_pull_banda','pajaros');
+  for(const s of ['bi','bi2','bi3','bi4']){const L=SLOTS[s].casa;const i=L.indexOf('curl_toalla');if(i>=0)L.splice(i,0,'curl_banda');else L.push('curl_banda');}
+  for(const s of ['tri','tri2','tri4']){const L=SLOTS[s].casa;const i=L.indexOf('ext_overhead');L.splice(i>=0?i+1:L.length,0,'triceps_banda');}
+  ins('squat','sentadilla_chaleco','goblet');ins('squat','goblet_balon','sentadilla_chaleco');ins('squat','sentadilla_trx');
+  ins('squat2','goblet_balon','goblet');ins('squat3','goblet_balon','goblet');ins('quad','sentadilla_chaleco','^');
+  for(const s of ['hinge','hinge2','hinge3']){const L=SLOTS[s].casa;const i=L.indexOf('pm_bw');L.splice(i>=0?i:L.length,0,'rdl_banda');}
+  ins('ham','curl_desliz','^');ins('ham','curl_fitball','^');
+  ins('glute','puente_banda','puente_uni');ins('glute2','paso_lateral_banda','^');
+  ins('single','zancada_desliz','step_up');ins('single3','zancada_desliz','zancada');
+  ins('pushbw','flex_chaleco','^');
+  ins('core_ext','plancha_fitball','rueda');ins('core','crunch_fitball','dead_bug');ins('core','slam_balon');ins('core','escaladores_desliz');
+  ins('core2','pallof_banda','pallof');ins('core3','giros_balon','giros_rusos');ins('core3','pallof_banda','pallof');
+})();

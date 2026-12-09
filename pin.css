@@ -16,6 +16,14 @@
 .pin-card .pin-title { font-size: 1.32rem; font-weight: 700; font-style: normal; text-transform: none; letter-spacing: -.01em; margin: 0 0 8px; color: #f5f5f5; transition: color .3s; }
 .pin-sub { font-size: .9rem; color: #8e8e93; line-height: 1.4; margin: 0 auto; max-width: 260px; min-height: 2.8em; }
 .pin-stage { position: relative; margin: 14px auto 0; }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 18px; width: 100%; max-width: 264px; margin: 6px auto 0; }
+.pin-key { height: 60px; border-radius: 50%; aspect-ratio: 1; justify-self: center; border: 0; background: #232326; color: #f5f5f5; font: 500 1.6rem/1 system-ui, -apple-system, 'Segoe UI', sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: background .12s, transform .12s; }
+.pin-key:active { background: #3a3a3f; transform: scale(.94); }
+.pin-key.pin-fn { background: transparent; color: #c7c7cc; }
+.pin-key.pin-fn svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pin-key.pin-bio { color: var(--pin-c); }
+#pin-lock.ok .pin-pad { opacity: .25; pointer-events: none; transition: opacity .3s; }
+@media (max-height: 700px) { .pin-key { height: 52px; } .pin-pad { gap: 8px 16px; } .pin-handle { margin-bottom: 14px; } }
 .pin-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; background: transparent; color: transparent; caret-color: transparent; z-index: 3; }
 .pin-box {
   position: absolute; left: 0; top: 0; width: 52px; height: 52px; border-radius: 13px; display: grid; place-items: center;

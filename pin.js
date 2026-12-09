@@ -17,6 +17,8 @@ const Pin = (() => {
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const LOCK = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const DEL = '<svg viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>';
+  const BIO = '<svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9v4h-1M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg>';
 
   async function hash(code, salt) {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`plan12:${salt}:${code}`));
@@ -57,7 +59,12 @@ const Pin = (() => {
             <div class="pin-ring" style="left:${W / 2}px;top:${H / 2}px"></div>
             <div class="pin-done" style="transform:translate(${CENTER[0]}px,${CENTER[1]}px)">${CHECK}</div>
             <div class="pin-burst" style="left:${W / 2}px;top:${H / 2}px"></div>
-            <input class="pin-input" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Código de 4 dígitos">
+          </div>
+          <div class="pin-pad" role="group" aria-label="Teclado numérico">
+            ${['1','2','3','4','5','6','7','8','9'].map(d => `<button type="button" class="pin-key" data-k="${d}">${d}</button>`).join('')}
+            ${o.bio ? `<button type="button" class="pin-key pin-fn pin-bio" data-k="bio" aria-label="${o.bio.label}">${BIO}</button>` : '<span></span>'}
+            <button type="button" class="pin-key" data-k="0">0</button>
+            <button type="button" class="pin-key pin-fn" data-k="del" aria-label="Borrar">${DEL}</button>
           </div>
           <p class="pin-msg" role="alert"></p>
           <p class="pin-foot">${o.link ? `${o.link.prefix ? `<span>${o.link.prefix}</span> ` : ''}<button type="button" class="pin-link">${o.link.label}</button>` : ''}</p>
@@ -65,7 +72,6 @@ const Pin = (() => {
         </div>`;
       const boxes = [...root.querySelectorAll('.pin-box')];
       const msg = root.querySelector('.pin-msg');
-      const input = root.querySelector('.pin-input');
 
       const paint = () => {
         boxes.forEach((b, i) => {
@@ -87,7 +93,7 @@ const Pin = (() => {
         if (human && navigator.vibrate) try { navigator.vibrate([60, 40, 60]); } catch { /* */ }
         await wait(500);
         root.classList.remove('error');
-        code = ''; input.value = ''; busy = false; paint();
+        code = ''; busy = false; paint();
         if (fails >= 5) {
           lockedUntil = Date.now() + 30000;
           msg.textContent = 'Demasiados intentos. Espera 30 segundos.';
@@ -96,7 +102,6 @@ const Pin = (() => {
       }
 
       async function success() {
-        input.blur();
         const fast = reduced();
         if (o.celebrate !== false && !fast) {
           root.classList.add('grid'); place(GRID);                       // 1. cuadrado con líneas
@@ -126,13 +131,21 @@ const Pin = (() => {
         resolve(code);
       }
 
-      async function onInput(e) {
-        if (e && e.isTrusted) human = true;
-        if (busy) { input.value = code; return; }
-        if (Date.now() < lockedUntil) { input.value = ''; return; }
+      async function bio(auto) {
+        if (busy || !o.bio) return;
+        busy = true; msg.textContent = '';
+        let ok = false; try { ok = await o.bio.run(); } catch { ok = false; }
+        if (ok) { code = 'bio!'; paint(); success(); return; }
+        busy = false; paint(); if (auto !== true) msg.textContent = 'No se pudo verificar. Usa tu código.';
+      }
+      async function key(k, trusted) {
+        if (trusted) human = true;
+        if (k === 'bio') return bio();
+        if (busy || Date.now() < lockedUntil) return;
         msg.textContent = '';
-        code = input.value.replace(/\D/g, '').slice(0, 4);
-        input.value = code;
+        if (k === 'del') code = code.slice(0, -1);
+        else if (/^\d$/.test(k) && code.length < 4) code += k;
+        if (human && navigator.vibrate) try { navigator.vibrate(8); } catch { /* */ }
         paint();
         if (code.length < 4) return;
         busy = true; paint();
@@ -141,18 +154,40 @@ const Pin = (() => {
         if (r === true) success();
         else fail(typeof r === 'string' ? r : 'Código incorrecto. Inténtalo otra vez.');
       }
-      const refocus = () => { if (!busy) input.focus({ preventScroll: true }); };
       function onClick(e) {
         if (e.target.closest('.pin-link')) { close(); resolve(null); o.link.onClick(); return; }
-        refocus();
+        const b = e.target.closest('.pin-key'); if (b) key(b.dataset.k, e.isTrusted);
       }
-      function close() { root.remove(); if (!document.getElementById('workout')) document.body.classList.remove('no-scroll'); }
-      input.addEventListener('input', onInput);
+      function onKey(e) { if (/^\d$/.test(e.key)) { e.preventDefault(); key(e.key, e.isTrusted); } else if (e.key === 'Backspace') { e.preventDefault(); key('del', e.isTrusted); } }
+      function close() { root.remove(); document.removeEventListener('keydown', onKey); if (!document.getElementById('workout')) document.body.classList.remove('no-scroll'); }
+      document.addEventListener('keydown', onKey);
       root.addEventListener('click', onClick);
-      requestAnimationFrame(() => { root.classList.add('show'); refocus(); });
+      requestAnimationFrame(() => { root.classList.add('show'); if (o.bio && o.bio.auto) setTimeout(() => bio(true), 350); });
     });
   }
 
   const isOpen = () => !!document.getElementById('pin-lock');
-  return { prompt, hash, newSalt, isOpen };
+
+  /* Face ID / huella con WebAuthn: el móvil verifica a la persona; guardamos solo el id de la credencial en este dispositivo. */
+  const BK = 'statup.bio';
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+  async function bioAvailable() { try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch { return false; } }
+  function bioId() { try { return (JSON.parse(localStorage.getItem(BK) || 'null') || {}).id || null; } catch { return null; } }
+  async function bioEnroll() {
+    const c = await navigator.credentials.create({ publicKey: {
+      challenge: rnd(32), rp: { name: 'StatUp' }, user: { id: rnd(16), name: 'statup', displayName: 'StatUp' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000, attestation: 'none' } });
+    if (!c) return false; localStorage.setItem(BK, JSON.stringify({ id: b64(c.rawId), at: Date.now() })); return true;
+  }
+  async function bioCheck() {
+    const id = bioId(); if (!id) return false;
+    const a = await navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: 'public-key', id: unb64(id) }], userVerification: 'required', timeout: 60000 } });
+    return !!(a && a.response && a.response.authenticatorData && (new Uint8Array(a.response.authenticatorData)[32] & 4));
+  }
+  function bioOff() { try { localStorage.removeItem(BK); } catch { /* */ } }
+  const bioName = () => /iPhone|iPad|Mac/.test(navigator.userAgent) ? 'Face ID o Touch ID' : 'huella o reconocimiento facial';
+  return { prompt, hash, newSalt, isOpen, bioAvailable, bioId, bioEnroll, bioCheck, bioOff, bioName };
 })();

@@ -1,12 +1,12 @@
 {
   "name": "StatUp",
   "short_name": "StatUp",
-  "description": "Entrena como en un anime shonen: misiones, rangos de E a S, jefes semanales y rivales.",
+  "description": "Tu plan de entrenamiento con misiones, rangos, jefes semanales y rivales.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#05070F",
-  "theme_color": "#05070F",
+  "background_color": "#0A0908",
+  "theme_color": "#0A0908",
   "lang": "es",
   "icons": [
     {
