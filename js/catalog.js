@@ -605,7 +605,7 @@ Object.assign(EX,{
   sentadilla_chaleco:{n:'Sentadilla con chaleco lastrado',kind:'bw',start:0,anim:'air_squat',m:'Cuádriceps, glúteo',harder:'más peso en el chaleco o pausa abajo',
     cues:['Chaleco bien ajustado.','Pies a la anchura de los hombros y brazos al frente.','Baja con el pecho alto hasta que los muslos queden paralelos.','Sube empujando el suelo.'],
     err:['Levantar los talones.','Dejar que las rodillas se vayan hacia dentro.'],yt:'sentadilla con chaleco lastrado',alts:['sentadilla_libre']},
-  comba:{n:'Saltar la comba',kind:'cardio',start:0,anim:'jumprope',m:'Sistema cardiovascular, gemelos',
+  comba:{n:'Saltar la comba',kind:'cardio',start:0,anim:'jumprope2',m:'Sistema cardiovascular, gemelos',
     cues:['Saltos bajos sobre la punta de los pies.','Codos pegados al cuerpo; giran las muñecas.','Rodillas un poco flexionadas al caer.','Suelo que amortigüe y buen calzado.'],
     err:['Saltar muy alto.','Caer con las piernas rígidas.'],yt:'saltar la comba principiante',alts:['caminar']},
 });

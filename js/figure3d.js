@@ -106,6 +106,12 @@ const FIG = (() => {
         const a1 = rot(fl), a2 = rot(-fl); B['E' + i] = s * a1[2] >= s * a2[2] ? a1 : a2; }
     }
     const ft = rad(J.t + (p.hd || 0)); B.f = [Math.cos(ft), Math.sin(ft), 0];
+    // Giro del tronco alrededor de la columna (giros rusos): hombros, brazos y cara
+    if (p.tw) { const ax = [B.S[0] - B.H[0], B.S[1] - B.H[1], 0], n = Math.hypot(...ax) || 1, u = ax.map(v => v / n), ang = rad(p.tw);
+      const rot = P => { const v = [P[0] - B.H[0], P[1] - B.H[1], P[2] - B.H[2]], c = Math.cos(ang), sn = Math.sin(ang), d = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+        const cx = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; return [0, 1, 2].map(k => B.H[k] + v[k] * c + cx[k] * sn + u[k] * d * (1 - c)); };
+      for (const k of ['R1', 'R2', 'E1', 'E2', 'W1', 'W2']) B[k] = rot(B[k]); const f2 = rot([B.H[0] + B.f[0], B.H[1] + B.f[1], B.H[2] + B.f[2]]); B.f = [f2[0] - B.H[0], f2[1] - B.H[1], f2[2] - B.H[2]]; }
+    B.ra = p.ra;
     return finish(B);
   }
   function finish(B) {
@@ -171,6 +177,16 @@ const FIG = (() => {
       case 'seg': out.push({ t: 'cap', a: P(part.a), b: P(part.b), ra: part.r || 2, rb: part.r2 || part.r || 2, c: part.c || 'm-frame' }); break;
       case 'band': out.push({ t: 'cap', a: P(part.a), b: P(part.b), ra: part.r || 1, rb: part.r || 1, c: part.c || 'm-band', bias: part.bias ?? -2 }); break;
       case 'ball': case 'mball': { const c = part.c ? P(part.c) : P({ j: part.at || 'Wm', d: part.off || [0, 0, 0] }); out.push({ t: 'circ', p: c, r: part.r || (part.k === 'ball' ? 17 : 7), c: part.k === 'ball' ? 'm-ball' : 'm-mball', bias: part.bias ?? (part.k === 'ball' ? -6 : .5) }); break; }
+      case 'db1': { const W = B.Wm, E = mix(B.E1, B.E2, .5), d0 = [W[0] - E[0], W[1] - E[1], W[2] - E[2]], n = Math.hypot(...d0) || 1, u = d0.map(v => v / n);
+        let v1 = [u[1], -u[0], 0]; const l1 = Math.hypot(...v1) || 1; v1 = v1.map(v => v / l1); const v2 = [u[1] * v1[2] - u[2] * v1[1], u[2] * v1[0] - u[0] * v1[2], u[0] * v1[1] - u[1] * v1[0]];
+        const c = p3(W, u.map(v => v * -4.5)), r = part.r || 7.2, plate = q => { const pts = []; for (const sg of [-1.7, 1.7]) for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * Math.PI; pts.push([0, 1, 2].map(k => q[k] + u[k] * sg + r * (Math.cos(a) * v1[k] + Math.sin(a) * v2[k]))); } return pts; };
+        const a = p3(c, u.map(v => v * -7.5)), b = p3(c, u.map(v => v * 7.5));
+        out.push({ t: 'cap', a, b, ra: 1.8, rb: 1.8, c: 'm-metal' }); out.push({ t: 'hull', p: plate(a), c: 'm-plate', bias: .3 }); out.push({ t: 'hull', p: plate(b), c: 'm-plate', bias: .3 }); break; }
+      case 'rope': { const W1 = B.W1, W2 = B.W2, C = mix(W1, W2, .5), th = rad(B.ra || 0), sn = Math.sin(th), cy = Math.cos(th);
+        const ry = cy > 0 ? G + 1 - C[1] : C[1] + 52, pts = [];
+        for (let i = 0; i <= 12; i++) { const t = i / 12, f = Math.sin(t * Math.PI), z = W1[2] + (W2[2] - W1[2]) * t;
+          pts.push([C[0] + 32 * sn * f, C[1] + ry * cy * f - (1 - f) * 0, z * (1 - .35 * f)]); }
+        for (let i = 0; i < 12; i++) out.push({ t: 'cap', a: pts[i], b: pts[i + 1], ra: 1, rb: 1, c: 'm-rope' }); break; }
       case 'slider': { const c = P({ j: part.at || 'A1' }); out.push({ t: 'box', a: [c[0] - 6, G - 1.6, c[2] - 5], b: [c[0] + 6, G, c[2] + 5], c: 'm-slider', bias: -1 }); break; }
       case 'cable': out.push({ t: 'cap', a: P(part.a), b: P(part.b), ra: .7, rb: .7, c: 'm-cable', bias: -2 }); break;
       case 'disc': out.push({ t: 'disc', p: P(part.at || part.c), r: part.r, c: part.cl || 'm-plate', w: part.w || 3 }); break;
@@ -228,8 +244,10 @@ const FIG = (() => {
   /* ---------- Proyección y dibujo ---------- */
   const VIEWS = { q: 38, s: 0, f: 90, b: -90, t: 62 };
   const K = .17;
-  function cam(view) { const a = rad(VIEWS[view] ?? 38); return { c: Math.cos(a), s: Math.sin(a) }; }
-  const proj = (v, C) => { const d = v[0] * C.s + v[2] * C.c; return [v[0] * C.c - v[2] * C.s, v[1] + d * K, d]; };
+  /* Vista aérea ('a'): cámara girada y además inclinada hacia abajo, para ejercicios tumbados (Y-T) */
+  const PITCH = { a: 74 };
+  function cam(view) { const a = rad(view === 'a' ? 0 : (VIEWS[view] ?? 38)), C = { c: Math.cos(a), s: Math.sin(a), k: K }; if (PITCH[view]) { const e = rad(PITCH[view]); C.pc = Math.cos(e); C.ps = Math.sin(e); C.k = C.ps; } return C; }
+  const proj = (v, C) => { const d = v[0] * C.s + v[2] * C.c, x = v[0] * C.c - v[2] * C.s; return C.pc ? [x, v[1] * C.pc + d * C.ps, d * C.pc - v[1] * C.ps] : [x, v[1] + d * K, d]; };
   const f1 = n => Math.round(n * 10) / 10;
   function capPath(a, b, ra, rb) {
     const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy);
@@ -266,6 +284,7 @@ const FIG = (() => {
         out.push({ t: 'head', c, fx, fy, fz, ux, uy, d: c[2] + bias });
       }
       else if (q.t === 'disc') { const c = proj(q.p, C); const rx = Math.max(q.w ? q.w / 2 : 1.6, q.r * Math.abs(C.c)); out.push({ t: 'ell', c, rx, ry: q.r, cls, d: c[2] + bias }); }
+      else if (q.t === 'hull') { const p = hull(q.p.map(v => proj(v, C))); out.push({ t: 'poly', p, cls, d: p.reduce((s, v) => s + v[2], 0) / p.length + bias, g: q.g }); }
       else if (q.t === 'poly') { const p = q.p.map(v => proj(v, C)); out.push({ t: 'poly', p, cls, d: p.reduce((s, v) => s + v[2], 0) / p.length + bias - .3, g: q.g }); }
       else if (q.t === 'box') {
         const [a, b] = [q.a, q.b]; const cs = [];
@@ -410,7 +429,7 @@ const FIG = (() => {
   function frame3d(A, time, view) {
     const p = poseAt(A, time); const C = cam(view); const { B, prims } = prims3(A, p);
     let s = '';
-    if (A.ground) { const m = proj([B.Am[0], G + 1, B.Am[2]], C); s += `<ellipse cx="${f1(m[0])}" cy="${f1(m[1])}" rx="34" ry="${f1(34 * K + 1.5)}" class="floor"/>`; }
+    if (A.ground) { const m = proj([B.Am[0], G + 1, B.Am[2]], C); s += `<ellipse cx="${f1(m[0])}" cy="${f1(m[1])}" rx="34" ry="${f1(34 * ((typeof C !== 'undefined' && C.k) || K) + 1.5)}" class="floor"/>`; }
     return s + draw(project(prims, C, B));
   }
 
@@ -449,6 +468,10 @@ const FIG = (() => {
   const MINI = (r = 5.6) => { const q = (i, d) => ({ j: 'K' + i, to: 'P' + i, k: .18, d }); const L = [];
     for (const i of [1, 2]) { const z = i === 1 ? r : -r; L.push({ k: 'band', a: q(i, [r, 0, 0]), b: q(i, [0, 0, z]), r: 1.5, bias: 4, top: i === 1 }, { k: 'band', a: q(i, [0, 0, z]), b: q(i, [-r, 0, 0]), r: 1.5, bias: 4, top: i === 1 }); }
     L.push({ k: 'band', a: q(1, [r, 0, 0]), b: q(2, [r, 0, 0]), r: 1.5, bias: 4, top: true }, { k: 'band', a: q(1, [-r, 0, 0]), b: q(2, [-r, 0, 0]), r: 1.5, bias: -4 }); return L; };
+  const CHAIRF = x => [{ k: 'box', a: [x, 30, -16], b: [x + 4, 66, 16], c: 'm-pad' }, { k: 'box', a: [x, 63, -16], b: [x + 34, 68, 16], c: 'm-pad' },
+    { k: 'box', a: [x, 68, -15], b: [x + 3, G, -12] }, { k: 'box', a: [x, 68, 12], b: [x + 3, G, 15] }, { k: 'box', a: [x + 31, 68, -15], b: [x + 34, G, -12] }, { k: 'box', a: [x + 31, 68, 12], b: [x + 34, G, 15] }];
+  const WALL = x => [{ k: 'box', a: [x, -22, -34], b: [x + 4, G, 34], c: 'm-frame', bias: -80 }];
+  const DOORK = (x, y) => [{ k: 'box', a: [x + 1, -24, -26], b: [x + 4, G, 26], c: 'm-frame', bias: -80 }, { k: 'box', a: [x - 3, y - 2, -2], b: [x + 1, y + 2, 2], c: 'm-metal' }];
   const DOOR = (x, y) => [{ k: 'box', a: [x - 2, y - 7, -6], b: [x + 2, y + 7, 6], c: 'm-frame', bias: -8 }];
   const STANDBAND = [{ k: 'band', a: { j: 'W1' }, b: { j: 'A1', d: [2, 2, 0] } }, { k: 'band', a: { j: 'W2' }, b: { j: 'A2', d: [2, 2, 0] } }];
   const TRX = (x, y) => [{ k: 'box', a: [x - 3, y - 3, -3], b: [x + 3, y + 3, 3], c: 'm-frame' }, { k: 'band', a: { j: 'W1' }, b: [x, y, 0], r: 1.1, c: 'm-strap' }, { k: 'band', a: { j: 'W2' }, b: [x, y, 0], r: 1.1, c: 'm-strap' }];
@@ -563,28 +586,43 @@ const FIG = (() => {
     chair_dip: { base: { w1: [80, 70], e1: 'l', f1: [142, 97], b1: 'u', gw: 15, fw: 9 }, k: [{ h: [88, 64], t: -3 }, { h: [91, 82], t: -4 }], d: [1.2, 1.4], h: [.3, .4], parts: [{ k: 'box', a: [50, 70, -14], b: [84, 74, 14], c: 'm-pad' }, { k: 'box', a: [51, 74, -13], b: [54, G, -10] }, { k: 'box', a: [51, 74, 10], b: [54, G, 13] }, { k: 'box', a: [80, 74, -13], b: [83, G, -10] }, { k: 'box', a: [80, 74, 10], b: [83, G, 13] }, { k: 'box', a: [48, 34, -14], b: [52, 70, 14], c: 'm-pad' }] },
     dips: { base: { w1: [104, 20], e1: 'l', l1: [12, -45], gw: 20, fw: 7 }, k: [{ h: [96, 14], t: 6 }, { h: [98, 33], t: 18 }], d: [1.3, 1.2], h: [.3, .4], parts: [{ k: 'seg', a: [82, 20, -20], b: [128, 20, -20], r: 1.8, c: 'm-metal' }, { k: 'seg', a: [82, 20, 20], b: [128, 20, 20], r: 1.8, c: 'm-metal' }, { k: 'seg', a: [86, 20, -20], b: [86, G, -20], r: 2.4 }, { k: 'seg', a: [86, 20, 20], b: [86, G, 20], r: 2.4 }, { k: 'seg', a: [124, 20, -20], b: [124, G, -20], r: 2.4 }, { k: 'seg', a: [124, 20, 20], b: [124, G, 20], r: 2.4 }] },
     bench_close: { base: Object.assign({ gw: 12 }, BENCH_BASE), k: [{ w1: { r: 'S', d: [4, -45] } }, { w1: { r: 'S', d: [12, -9] } }], d: [1.7, 1.1], parts: [...bench(38, 76, 84), { k: 'bar' }] },
-    db_fly: { base: Object.assign({ gw: 16 }, BENCH_BASE), k: [{ a1: [180, 186], ab: -4 }, { a1: [180, 196], ab: -72 }], d: [1.2, 1.6], h: [.3, .4], parts: [...bench(38, 76, 84), ...dbBoth] },
-    db_fly_incl: { base: { h: [96, 72], t: -58, f1: [132, 97], b1: 'u', gw: 16, fw: 15 }, k: [{ a1: [150, 156], ab: -4 }, { a1: [150, 166], ab: -66 }], d: [1.2, 1.6], h: [.3, .4], parts: [...incline(98, 79, 58, 52, 34), ...dbBoth] },
-    pullover: { base: Object.assign({ gw: 5 }, BENCH_BASE), k: [{ a1: [178, 178] }, { a1: [-102, -104] }], d: [1.6, 1.4], h: [.3, .4], parts: [...bench(38, 76, 84), { k: 'db', at: 'Wm' }] },
+    db_fly: { base: Object.assign({ gw: 16 }, BENCH_BASE), k: [{ a1: [180, 186], ab: -4 }, { a1: [180, 194], ab: -84 }], d: [1.2, 1.6], h: [.3, .4], parts: [...bench(38, 76, 84), ...dbBoth] },
+    db_fly_incl: { base: { h: [96, 72], t: -58, f1: [132, 97], b1: 'u', gw: 16, fw: 15 }, k: [{ a1: [150, 156], ab: -4 }, { a1: [150, 162], ab: -82 }], d: [1.2, 1.6], h: [.3, .4], parts: [...incline(98, 79, 58, 52, 34), ...dbBoth] },
+    pullover: { base: Object.assign({ gw: 4 }, BENCH_BASE), k: [{ a1: [176, 172] }, { a1: [260, 252] }], d: [1.7, 1.5], h: [.3, .4], parts: [...bench(38, 76, 84), { k: 'db1' }] },
     pushup_inc: { base: { fl: 40, w1: [126, 72], e1: 'l', f1: [26, 93], toe1: [29, 100], gw: 24, fw: 7 }, k: [{ line: { a: [26, 93], s: [121, 28] } }, { line: { a: [26, 93], s: [127, 56] } }], d: [1.5, 1.1], parts: bench(108, 72, 34) },
     pushup_knee: { mat: 1, base: { fl: 40, w1: [124, 97], e1: 'l', f1: [42, 74], b1: 'd', gw: 25, fw: 7 }, k: [{ line: { a: [64, 96], s: [121, 52] } }, { line: { a: [64, 96], s: [128, 79] } }], d: [1.5, 1.1] },
     row_db2: { base: { h: [88, 40], t: 68, f1: [100, 97], b1: 'r', e1: 'l', gw: 19, fw: 10 }, k: [{ w1: { r: 'S', d: [1, 45] } }, { w1: { r: 'S', d: [-21, 18] } }], d: [1, 1.5], h: [.2, .5], parts: dbBoth },
     straight_pull: { base: Object.assign({ gw: 12, fw: 10 }, STAND, { t: 18, h: [97, 33] }), k: [{ a1: [150, 152] }, { a1: [-6, -4] }], d: [1.3, 1.5], h: [.3, .4], parts: [{ k: 'seg', a: { j: 'Wm', d: [0, 0, -12] }, b: { j: 'Wm', d: [0, 0, 12] }, r: 1.8, c: 'm-metal' }, { k: 'cable', a: { j: 'Wm' }, b: [160, -44, 0] }, { k: 'disc', c: [160, -44, 0], r: 4, cl: 'm-frame', w: 3 }, ...column(168, -52, 0, 8)] },
     hyperext: { base: { h: [98, 44], l1: [-45, -45], fw: 8, gw: 10 }, k: [{ t: 128, a1: [-108, 32] }, { t: 45, a1: [-25, 115] }], d: [1.4, 1.4], h: [.3, .5], parts: [{ k: 'box', a: [93, 49, -12], b: [105, 56, 12], c: 'm-pad' }, { k: 'seg', a: [99, 56, 0], b: [80, G, 0], r: 2.6 }, { k: 'box', a: [40, 95, -10], b: [56, 98, 10] }, { k: 'seg', a: [54, 97, 0], b: [80, 97, 0], r: 2.2 }, { k: 'seg', a: [49, 86, -8], b: [49, 86, 8], r: 2.8, c: 'm-pad' }] },
     superman: { mat: 1, base: { h: [86, 92], fw: 7, gw: 12 }, k: [{ t: 90, a1: [90, 90], l1: [-90, -90] }, { t: 80, a1: [102, 102], l1: [-98, -98] }], d: [1.2, 1.4], h: [.3, .6] },
-    goodmorning: { base: { f1: [100, 97], b1: 'r', a1: [40, 176], ay: 85, fw: 10, gw: 25 }, k: [{ h: [99, 32], t: 0 }, { h: [92, 37], t: 78 }], d: [1.6, 1.3], parts: [{ k: 'bar', at: 'S', off: [-6, -6] }] },
+    goodmorning: { base: { f1: [100, 97], b1: 'r', w1: { r: 'S', d: [-5, -6] }, e1: 'd', fl: 75, fw: 10, gw: 25 }, k: [{ h: [99, 32], t: 0 }, { h: [92, 37], t: 78 }], d: [1.6, 1.3], parts: [{ k: 'bar', at: 'S', off: [-6, -6] }] },
     front_squat: { base: { f1: [100, 97], b1: 'r', w1: { r: 'S', d: [6, 0] }, e1: 'r', fw: 14, gw: 18 }, k: [{ h: [98, 33], t: 3 }, { h: [80, 68], t: 20 }], d: [1.6, 1.3], parts: [{ k: 'bar', at: 'S', off: [6, -2] }] },
     sumo: { base: { f1: [100, 97], b1: 'r', a1: [2, 2], gw: 4, fw: 20, ly: 28 }, k: [{ h: [99, 33], t: 3 }, { h: [90, 62], t: 18 }], d: [1.5, 1.3], parts: [{ k: 'kb', at: 'Wm', dy: 2 }] },
     leg_curl_lying: { base: { h: [92, 70], t: 90, w1: [130, 82], e1: 'd', fw: 9, gw: 16 }, k: [{ l1: [-90, -92] }, { l1: [-90, -168] }], d: [1.2, 1.6], h: [.3, .5], parts: [{ k: 'box', a: [50, 75, -12], b: [130, 81, 12], c: 'm-pad' }, { k: 'box', a: [62, 81, -4], b: [68, G, 4] }, { k: 'box', a: [116, 81, -4], b: [122, G, 4] }, { k: 'seg', a: { j: 'A1', d: [0, -4], z: -14 }, b: { j: 'A1', d: [0, -4], z: 14 }, r: 4, c: 'm-pad' }] },
     donkey: { mat: 1, base: { h: [72, 63], t: 90, w1: [108, 97], e1: 'l', l2: [0, -90], fw: 9, gw: 14 }, k: [{ l1: [0, -90] }, { l1: [-104, -186] }], d: [1.1, 1.4], h: [.3, .5] },
     crunch: { mat: 1, base: { h: [88, 92], f1: [116, 97], b1: 'u', w1: { r: 'Hd', d: [3, 2] }, e1: 'u', fw: 9, gw: 12 }, k: [{ t: -90 }, { t: -58 }], d: [1, 1.3], h: [.3, .5] },
     cable_crunch: { base: { h: [100, 63], l1: [0, -90], w1: { r: 'Hd', d: [4, 4] }, e1: 'd', fw: 8, gw: 6 }, k: [{ t: 18 }, { t: 98 }], d: [1.2, 1.4], h: [.3, .5], parts: [{ k: 'cable', a: { j: 'Wm' }, b: [166, -40, 0] }, { k: 'disc', c: [166, -40, 0], r: 4, cl: 'm-frame', w: 3 }, ...column(174, -50, 0, 8)] },
-    russian: { base: { h: [100, 90], t: -40, l1: [118, 40], b1: 'u', a1: [70, 74], gw: 4, fw: 7 }, k: [{ ay: 42 }, { ay: -42 }], d: [.9, .9], h: [.2, .2], parts: [{ k: 'kb', at: 'Wm' }] },
+    russian: { base: { h: [100, 90], t: -40, l1: [118, 40], b1: 'u', a1: [62, 70], gw: 4, fw: 7 }, k: [{ tw: 38 }, { tw: -38 }], d: [.9, .9], h: [.2, .2], parts: [{ k: 'kb', at: 'Wm' }] },
     lying_legraise: { mat: 1, base: { h: [96, 93], t: -90, a1: [92, 92], fw: 7 }, k: [{ l1: [92, 92] }, { l1: [176, 176] }], d: [1.2, 1.5], h: [.3, .4] },
     hollow: { mat: 1, base: { h: [96, 92], fw: 7, gw: 10 }, k: [{ t: -74, l1: [104, 104], a1: [-74, -74] }, { t: -76, l1: [106, 106], a1: [-76, -76] }], d: [1.4, 1.4], h: [.3, .3] },
     pallof: { base: Object.assign({ fw: 12, gw: 4, e1: 'd' }, STAND), k: [{ w1: { r: 'S', d: [9, 14] } }, { w1: { r: 'S', d: [40, 14] } }], d: [1, 1.2], h: [.4, 1.2], parts: [{ k: 'cable', a: { j: 'Wm' }, b: [98, 14, 66] }, { k: 'disc', c: [98, 14, 66], r: 4, cl: 'm-frame', w: 3 }, ...column(98, -20, 72, 8)] },
     bicycle: { mat: 1, base: { h: [90, 92], t: -68, w1: { r: 'Hd', d: [3, 2] }, e1: 'u', fw: 8, gw: 12 }, k: [{ l1: [176, 96], l2: [104, 104] }, { l1: [104, 104], l2: [176, 96] }], d: [.8, .8], h: [.2, .2] },
     farmer: { base: { a1: [1, 1], gw: 18, fw: 8, b1: 'r' }, k: [{ h: [99, 33], t: 2, f1: [112, 97], f2: [88, 97] }, { h: [99, 32], t: 2, f1: [100, 95], f2: [100, 97] }, { h: [99, 33], t: 2, f1: [88, 97], f2: [112, 97] }, { h: [99, 32], t: 2, f1: [100, 97], f2: [100, 95] }], d: [.45, .45, .45, .45], h: [0, 0, 0, 0], ease: 'linear', parts: dbBoth },
+    /* ---- Ejercicios sin material y de equilibrio, cada uno con su propio movimiento ---- */
+    towel_row: { base: { f1: [126, 97], b1: 'r', toe1: [135, 98], w1: [118, 8], e1: 'l', gw: 14, fw: 9 }, k: [{ line: { a: [126, 97], s: [73, 7.5] } }, { line: { a: [126, 97], s: [107.5, -5.3] }, fl: 30 }], d: [1, 1.5], h: [.2, .5], parts: [...DOORK(150, 14), { k: 'band', a: { j: 'W1' }, b: [148, 14, 2], r: 1.6, c: 'm-towel' }, { k: 'band', a: { j: 'W2' }, b: [148, 14, -2], r: 1.6, c: 'm-towel' }] },
+    pushup_diamond: { mat: 1, base: { fl: 12, w1: [120, 97], e1: 'l', f1: [26, 91], toe1: [29, 100], gw: 3, fw: 7 }, k: [{ line: { a: [26, 91], s: [120, 51] } }, { line: { a: [26, 91], s: [124, 79] } }], d: [1.5, 1.1] },
+    yt_raise: { mat: 1, base: { h: [86, 92], t: 87, l1: [-90, -90], hd: -6, fw: 7 }, k: [{ a1: [98, 98], ay: 40 }, { a1: [110, 110], ay: 40 }, { a1: [98, 98], ay: 88 }, { a1: [108, 108], ay: 88 }], d: [.9, .9, .9, .9], h: [.5, .2, .5, .2] },
+    towel_curl: { base: { h: [99, 32], t: 0, f1: [112, 97], f2: [90, 97], b1: 'r', b2: 'r', gw: 7, fw: 9 }, k: [{ a1: [6, 22] }, { a1: [10, 132] }], d: [2, 1.6], h: [.4, .6], parts: [{ k: 'band', a: { j: 'W1' }, b: { j: 'A1', d: [6, 4, 0] }, r: 2, c: 'm-towel' }, { k: 'band', a: { j: 'W2' }, b: { j: 'A1', d: [6, 4, 0] }, r: 2, c: 'm-towel' }, { k: 'box', a: { j: 'A1', d: [-2, 2.6, -7] }, b: { j: 'A1', d: [14, 4, 7] }, c: 'm-towel' }] },
+    chair_sit: { base: { b1: 'r', fw: 10, gw: 16 }, k: [{ h: [82, 63], t: 22, f1: [104, 97], a1: [62, 70] }, { h: [101, 32], t: 0, f1: [104, 97], a1: [70, 76] }], d: [1.4, 1.8], h: [.5, .5], parts: seat(80) },
+    wall_pushup: { base: { w1: [149, 2], e1: 'd', f1: [80, 97], b1: 'r', toe1: [89, 98], fl: 40, gw: 22, fw: 9 }, k: [{ line: { a: [80, 97], s: [104.9, -3.9] } }, { line: { a: [80, 97], s: [131, 7] } }], d: [1.4, 1.2], h: [.3, .4], parts: WALL(150) },
+    side_leg: { portrait: true, base: { h: [99, 32], t: 0, f2: [100, 97], b2: 'r', l1: [0, 0], w1: [123, 31], w2: [123, 31], e1: 'd', fw: 9, gw: 14 }, k: [{ la1: 2 }, { la1: 34 }], d: [1.2, 1.5], h: [.4, .6], parts: CHAIRF(122) },
+    seated_knee_ext: { base: { h: [80, 63], t: -2, l2: [90, 0], a1: [4, 4], ab: 14, fw: 10, gw: 18 }, k: [{ l1: [90, 0] }, { l1: [90, 86] }], d: [1.3, 1.5], h: [.4, 1.2], parts: seat(80) },
+    standing_curl: { base: { h: [99, 32], t: 2, f2: [100, 97], b2: 'r', w1: [123, 31], w2: [123, 31], e1: 'd', fw: 9, gw: 14 }, k: [{ l1: [0, 0] }, { l1: [4, -128] }], d: [1.2, 1.5], h: [.4, .6], parts: CHAIRF(122) },
+    bridge_bw: { mat: 1, base: { f1: [116, 97], b1: 'u', a1: [92, 92], fw: 9 }, k: [{ h: [88, 92], t: -90 }, { h: [90, 72], t: -118 }], d: [1.1, 1.5], h: [.2, .6] },
+    tandem: { portrait: true, base: { b1: 'r', b2: 'r', fw: 1.5, a1: [8, 10] }, k: [{ h: [100, 32], t: -1, f1: [106, 97], f2: [95, 97], ab: 18 }, { h: [101, 32.4], t: 1, f1: [106, 97], f2: [95, 97], ab: 24 }], d: [1.6, 1.6], h: [.3, .3] },
+    single_leg: { portrait: true, base: { f2: [100, 97], b2: 'r', l1: [46, 2], w1: [123, 31], e1: 'd', a2: [6, 8], fw: 9, gw: 12 }, k: [{ h: [99, 32], t: -1 }, { h: [99.6, 32.3], t: 1, l1: [49, 6] }], d: [1.6, 1.6], h: [.3, .3], parts: CHAIRF(122) },
+    heel_toe: { base: { h: [100, 32], t: 0, b1: 'r', b2: 'r', fw: 1.5, a1: [8, 12], ab: 20 }, k: [{ f1: [106, 97], f2: [95, 97] }, { f1: [100, 97], f2: [100.5, 90] }, { f1: [95, 97], f2: [106, 97] }, { f1: [100.5, 90], f2: [100, 97] }], d: [.7, .7, .7, .7], h: [.3, 0, .3, 0] },
+    jumprope2: { ease: 'linear', base: { t: 0, b1: 'r', a1: [12, 46], ab: 20, fw: 7, gw: 18 }, k: [{ ra: 0, h: [99, 27], f1: [100, 92] }, { ra: 90, h: [99, 32], f1: [100, 97] }, { ra: 180, h: [99, 32], f1: [100, 97] }, { ra: 270, h: [99, 32], f1: [100, 97] }, { ra: 360, h: [99, 27], f1: [100, 92] }], d: [.14, .14, .14, .14, .001], h: [0, 0, 0, 0, 0], parts: [{ k: 'rope' }] },
     /* ---- Implementos de casa: ligas, fitball, balón medicinal, TRX, deslizadores, comba ---- */
     band_row: { mat: 1, base: { h: [78, 90], l1: [86, 86], fw: 9, gw: 16, e1: 'l', fl: 20 }, k: [{ t: 12, w1: { r: 'S', d: [42, 24] } }, { t: -4, w1: { r: 'S', d: [10, 22] } }], d: [1, 1.5], h: [.2, .5], parts: [{ k: 'band', a: { j: 'W1' }, b: { j: 'T1' } }, { k: 'band', a: { j: 'W2' }, b: { j: 'T2' } }] },
     band_press: { base: { h: [99, 33], t: 4, f1: [112, 97], f2: [86, 97], b1: 'r', fl: 45, e1: 'd', gw: 22, fw: 10 }, k: [{ w1: { r: 'S', d: [9, 11] } }, { w1: { r: 'S', d: [44, 9] } }], d: [1.2, 1.6], parts: [...DOOR(34, 6), { k: 'band', a: { j: 'W1' }, b: [36, 6, 20] }, { k: 'band', a: { j: 'W2' }, b: [36, 6, -20] }] },
@@ -603,7 +641,7 @@ const FIG = (() => {
     ball_crunch: { base: { h: [100, 60], f1: [134, 97], b1: 'u', w1: { r: 'Hd', d: [3, 2] }, e1: 'u', fw: 9, gw: 12 }, k: [{ t: -95 }, { t: -60 }], d: [1, 1.3], h: [.3, .5], parts: [{ k: 'ball', c: [92, 83, 0], r: 17 }] },
     ball_plank: { mat: 1, base: { e1: 'd', f1: [26, 92], toe1: [29, 100], gw: 12, fw: 7 }, k: [{ line: { a: [26, 92], s: [124, 42] }, w1: [146, 66] }, { line: { a: [26, 92], s: [126, 42] }, w1: [149, 66] }], d: [1.6, 1.6], parts: [{ k: 'ball', c: [136, 83, 0], r: 17 }] },
     ball_slam: { base: { f1: [100, 97], b1: 'r', fw: 12, gw: 8 }, k: [{ h: [99, 30], t: -4, a1: [178, 180] }, { h: [84, 60], t: 70, a1: [10, 10] }], d: [.5, 1.1], h: [.3, .3], parts: [{ k: 'mball', at: 'Wm', r: 7 }] },
-    ball_russian: { base: { h: [100, 90], t: -40, l1: [118, 40], b1: 'u', a1: [70, 74], gw: 6, fw: 7 }, k: [{ ay: 42 }, { ay: -42 }], d: [.9, .9], h: [.2, .2], parts: [{ k: 'mball', at: 'Wm', r: 6.5 }] },
+    ball_russian: { base: { h: [100, 90], t: -40, l1: [118, 40], b1: 'u', a1: [62, 70], gw: 6, fw: 7 }, k: [{ tw: 38 }, { tw: -38 }], d: [.9, .9], h: [.2, .2], parts: [{ k: 'mball', at: 'Wm', r: 6.5 }] },
     ball_goblet: { base: { f1: [100, 97], b1: 'r', w1: { r: 'S', d: [10, 13] }, e1: 'd', fw: 13, gw: 7 }, k: [{ h: [98, 33], t: 3 }, { h: [80, 70], t: 22 }], d: [1.6, 1.3], parts: [{ k: 'mball', at: 'Wm', off: [3, -1, 0], r: 7 }] },
     trx_row: { base: { w1: [80, 45], e1: 'd', f1: [170, 95], b1: 'u', toe1: [167, 86], gw: 26, fw: 8 }, k: [{ line: { a: [170, 95], s: [66.4, 88] }, fl: 0 }, { line: { a: [170, 95], s: [73, 58] }, fl: 62 }], d: [1, 1.5], h: [.2, .5], parts: TRX(100, -28) },
     trx_squat: { base: { f1: [100, 97], b1: 'r', fw: 14, gw: 16 }, k: [{ h: [98, 33], t: 4, a1: [96, 98] }, { h: [77, 68], t: 36, a1: [112, 114] }], d: [1.6, 1.3], parts: TRX(200, -50) },
@@ -614,6 +652,12 @@ const FIG = (() => {
     thruster: { base: { fl: 60, f1: [100, 97], b1: 'r', e1: 'd', fw: 13, gw: 21 }, k: [{ h: [80, 68], t: 22, w1: { r: 'S', d: [6, -2] } }, { h: [99, 32], t: 0, w1: { r: 'S', d: [2, -45] } }], d: [1.2, 1.2], h: [.2, .4], parts: dbBoth },
   };
   // pose "de pie" que faltaba en treadmill frames (toe por defecto)
+  // Versiones sin material (peso corporal): mismo movimiento, sin mancuernas ni máquina
+  const noParts = (id, extra) => Object.assign({}, AD[id], { parts: [] }, extra || {});
+  AD.lunge_bw = noParts('lunge'); AD.calf_bw = noParts('calf'); AD.walk = noParts('treadmill');
+  AD.sldl_bw = noParts('sldl', { base: Object.assign({}, AD.sldl.base, { a1: [6, 6] }) });
+  AD.bulgarian_bw = Object.assign({}, AD.bulgarian, { parts: AD.bulgarian.parts.filter(q => q.k !== 'db') });
+  AD.pike = { mat: 1, base: { w1: [132, 97], e1: 'l', f1: [76, 96], b1: 'r', toe1: [80, 99], fl: 30, gw: 22, fw: 9, hd: 10 }, k: [{ h: [64, 31], t: 125 }, { h: [86.5, 36.7], t: 145 }], d: [1.5, 1.2], h: [.2, .3] };
   AD.climber_slide = Object.assign({}, AD.climber, { d: [.5, .5], h: [.5, .5], parts: [{ k: 'slider', at: 'T1' }, { k: 'slider', at: 'T2' }] });
   const CACHE = {};
   const get = id => { if (!AD[id]) return null; if (!CACHE[id]) CACHE[id] = build(AD[id]); return CACHE[id]; };
@@ -658,7 +702,7 @@ const FIG = (() => {
     for (const part of A.parts) {
       if (part.c === 'm-mat' && (view === 'f' || view === 'b')) continue;
       if (part.k === 'db') { for (const j of [].concat(part.at || ['W1', 'W2'])) partPrims(Object.assign({}, part, { at: j }), B, j === 'W1' ? hand[1] : j === 'W2' ? hand[2] : hand.m); continue; }
-      if ((part.k === 'kb' || part.k === 'bar' || part.k === 'mball') && (!part.at || part.at === 'Wm')) { partPrims(part, B, hand.m); continue; }
+      if ((part.k === 'kb' || part.k === 'bar' || part.k === 'mball' || part.k === 'db1') && (!part.at || part.at === 'Wm')) { partPrims(part, B, hand.m); continue; }
       partPrims(part, B, part.top ? over : parts);
     }
     const fa = proj(p3(B.Hd, [B.f[0] * 10, B.f[1] * 10, B.f[2] * 10]), C);
@@ -724,7 +768,7 @@ const FIG = (() => {
   })();
   function picFrame(A, time, view) {
     const R = rig(A, time, view);
-    const g = R.ground && !(A.parts.some(q => q.c === 'm-mat') && view !== 'f' && view !== 'b') ? `<ellipse cx="${f1(R.ground[0])}" cy="${f1(R.ground[1])}" rx="34" ry="${f1(34 * K + 1.5)}" class="floor"/>` : '';
+    const g = R.ground && !(A.parts.some(q => q.c === 'm-mat') && view !== 'f' && view !== 'b') ? `<ellipse cx="${f1(R.ground[0])}" cy="${f1(R.ground[1])}" rx="34" ry="${f1(34 * ((typeof C !== 'undefined' && C.k) || K) + 1.5)}" class="floor"/>` : '';
     return g + R.parts + `<g class="pc ${ST.female ? 'w' : 'm'}">${PIC.body(R, ST.female)}</g>` + R.over;
   }
   return { _solve: solve, _lift: lift, _poseAt: poseAt, setStyle, ST, mount, start, svg, setView, rig, has: id => !!AD[id], ids: () => Object.keys(AD), get, frame, viewBox, VIEWS };
