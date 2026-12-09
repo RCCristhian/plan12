@@ -48,3 +48,29 @@ svg.fig .m-mball{fill:#2B2F38;stroke:#C9A45C;stroke-width:1.1}
 svg.fig .m-slider{fill:#C9D1DD} svg.fig .m-slider-top{fill:#E4E9F0}
 html[data-style="2"] svg.fig .m-ball{fill:#7A4A2E;stroke:#C89B6E}
 svg.fig .m-towel{fill:#5FA7C9;stroke:none} svg.fig .m-towel-top{fill:#7BBBD8}
+
+/* Monigote con el color de énfasis (relleno; en automático naranja o rosa según el personaje) */
+html:root svg.fig .pc,html:root svg.fig .pc.w{--c:var(--accent,#FF6A1A)}
+html:root svg.fig .pc{filter:none}
+html:root svg.fig .pc path.po,html:root svg.fig .pc path.ph.po{stroke:color-mix(in srgb,var(--c) 35%,#0A0908)}
+html:root svg.fig .pc path.pb{fill:var(--c)} html:root svg.fig .pc path.pf{fill:color-mix(in srgb,var(--c) 55%,#1A1512)}
+html:root svg.fig .pc path.ph{stroke:var(--c)}
+
+/* Equipamiento en tonos neutros (gris, negro, blanco) con borde claro para que se distinga sobre fondo negro */
+svg.fig:has(.pc){--eqO:#8E939B}
+svg.fig:has(.pc) .floor{fill:rgba(255,255,255,.07)}
+svg.fig:has(.pc) .m-frame{fill:#7D828A;stroke:#2A2C30} svg.fig:has(.pc) .m-frame-top{fill:#A3A7AE;stroke:#2A2C30}
+svg.fig:has(.pc) .m-pad{fill:#2E3035;stroke:var(--eqO);stroke-width:1} svg.fig:has(.pc) .m-pad-top{fill:#45484F;stroke:var(--eqO);stroke-width:1}
+svg.fig:has(.pc) .m-metal,svg.fig:has(.pc) .m-metal-top,html[data-style="2"] svg.fig:has(.pc) .m-metal{fill:#2B2D31;stroke:#A6AAB1;stroke-width:.8}
+svg.fig:has(.pc) .m-plate,html[data-style="2"] svg.fig:has(.pc) .m-plate{fill:#0C0D0F;stroke:#A6AAB1;stroke-width:1.1} svg.fig:has(.pc) .m-plate-top{fill:#2B2D31}
+svg.fig:has(.pc) .m-hub{fill:#73777F}
+svg.fig:has(.pc) .m-cable{fill:#A6AAB1}
+svg.fig:has(.pc) .m-mat,html[data-style="2"] svg.fig:has(.pc) .m-mat{fill:#2E3035;stroke:var(--eqO);stroke-width:.8} svg.fig:has(.pc) .m-mat-top,html[data-style="2"] svg.fig:has(.pc) .m-mat-top{fill:#45484F}
+svg.fig:has(.pc) .m-stack,html[data-style="2"] svg.fig:has(.pc) .m-stack{fill:#2E3035;stroke:var(--eqO);stroke-width:.8} svg.fig:has(.pc) .m-stack-top,html[data-style="2"] svg.fig:has(.pc) .m-stack-top{fill:#4E5158}
+svg.fig:has(.pc) .m-band,svg.fig:has(.pc) .m-band-top{fill:#B9BCC2}
+svg.fig:has(.pc) .m-strap{fill:#1A1B1E;stroke:#A6AAB1}
+svg.fig:has(.pc) .m-rope{fill:#A6AAB1}
+svg.fig:has(.pc) .m-ball,html[data-style="2"] svg.fig:has(.pc) .m-ball{fill:#4A4D54;fill-opacity:1;stroke:#A6AAB1}
+svg.fig:has(.pc) .m-mball{fill:#25272B;stroke:#A6AAB1}
+svg.fig:has(.pc) .m-slider{fill:#B9BCC2} svg.fig:has(.pc) .m-slider-top{fill:#D6D8DC}
+svg.fig:has(.pc) .m-towel{fill:#C9CBD0} svg.fig:has(.pc) .m-towel-top{fill:#E2E4E7}
