@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#0A0908">
 <script>try{{document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-08z">
+<link rel="manifest" href="manifest.json?v=2026-12-09a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-08z">
-<link rel="stylesheet" href="pin.css?v=2026-12-08z">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-08z">
+<meta name="statup-build" content="2026-12-09a">
+<link rel="stylesheet" href="pin.css?v=2026-12-09a">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-09a">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -270,7 +270,7 @@ nav.tabs a[aria-current="page"]{color:var(--accent)}
 /* Con una ventana abierta, solo se desplaza la ventana: la pantalla de debajo queda quieta */
 .modal{overscroll-behavior:contain;touch-action:none}.modal .sheet{overscroll-behavior:contain;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
 html.mopen,html.mopen body{overflow:hidden}
-.sess-h.slim{display:flex!important;align-items:center;gap:10px;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}
+.sess-h.slim{display:flex!important;align-items:center;gap:10px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:8px}
 .sess-h.slim .ttl{flex:1;min-width:0;text-align:left;grid-column:auto;grid-row:auto}.sess-h.slim .ttl b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sess-h.slim .ttl small{font-size:11.5px;display:block}
 .sess-h.slim .sclock{flex:none;font-family:var(--display);font-weight:800;font-size:17px;padding:4px 10px;border-radius:8px;background:var(--sunk);border:1px solid var(--line)}
 .sess-foot{display:flex;gap:8px;align-items:center;margin:18px 0 8px}.sess-foot [data-act=sess-close]{flex:1}
@@ -1176,7 +1176,7 @@ html[data-style] #restbar.end .btn{color:var(--ink);border-color:color-mix(in sr
 #restbar.end,html[data-style="2"] #restbar.end{color:var(--ink);border-top-color:var(--ok);background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 38%,#0E1410),color-mix(in srgb,var(--ok) 14%,#101814));animation:rbpulse 1.6s ease-in-out infinite}
 #restbar.end .tm,#restbar.end .rb-open.tm,html[data-style="2"] #restbar.end .rb-open.tm{color:var(--ok);text-shadow:0 0 12px color-mix(in srgb,var(--ok) 60%,transparent)}
 #restbar.end .bar,html[data-style="2"] #restbar.end .bar{background:var(--ok);box-shadow:0 0 10px var(--ok)}
-#restbar.end .rb-minus{display:none}
+#restbar.end .rb-minus,#restbar.end [data-act=rest-add]{display:none}
 @keyframes rbpulse{0%,100%{box-shadow:0 -8px 22px color-mix(in srgb,var(--ok) 30%,transparent)}50%{box-shadow:0 -10px 34px color-mix(in srgb,var(--ok) 65%,transparent)}}
 @media (prefers-reduced-motion: reduce){#restbar.end{animation:none}}
 </style>
@@ -1224,19 +1224,19 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-08z"></script>
+<script src="config.js?v=2026-12-09a"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-08z"></script>
-<script src="js/catalog.js?v=2026-12-08z"></script>
-<script src="js/figure3d.js?v=2026-12-08z"></script>
-<script src="js/system.js?v=2026-12-08z"></script>
-<script src="js/fx.js?v=2026-12-08z"></script>
-<script src="js/art.js?v=2026-12-08z"></script>
-<script src="js/howto.js?v=2026-12-08z"></script>
-<script src="js/social.js?v=2026-12-08z"></script>
-<script src="js/guild.js?v=2026-12-08z"></script>
-<script src="js/coach.js?v=2026-12-08z"></script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-08z').catch(()=>{}));</script>
+<script src="pin.js?v=2026-12-09a"></script>
+<script src="js/catalog.js?v=2026-12-09a"></script>
+<script src="js/figure3d.js?v=2026-12-09a"></script>
+<script src="js/system.js?v=2026-12-09a"></script>
+<script src="js/fx.js?v=2026-12-09a"></script>
+<script src="js/art.js?v=2026-12-09a"></script>
+<script src="js/howto.js?v=2026-12-09a"></script>
+<script src="js/social.js?v=2026-12-09a"></script>
+<script src="js/guild.js?v=2026-12-09a"></script>
+<script src="js/coach.js?v=2026-12-09a"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-09a').catch(()=>{}));</script>
 <script>
 "use strict";
 /* =========================================================
@@ -1892,7 +1892,7 @@ function learnRest(){const c=REST.ctx;if(!c||!c.exId||Math.abs(REST.adj)<10)retu
   if(S.draft&&S.draft.items){S.draft.items.forEach(it=>{if(it.exId===c.exId){it.presc.rest=v;it.presc.restPref=true;}});saveDraft();}REST.adj=0;if(UI.inSession&&S.draft&&S.draft.stage==='work')setTimeout(keepScroll,0);}
 function startRest(sec,label,sub,ctx){
   if(REST.on)learnRest();
-  unlockAudio();REST.total=sec;REST.end=Date.now()+sec*1000;REST.beeped=new Set();REST.label=label||'Descanso';REST.sub=sub||'';REST.adj=0;REST.ctx=ctx||null;REST.on=true;REST.mini=true;
+  unlockAudio();REST.ended=false;REST.total=sec;REST.end=Date.now()+sec*1000;REST.beeped=new Set();REST.label=label||'Descanso';REST.sub=sub||'';REST.adj=0;REST.ctx=ctx||null;REST.on=true;REST.mini=true;
   showRest();clearInterval(REST.iv);REST.iv=setInterval(tickRest,250);tickRest();
 }
 function ssMachine(d,ss){return d.items.some(x=>x.ss===ss&&EX[x.exId].kind==='maq');}
@@ -1913,9 +1913,10 @@ function tickRest(){
   if(!REST.on)return;const leftMs=REST.end-Date.now();const left=Math.ceil(leftMs/1000);const C=2*Math.PI*88;
   if(left<=3&&left>0&&!REST.beeped.has(left)){REST.beeped.add(left);if(!say(['uno','dos','tres'][left-1],'es-ES',{rate:1.1}))beep(660,.12);}
   if(leftMs<=0){
-    if(!REST.beeped.has(0)){REST.beeped.add(0);sayGo();vibrate([250,120,250]);restNotify();
-      const c=REST.ctx,d=S.draft;let nx='';if(c&&c.next&&d&&d.items&&d.items[c.next[0]]){const it=d.items[c.next[0]],st=it.sets[c.next[1]];const ws=workSets(it);nx=`${esc(EX[it.exId].n)} · ${st.warm?'calentamiento':`serie ${ws.indexOf(st)+1} de ${ws.length}`}`;}
-      stopRest();FX.system('¡Descanso terminado!',nx?`Ya: ${nx}`:'A por la siguiente serie');}
+    if(!REST.beeped.has(0)){REST.beeped.add(0);sayGo();vibrate([250,120,250]);restNotify();REST.ended=true;clearInterval(REST.iv);
+      const c=REST.ctx,d=S.draft;let nx='A por la siguiente serie';if(c&&c.next&&d&&d.items&&d.items[c.next[0]]){const it=d.items[c.next[0]],st=it.sets[c.next[1]];const ws=workSets(it);nx=`${EX[it.exId].n} · ${st.warm?'calentamiento':`serie ${ws.indexOf(st)+1} de ${ws.length}`}`;}
+      $('#restbar').classList.add('end');$('#rbTime').textContent='¡Ya!';$('#rbLabel').textContent='¡Continúa!';$('#rbSub').textContent=nx;$('#rbStop').textContent='Ocultar';$('#rbBar').style.width='100%';
+      const cr=document.querySelector('.setrow.cur');if(cr&&UI.inSession){const r=cr.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-90)cr.scrollIntoView({block:'center'});}}
     return;
   }
   $('#restbar').classList.remove('end');$('#restfs').classList.remove('end');if($('#rbStop').textContent!=='Saltar'){$('#rbStop').textContent='Saltar';$('#rbLabel').textContent=REST.label;$('#rbSub').textContent=restSub();}
@@ -1924,7 +1925,7 @@ function tickRest(){
 }
 function restNotify(){try{if(!document.hidden||!S.profile.notif||Notification.permission!=='granted')return;const c=REST.ctx,d=S.draft;let body='A por la siguiente serie';if(c&&c.next&&d&&d.items&&d.items[c.next[0]])body='Siguiente: '+EX[d.items[c.next[0]].exId].n;
   const msg={type:'notify',title:'¡Se acabó el descanso!',body,tag:'rest'};if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage(msg);else new Notification(msg.title,{body,tag:'rest'});}catch(e){}}
-function stopRest(){learnRest();REST.on=false;clearInterval(REST.iv);$('#restbar').hidden=true;$('#restfs').hidden=true;document.body.classList.remove('rbon');
+function stopRest(){learnRest();REST.on=false;REST.ended=false;clearInterval(REST.iv);$('#restbar').hidden=true;$('#restfs').hidden=true;document.body.classList.remove('rbon');
   const c=document.querySelector('.setrow.cur');if(c&&UI.inSession){const r=c.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-60)c.scrollIntoView({block:'center'});}}
 
 /* =========================================================
@@ -3128,11 +3129,11 @@ function renderStrengthWork(){
       <label><span>${e.kind==='time'?'seg':'reps'}</span><input type="number" inputmode="numeric" id="r-${i}-${j}" data-k="reps" data-i="${i}" data-j="${j}" value="${s.reps}" placeholder="${s.warm?s.target:p.target}" aria-label="Repeticiones serie ${j+1}"></label>
       <button class="chk" data-act="set-done" data-i="${i}" data-j="${j}" aria-pressed="${s.done}" aria-label="${s.done?'Desmarcar':'Marcar'} ${s.warm?'serie de aproximación':'serie'} como hecha">${CHECK}</button></div>`).join('')}</div>
     ${it.sets.some(x=>x.warm)?`<p class="small muted warmhint">C = series de aproximación: calientan con menos peso y no cuentan para la progresión.</p>`:''}
-    <div class="ex-f"><button class="btn sm" data-act="rest-ex" data-i="${i}">Descansar ${fmtSec(p.rest)}</button><button class="btn sm" data-act="add-set" data-i="${i}">+ Serie</button><button class="btn sm" data-act="del-set" data-i="${i}" ${workSets(it).length<=1?'disabled':''}>− Serie</button>${true?`<button class="btn sm" data-act="swap-menu" data-i="${i}">Cambiar${where()==='gym'?' (ocupada)':''}</button>`:''}</div>
+    <div class="ex-f"><button class="btn sm" data-act="add-set" data-i="${i}">+ Serie</button><button class="btn sm" data-act="del-set" data-i="${i}" ${workSets(it).length<=1?'disabled':''}>− Serie</button>${true?`<button class="btn sm" data-act="swap-menu" data-i="${i}">Cambiar${where()==='gym'?' (ocupada)':''}</button>`:''}</div>
     </article>`;
   });
   const total=sum(d.items.map(it=>workSets(it).length)),done=sum(d.items.map(it=>workSets(it).filter(s=>s.done).length));
-  html+=`<div class="card stack"><div class="row between"><b>${done} de ${total} series</b><span class="chip ${done>=total?'ok':''}">${Math.round(done/Math.max(total,1)*100)} %</span></div><button class="btn primary block" data-act="sess-finish">Terminar y evaluar</button><button class="btn block" data-act="rest-free">Descansar 1:30</button></div>`;
+  html+=`<div class="card stack"><div class="row between"><b>${done} de ${total} series</b><span class="chip ${done>=total?'ok':''}">${Math.round(done/Math.max(total,1)*100)} %</span></div><button class="btn primary block" data-act="sess-finish">Terminar y evaluar</button></div>`;
   return html;
 }
 function renderTimerBox(){return `<div class="itimer" id="itBox"><div class="row" style="flex-wrap:nowrap;align-items:flex-start;justify-content:space-between"><div style="min-width:0"><div class="big" id="itBig">0:00</div><div class="cur" id="itCur"></div><div class="nx" id="itNext"></div></div><div class="anim" id="itAnim"></div></div><div class="pbar"><i id="itBar" style="width:0"></i></div><div class="nx" id="itMeta"></div><div class="row"><button class="btn primary" data-act="it-play" id="itPlay">Empezar</button><button class="btn" data-act="it-skip">Saltar bloque</button><button class="btn" data-act="it-reset">Reiniciar</button></div></div>`;}
@@ -3447,7 +3448,7 @@ document.addEventListener('click',e=>{
     case 'import':doImport();break;
     case 'reset':if(!UI.confirmReset){UI.confirmReset=true;render();break;}UI.confirmReset=false;{const sec=S.security;S=defaults();S.security=sec;persist();}render();toast('Datos borrados');break;
     /* sesión */
-    case 'set-done':{if(!d.startedAt){d.startedAt=Date.now();unlockAudio();toast('Entrenamiento iniciado');}const it=d.items[i],s=it.sets[j];s.done=!s.done;if(s.done){if(s.reps===''||s.reps==null)s.reps=s.warm?s.target:it.presc.target;const ri=$(`#r-${i}-${j}`);if(ri&&ri.value!=='')s.reps=+ri.value;const li=$(`#l-${i}-${j}`);if(li&&li.value!=='')s.load=num(li.value);
+    case 'set-done':{if(!d.startedAt){d.startedAt=Date.now();unlockAudio();toast('Entrenamiento iniciado');}const it=d.items[i],s=it.sets[j];s.done=!s.done;if(s.done){if(REST.ended)stopRest();if(s.reps===''||s.reps==null)s.reps=s.warm?s.target:it.presc.target;const ri=$(`#r-${i}-${j}`);if(ri&&ri.value!=='')s.reps=+ri.value;const li=$(`#l-${i}-${j}`);if(li&&li.value!=='')s.load=num(li.value);
         if(!s.warm)it.sets.forEach((x,k)=>{if(k>j&&!x.done&&!x.warm)x.load=s.load;});
         if(!s.warm)try{const h=exHistory(it.exId);if(h.length){const v=setVal(it.exId,s),ref=Math.max(it.prShown||0,...h.map(p=>p.best));if(v>ref&&v>0){it.prShown=v;FX.system('¡Nuevo récord!',`${esc(EX[it.exId].n)}: ${esc(setTxt(it.exId,s))}`,'gold');vibrate([40,40,120]);}}}catch(e){}
         const nx=nextSet(d.items);
