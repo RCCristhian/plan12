@@ -111,6 +111,8 @@ const FIG = (() => {
       const rot = P => { const v = [P[0] - B.H[0], P[1] - B.H[1], P[2] - B.H[2]], c = Math.cos(ang), sn = Math.sin(ang), d = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
         const cx = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; return [0, 1, 2].map(k => B.H[k] + v[k] * c + cx[k] * sn + u[k] * d * (1 - c)); };
       for (const k of ['R1', 'R2', 'E1', 'E2', 'W1', 'W2']) B[k] = rot(B[k]); const f2 = rot([B.H[0] + B.f[0], B.H[1] + B.f[1], B.H[2] + B.f[2]]); B.f = [f2[0] - B.H[0], f2[1] - B.H[1], f2[2] - B.H[2]]; }
+    // Encogimiento de hombros: los hombros (y con ellos los brazos) suben
+    if (p.sg) for (const k of ['R1', 'R2', 'E1', 'E2', 'W1', 'W2']) B[k] = [B[k][0], B[k][1] - p.sg, B[k][2]];
     B.ra = p.ra;
     return finish(B);
   }
@@ -516,7 +518,7 @@ const FIG = (() => {
     lunge: { base: { a1: [0, 0], b1: 'r', b2: 'r', fw: 8 }, k: [{ h: [99, 32], t: 0, f1: [100, 97], f2: [100, 97], toe2: [109, 98] }, { h: [96, 62], t: 4, f1: [126, 97], f2: [72, 93], toe2: [80, 100] }], d: [1.3, 1.3], parts: dbBoth },
     stepup: { base: { a1: [0, 0], b1: 'r', b2: 'r', fw: 8 }, k: [{ h: [88, 40], t: 10, f1: [124, 69], f2: [88, 97], toe1: [133, 70], toe2: [97, 98] }, { h: [122, 6], t: 0, f1: [124, 69], f2: [114, 62], toe1: [133, 70], toe2: [122, 64] }], d: [1.3, 1.4], h: [.3, .4], parts: [...bench(106, 70, 46), ...dbBoth] },
     sldl: { base: { f1: [100, 97], b1: 'r', a1: [0, 0], fw: 6 }, k: [{ h: [99, 32], t: 0, l2: [-8, -10] }, { h: [94, 38], t: 82, l2: [-82, -80] }], d: [1.7, 1.4], parts: [{ k: 'db', at: 'W2' }] },
-    bridge: { mat: 1, base: { f1: [116, 97], b1: 'u', a1: [92, 92], fw: 9 }, k: [{ h: [88, 92], t: -90, l2: [125, 125] }, { h: [90, 72], t: -118, l2: [105, 105] }], d: [1.1, 1.5], h: [.2, .6], parts: [{ k: 'db', at: 'H', }] },
+    bridge: { mat: 1, base: { f1: [116, 97], b1: 'u', w1: { r: 'H', d: [2, -7] }, e1: 'u', gw: 16, fw: 9 }, k: [{ h: [88, 92], t: -90, l2: [125, 125] }, { h: [90, 72], t: -118, l2: [105, 105] }], d: [1.1, 1.5], h: [.2, .6], parts: [{ k: 'db', at: 'Wm' }] },
     deadbug: { mat: 1, base: { h: [88, 93], t: -90 }, k: [{ l1: [180, 90], l2: [180, 90], a1: [180, 180], a2: [180, 180] }, { l1: [95, 95], l2: [180, 90], a1: [180, 180], a2: [-95, -95] }], d: [1.6, 1.4], h: [.3, .5] },
     ohp: { base: Object.assign({ fl: 70, e1: 'd', gw: 21, fw: 9 }, STAND), k: [{ w1: { r: 'S', d: [6, -3] } }, { w1: { r: 'S', d: [2, -45] } }], d: [1.2, 1.6], parts: dbBoth },
     curl_bb: { base: Object.assign({ gw: 17, fw: 9 }, STAND), k: [{ a1: [4, 6] }, { a1: [6, 150] }], d: [1.1, 1.6], parts: [{ k: 'bar', len: 34, r: 8 }] },
@@ -608,6 +610,11 @@ const FIG = (() => {
     pallof: { base: Object.assign({ fw: 12, gw: 4, e1: 'd' }, STAND), k: [{ w1: { r: 'S', d: [9, 14] } }, { w1: { r: 'S', d: [40, 14] } }], d: [1, 1.2], h: [.4, 1.2], parts: [{ k: 'cable', a: { j: 'Wm' }, b: [98, 14, 66] }, { k: 'disc', c: [98, 14, 66], r: 4, cl: 'm-frame', w: 3 }, ...column(98, -20, 72, 8)] },
     bicycle: { mat: 1, base: { h: [90, 92], t: -68, w1: { r: 'Hd', d: [3, 2] }, e1: 'u', fw: 8, gw: 12 }, k: [{ l1: [176, 96], l2: [104, 104] }, { l1: [104, 104], l2: [176, 96] }], d: [.8, .8], h: [.2, .2] },
     farmer: { base: { a1: [1, 1], gw: 18, fw: 8, b1: 'r' }, k: [{ h: [99, 33], t: 2, f1: [112, 97], f2: [88, 97] }, { h: [99, 32], t: 2, f1: [100, 95], f2: [100, 97] }, { h: [99, 33], t: 2, f1: [88, 97], f2: [112, 97] }, { h: [99, 32], t: 2, f1: [100, 97], f2: [100, 95] }], d: [.45, .45, .45, .45], h: [0, 0, 0, 0], ease: 'linear', parts: dbBoth },
+    /* ---- Trapecio y antebrazo (rutina clásica) ---- */
+    shrug: { base: Object.assign({ a1: [2, 2], gw: 13, fw: 9 }, STAND), k: [{ sg: 0 }, { sg: 7 }], d: [.9, 1.1], h: [.2, .8], parts: dbBoth },
+    shrug_bb: { base: Object.assign({ a1: [6, 6], gw: 16, fw: 9 }, STAND), k: [{ sg: 0 }, { sg: 7 }], d: [.9, 1.1], h: [.2, .8], parts: [{ k: 'bar', len: 34, r: 8 }] },
+    wrist_curl: { base: { h: [80, 63], t: 24, l1: [90, 0], fw: 10, gw: 9, e1: 'd' }, k: [{ w1: { r: 'H', d: [37, 3] } }, { w1: { r: 'H', d: [37, -4] } }], d: [.9, 1.1], h: [.2, .4], parts: [...seat(80), { k: 'db', at: ['W1', 'W2'] }] },
+    curl_rev: { base: Object.assign({ gw: 16, fw: 9 }, STAND), k: [{ a1: [4, 6] }, { a1: [6, 140] }], d: [1.1, 1.6], parts: [{ k: 'bar', len: 34, r: 7 }] },
     /* ---- Ejercicios sin material y de equilibrio, cada uno con su propio movimiento ---- */
     towel_row: { base: { f1: [126, 97], b1: 'r', toe1: [135, 98], w1: [118, 8], e1: 'l', gw: 14, fw: 9 }, k: [{ line: { a: [126, 97], s: [73, 7.5] } }, { line: { a: [126, 97], s: [107.5, -5.3] }, fl: 30 }], d: [1, 1.5], h: [.2, .5], parts: [...DOORK(150, 14), { k: 'band', a: { j: 'W1' }, b: [148, 14, 2], r: 1.6, c: 'm-towel' }, { k: 'band', a: { j: 'W2' }, b: [148, 14, -2], r: 1.6, c: 'm-towel' }] },
     pushup_diamond: { mat: 1, base: { fl: 12, w1: [120, 97], e1: 'l', f1: [26, 91], toe1: [29, 100], gw: 3, fw: 7 }, k: [{ line: { a: [26, 91], s: [120, 51] } }, { line: { a: [26, 91], s: [124, 79] } }], d: [1.5, 1.1] },

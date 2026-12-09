@@ -124,6 +124,18 @@ const EX={
   elev_frontales:{n:"Elevaciones frontales con mancuernas",kind:'db',start:4,anim:'front_raise',m:"Deltoide anterior",
     cues:["De pie, mancuernas delante de los muslos, palmas hacia ti.", "Brazos casi rectos, codos apenas flexionados.", "Sube hasta la altura de los hombros.", "Baja en 2–3 segundos."],
     err:["Balancear el tronco para subir.", "Subir por encima de la cabeza."],yt:"elevaciones frontales mancuernas técnica",alts:["laterales"]},
+  encogimientos:{n:"Encogimientos con mancuernas",kind:'db',start:15,anim:'shrug',m:"Trapecio superior",
+    cues:["De pie, una mancuerna a cada lado, brazos estirados.", "Sube los hombros hacia las orejas, sin girarlos.", "Aguanta 1 segundo arriba.", "Baja despacio hasta estirar el trapecio."],
+    err:["Hacer círculos con los hombros.", "Doblar los codos para ayudarte."],yt:"encogimientos con mancuernas técnica",alts:["encogimientos_barra"]},
+  encogimientos_barra:{n:"Encogimientos con barra",kind:'bb',bar:"oly",start:30,anim:'shrug_bb',m:"Trapecio superior",
+    cues:["Barra delante de los muslos, agarre al ancho de los hombros.", "Sube los hombros hacia las orejas.", "Pausa de 1 segundo arriba.", "Baja controlando."],
+    err:["Rebotar con las piernas.", "Echar la cabeza hacia delante."],yt:"encogimientos con barra técnica",alts:["encogimientos"]},
+  curl_muneca:{n:"Curl de muñeca con mancuernas",kind:'db',start:5,anim:'wrist_curl',m:"Flexores del antebrazo",
+    cues:["Sentado, antebrazos apoyados sobre los muslos y palmas hacia arriba.", "Las muñecas quedan justo por fuera de las rodillas.", "Sube la mancuerna doblando solo la muñeca.", "Baja hasta estirar el antebrazo."],
+    err:["Levantar los antebrazos de los muslos.", "Ir rápido y con rebote."],yt:"curl de muñeca con mancuerna técnica",alts:["curl_inverso"]},
+  curl_inverso:{n:"Curl inverso con barra",kind:'bb',bar:"oly",start:10,anim:'curl_rev',m:"Braquiorradial, antebrazo, bíceps",
+    cues:["De pie, agarre por encima (palmas hacia abajo) al ancho de los hombros.", "Codos pegados al cuerpo.", "Sube la barra sin mover los codos.", "Baja en 2–3 segundos."],
+    err:["Balancear el tronco.", "Doblar las muñecas hacia abajo."],yt:"curl inverso con barra técnica",alts:["martillo"]},
   curl_alterno:{n:"Curl alterno con mancuernas",kind:'db',alterna:true,uni:true,start:7.5,anim:'curl_alt',m:"Bíceps, braquial, antebrazo",
     cues:["De pie, mancuernas a los lados con las palmas hacia delante.", "Codos pegados a los costados.", "Sube una mancuerna y bájala antes de subir la otra.", "Baja en 2–3 segundos."],
     err:["Balancear el tronco.", "Adelantar el codo al subir."],yt:"curl alterno con mancuernas técnica",alts:["martillo", "curl_z"]},
@@ -337,7 +349,7 @@ const NEEDS={
   prensa:['m:prensa'],smith_squat:['m:smith'],ext_cuad:['m:ext'],curl_femoral:['m:curl_fem'],abductor:['m:abductor'],aductor:['m:aductor'],
   gemelos_maq:['m:gemelos'],press_pecho_maq:['m:press_pecho'],pec_deck:['m:pec_deck'],press_hombro_maq:['m:press_hombro'],jalon:['m:jalon'],
   remo_polea:['m:remo|cable'],triceps_polea:['cable'],curl_polea:['cable'],face_pull:['cable'],cruce_poleas:['cable'],cinta:['cinta'],caminar:[],
-  elev_frontales:["db"],curl_alterno:["db"],press_arnold:["db"],remo_menton:["bb"],pajaros_maq:["m:pec_deck"],press_militar_barra:["bb", "rack"],press_hombro_sentado:["db", "incline"],curl_barra:["bb"],curl_concentrado:["db", "bench"],curl_predicador:["m:predicador"],curl_inclinado:["db", "incline"],patada_triceps:["db", "bench"],fondos_banco:["bench"],fondos_paralelas:["paralelas"],press_cerrado:["bb", "rack", "bench"],aperturas_manc:["db", "bench"],aperturas_incl:["db", "incline"],pullover:["db", "bench"],flex_inclinadas:[],flex_rodillas:[],remo_manc_2:["db"],pullover_polea:["cable"],hiperextensiones:["m:hiper"],superman:[],buenos_dias:["bb", "rack"],sentadilla_frontal:["bb", "rack"],sentadilla_sumo:["kb|db"],curl_femoral_tumbado:["m:curl_fem_t"],patada_gluteo:[],crunch:[],crunch_polea:["cable"],giros_rusos:[],elev_piernas_suelo:[],hollow:[],pallof:["cable"],bicicleta_abd:[],paseo_granjero:["db|kb"],thruster:["db"],jalon_estrecho:["m:jalon"],
+  elev_frontales:["db"],encogimientos:["db"],encogimientos_barra:["bb"],curl_muneca:["db"],curl_inverso:["bb"],curl_alterno:["db"],press_arnold:["db"],remo_menton:["bb"],pajaros_maq:["m:pec_deck"],press_militar_barra:["bb", "rack"],press_hombro_sentado:["db", "incline"],curl_barra:["bb"],curl_concentrado:["db", "bench"],curl_predicador:["m:predicador"],curl_inclinado:["db", "incline"],patada_triceps:["db", "bench"],fondos_banco:["bench"],fondos_paralelas:["paralelas"],press_cerrado:["bb", "rack", "bench"],aperturas_manc:["db", "bench"],aperturas_incl:["db", "incline"],pullover:["db", "bench"],flex_inclinadas:[],flex_rodillas:[],remo_manc_2:["db"],pullover_polea:["cable"],hiperextensiones:["m:hiper"],superman:[],buenos_dias:["bb", "rack"],sentadilla_frontal:["bb", "rack"],sentadilla_sumo:["kb|db"],curl_femoral_tumbado:["m:curl_fem_t"],patada_gluteo:[],crunch:[],crunch_polea:["cable"],giros_rusos:[],elev_piernas_suelo:[],hollow:[],pallof:["cable"],bicicleta_abd:[],paseo_granjero:["db|kb"],thruster:["db"],jalon_estrecho:["m:jalon"],
 };
 
 /* ---------- Equipo de casa ---------- */
@@ -392,6 +404,8 @@ const SLOTS={
   adduct:{n:'Aductores',casa:['sentadilla_sumo'],gym:['aductor','sentadilla_libre','sentadilla_sumo']},
   calf:{n:'Gemelos',casa:['gemelos','gemelos_bw'],gym:['gemelos_maq','gemelos','gemelos_bw']},
   lat:{n:'Hombro lateral',casa:['laterales','flex_pica','elev_frontales','press_arnold','remo_menton'],gym:['laterales','press_hombro_maq','elev_frontales','remo_menton']},
+  trap:{n:'Trapecio',casa:['encogimientos','encogimientos_barra','paseo_granjero'],gym:['encogimientos','encogimientos_barra','paseo_granjero']},
+  fore:{n:'Antebrazo',casa:['curl_muneca','curl_inverso','paseo_granjero'],gym:['curl_muneca','curl_inverso','paseo_granjero']},
   rear:{n:'Hombro posterior',casa:['pajaros','yt_suelo'],gym:['pajaros_maq','face_pull','pajaros']},
   bi:{n:'Bíceps',casa:['curl_z','martillo','curl_toalla','curl_alterno','curl_barra','curl_concentrado','curl_inclinado'],gym:['curl_polea','curl_z','martillo','curl_alterno','curl_predicador','curl_barra','curl_inclinado','curl_concentrado']},
   bi2:{n:'Bíceps (variante)',casa:['martillo','curl_z','curl_toalla','curl_alterno','curl_inclinado','curl_concentrado','curl_barra'],gym:['martillo','curl_polea','curl_predicador','curl_alterno','curl_concentrado','curl_inclinado']},
@@ -426,7 +440,11 @@ const TEMPLATES={
   PUSH:{n:'Empuje',sub:'Pecho + hombro + tríceps',ab:'EM',slots:[['hpush','M'],['vpush','M'],['ipush','S'],['fly','S'],['lat','H'],['tri','A'],['tri2','A']]},
   PULL:{n:'Tirón',sub:'Espalda + bíceps',ab:'TI',slots:[['vpull','PB'],['hpull','M'],['hpull2','S'],['rear','H'],['bi','A'],['bi2','A'],['core','C']]},
   LEGS:{n:'Pierna',sub:'Cuádriceps + isquios + glúteo',ab:'PI',slots:[['squat','M'],['hinge','M'],['single','S'],['quad','A'],['ham','A'],['adduct','A'],['calf','H'],['core_ext','C']]},
-  /* Rutina clásica: 2 músculos por día */
+  /* Rutina clásica por grupos musculares (estructura de 5 días: pecho-hombro-tríceps, espalda-bíceps-antebrazo, pierna-trapecio) */
+  KPHT:{n:'Pecho, hombro y tríceps',sub:'Pecho + hombro + tríceps',ab:'PH',slots:[['ipush','M'],['hpush','M'],['fly','S'],['vpush2','S'],['lat','H'],['tri2','A'],['tri','A']]},
+  KEBA:{n:'Espalda, bíceps y antebrazo',sub:'Espalda + bíceps + antebrazo',ab:'EB',slots:[['vpull','PB'],['hpull','M'],['vpull2','S'],['hpull2','S'],['rear','H'],['bi3','A'],['bi2','A'],['fore','H']]},
+  KPTR:{n:'Pierna y trapecio',sub:'Pierna + trapecio',ab:'PT',slots:[['squat','M'],['hinge','M'],['single','S'],['glute','A'],['calf','H'],['trap','A'],['core_ext','C']]},
+  /* Rutina clásica antigua: 2 músculos por día (se conserva para el historial) */
   CPT:{n:'Pecho y tríceps',sub:'Pecho + tríceps',ab:'PT',slots:[['hpush','M'],['ipush','M'],['fly','S'],['pushbw','S'],['tri','A'],['tri2','A'],['core','C']]},
   CEB:{n:'Espalda y bíceps',sub:'Espalda + bíceps',ab:'EB',slots:[['vpull','PB'],['hpull','M'],['hpull2','S'],['vpull2','S'],['rear','H'],['bi','A'],['bi2','A']]},
   CPI:{n:'Pierna',sub:'Cuádriceps + isquios + glúteo',ab:'PN',slots:[['squat','M'],['hinge','M'],['single','S'],['quad','A'],['ham','A'],['glute','S'],['calf','H'],['core_ext','C']]},
