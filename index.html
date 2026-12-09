@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-08e">
+<link rel="manifest" href="manifest.json?v=2026-12-08f">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-08e">
-<link rel="stylesheet" href="pin.css?v=2026-12-08e">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-08e">
+<meta name="statup-build" content="2026-12-08f">
+<link rel="stylesheet" href="pin.css?v=2026-12-08f">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-08f">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -254,6 +254,9 @@ ul.cues{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
 .kdays button small{font-size:11px;color:var(--muted)}
 .kdays button.str{border-color:var(--accent)}.kdays button.z2 small{color:var(--ok)}
 .kdays button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.kdays button[aria-pressed="true"] small{color:inherit}
+.kswap{border:1px dashed var(--accent);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.kswap .kd7{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.kswap .kd7 button{padding:6px 2px;min-height:40px}.kswap .kd7 button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.kwk{font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .kit{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
 .kit-h{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center}
 .kit-h .tthumb{width:56px;height:56px}.kit-h .tn{display:flex;flex-direction:column;min-width:0}
@@ -1161,18 +1164,18 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-08e"></script>
+<script src="config.js?v=2026-12-08f"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-08e"></script>
-<script src="js/catalog.js?v=2026-12-08e"></script>
-<script src="js/figure3d.js?v=2026-12-08e"></script>
-<script src="js/system.js?v=2026-12-08e"></script>
-<script src="js/fx.js?v=2026-12-08e"></script>
-<script src="js/art.js?v=2026-12-08e"></script>
-<script src="js/howto.js?v=2026-12-08e"></script>
-<script src="js/social.js?v=2026-12-08e"></script>
-<script src="js/guild.js?v=2026-12-08e"></script>
-<script src="js/coach.js?v=2026-12-08e"></script>
+<script src="pin.js?v=2026-12-08f"></script>
+<script src="js/catalog.js?v=2026-12-08f"></script>
+<script src="js/figure3d.js?v=2026-12-08f"></script>
+<script src="js/system.js?v=2026-12-08f"></script>
+<script src="js/fx.js?v=2026-12-08f"></script>
+<script src="js/art.js?v=2026-12-08f"></script>
+<script src="js/howto.js?v=2026-12-08f"></script>
+<script src="js/social.js?v=2026-12-08f"></script>
+<script src="js/guild.js?v=2026-12-08f"></script>
+<script src="js/coach.js?v=2026-12-08f"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -1229,7 +1232,7 @@ const SPECIAL={Z2:{n:'Cardio Zona 2',sub:'Cardio suave + movilidad',ab:'Z2',card
 let WHERE_OVR=null,PLANS={};
 const where=()=>WHERE_OVR||(S.program&&S.program.where)||'casa';
 function useWhere(w){const prev=WHERE_OVR;WHERE_OVR=(w&&S.program&&w!==S.program.where)?w:null;if(PLANS[where()])PLAN=PLANS[where()];return prev;}
-function typeOn(d){if(S.profile&&S.profile.start&&d<S.profile.start)return 'REST';const c=calWeekOf(d);if(c>0&&isPausedCal(c))return 'REST';const o=(S.dayOv||{})[d];if(o&&o.t&&PLAN[o.t])return o.t;return weekPattern(c)[planIdx(d)];}
+function typeOn(d){if(S.profile&&S.profile.start&&d<S.profile.start)return 'REST';const c=calWeekOf(d);if(c>0&&isPausedCal(c))return 'REST';const o=(S.dayOv||{})[d];if(o&&o.t&&PLAN[o.t])return o.t;const wp=weekPattern(c);const pm=S.coach&&S.coach.plan&&S.coach.plan.wk&&S.coach.plan.wk[mondayOf(d)];if(Array.isArray(pm)&&pm.length===7&&wp[pm[planIdx(d)]])return wp[pm[planIdx(d)]];return wp[planIdx(d)];}
 function whereOn(d){const o=(S.dayOv||{})[d];return (o&&o.w)||(S.program&&S.program.where)||'casa';}
 function haveTok(tok){
   if(tok.startsWith('m:'))return where()==='gym'&&!S.gym.missing[tok.slice(2)];
@@ -1731,7 +1734,7 @@ function blockTarget(){const B=BLK();return +B.target||plannedPerWeek()*(+B.len|
 function blockDone(){const n=BLK().n;return Object.values(S.sessions).filter(s=>(s.block||1)===n&&s.type!=='EXTRA'&&!(PLAN[s.type]&&PLAN[s.type].rest)).length;}
 let EXTM={k:null,v:null};
 function blockPlan(){const B=BLK();const t=todayStr();
-  const key=[t,Object.keys(S.sessions).length,JSON.stringify(S.weekCfg),JSON.stringify(B),JSON.stringify(S.dayOv),S.profile.start,DOW.join()].join('|');
+  const key=[t,Object.keys(S.sessions).length,JSON.stringify(S.weekCfg),JSON.stringify(B),JSON.stringify(S.dayOv),S.profile.start,DOW.join(),S.coach&&S.coach.v].join('|');
   if(EXTM.k===key)return EXTM.v;
   const len=+B.len||12,target=blockTarget(),done=blockDone(),need=Math.max(0,target-done);
   const w0=Math.max(1,weekOf(t)||1);const days=[];

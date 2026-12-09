@@ -160,7 +160,8 @@ function coachPlanBanner() {
   return `<section class="card stack kban"><div class="row between"><span class="lbl">Plan de tu entrenador</span><span class="chip acc">${esc(c.name)}</span></div>
     <p style="margin:0">${esc(c.name)} armó este plan para ti. Después de cada sesión la app ajusta sola el peso, las repeticiones, las series y los descansos según cómo te fue; tu entrenador lo revisa cada 3 semanas.</p>
     ${P.note ? `<p class="small" style="margin:0;white-space:pre-line"><b>Nota:</b> ${esc(P.note)}</p>` : ''}
-    <div class="kweek">${K_DAYS.map((d, i) => { const x = (P.days || [])[i] || { t: 'rest' }; const str = x.t === 'str' && (x.items || []).length; return `<span class="${str ? 'on' : x.t === 'z2' ? 'z2' : ''}"><b>${d.slice(0, 3)}</b>${str ? esc(x.n || 'Fuerza') : x.t === 'z2' ? 'Cardio' : 'Descanso'}</span>`; }).join('')}</div>
+    ${(() => { const pm = kPerm(P, kMon(0)); return kIsId(pm) ? '' : `<p class="small" style="margin:0"><b>Esta semana</b> ${esc(c.name)} cambió el orden de algunos días.</p>`; })()}
+    <div class="kweek">${K_DAYS.map((d, i) => { const x = (P.days || [])[kPerm(P, kMon(0))[i]] || { t: 'rest' }; const str = x.t === 'str' && (x.items || []).length; return `<span class="${str ? 'on' : x.t === 'z2' ? 'z2' : ''}"><b>${d.slice(0, 3)}</b>${str ? esc(x.n || 'Fuerza') : x.t === 'z2' ? 'Cardio' : 'Descanso'}</span>`; }).join('')}</div>
     <button class="btn sm" data-act="k-leave">Dejar el plan del entrenador</button></section>`;
 }
 
@@ -169,6 +170,15 @@ const K_GROUPS = [['todos', 'Todos'], ['pecho', 'Pecho'], ['espalda', 'Espalda']
 const K_KIND = { bb: 'Barra', db: 'Mancuernas', kb: 'Pesa rusa', maq: 'Máquina', bw: 'Peso corporal', time: 'Tiempo' };
 const kLoaded = e => ['bb', 'db', 'kb', 'maq'].includes(e.kind) || (e.kind === 'bw' && e.lastre);
 function kGroup(e) { const g = muscleGroup(e); return K_GROUPS.some(([k]) => k === g) ? g : 'otro'; }
+/* Cambios temporales de días: plan.wk[lunes] = [7 índices]; la posición i muestra el entreno del día original wk[i] */
+const kMon = off => addDays(mondayOf(todayStr()), 7 * (off || 0));
+const kPerm = (P, mon) => { const p = P.wk && P.wk[mon]; return Array.isArray(p) && p.length === 7 ? p.slice() : [0, 1, 2, 3, 4, 5, 6]; };
+const kIsId = p => p.every((v, i) => v === i);
+function kSwapLines(P) {
+  const out = []; for (const [mon, p] of Object.entries(P.wk || {})) { if (mon < kMon(0) || !Array.isArray(p)) continue; const seen = new Set();
+    p.forEach((v, i) => { if (v !== i && !seen.has(i)) { seen.add(i); seen.add(v); out.push({ mon, txt: p[v] === i ? `${K_DAYS[i]} ↔ ${K_DAYS[v]}` : `${K_DAYS[i]}: entreno del ${K_DAYS[v].toLowerCase()}` }); } }); }
+  return out;
+}
 function kEmpty() { return { v: 0, by: '', note: '', days: K_DAYS.map(() => ({ t: 'rest', n: '', items: [] })) }; }
 function kOpen(id) {
   const c = COACH.clientOf(id);
@@ -212,7 +222,14 @@ function coachPlanModal() {
   } else if (D.t === 'z2') body = `<p class="small muted" style="margin:0">Caminata, bici o elíptica a ritmo cómodo (puede hablar mientras lo hace). La app calcula sus pulsaciones de Zona 2 y la duración.</p>`;
   else body = `<p class="small muted" style="margin:0">Día libre. La app le sugiere un paseo opcional.</p>`;
   const nStr = K.plan.days.filter(x => x.t === 'str' && (x.items || []).length).length;
-  return head + days + `<section class="card stack"><div class="row between"><b>${K_DAYS[K.day]}</b></div>${kind}${body}</section>
+  const sw = K.sw ? `<div class="kswap"><b>Intercambiar el ${K_DAYS[K.day].toLowerCase()} con…</b>
+      <div class="kd7">${K_DAYS.map((d, i) => i === K.day ? '' : `<button class="btn sm" data-act="k-sw-to" data-v="${i}" aria-pressed="${K.swTo === i}">${d.slice(0, 3)}</button>`).join('')}</div>
+      <div class="seg" role="group" aria-label="Cuándo">${[['w0', 'Esta semana'], ['w1', 'La próxima'], ['all', 'Siempre']].map(([k, l]) => `<button data-act="k-sw-when" data-v="${k}" aria-pressed="${K.swWhen === k}">${l}</button>`).join('')}</div>
+      <small class="muted">${K.swWhen === 'all' ? 'Cambia el plan de forma permanente.' : `Solo la semana del ${fmtDate(kMon(K.swWhen === 'w1' ? 1 : 0))}; después vuelve al orden normal.`}</small>
+      <div class="row"><button class="btn primary" data-act="k-sw-do" ${K.swTo == null ? 'disabled' : ''}>Intercambiar</button><button class="btn" data-act="k-sw">Cancelar</button></div></div>` : '';
+  const wl = kSwapLines(K.plan);
+  const wks = wl.length ? `<div class="stack" style="gap:6px"><span class="lbl">Cambios temporales</span>${wl.map(x => `<div class="kwk"><span>Semana del ${fmtDate(x.mon)} · ${esc(x.txt)}</span><button class="btn sm" data-act="k-wk-del" data-v="${x.mon}">Quitar</button></div>`).join('')}</div>` : '';
+  return head + days + wks + `<section class="card stack"><div class="row between"><b>${K_DAYS[K.day]}</b><button class="btn sm" data-act="k-sw" aria-pressed="${!!K.sw}">⇄ Mover a otro día</button></div>${sw}${kind}${body}</section>
     <label class="field"><span>Nota para ${esc(name)} (opcional)</span><textarea rows="2" data-kp="note" maxlength="400" placeholder="Objetivo, cuidados, cómo calentar…">${esc(K.plan.note || '')}</textarea></label>
     <p class="small muted" style="margin:0">Tú pones el punto de partida. Tras cada sesión la app sube o baja peso y repeticiones según lo que haga y aprende sus series y descansos. Cada 3 semanas te aviso para revisar y ajustar.</p>
     <button class="btn primary block" data-act="k-save" ${nStr ? '' : 'disabled'}>${K.isNew ? `Guardar plan · ${esc(name)} pasa a ser tu cliente` : 'Guardar cambios'}</button>
@@ -269,7 +286,18 @@ function coachAct(a, b) {
     case 'k-edit': kOpen(b.dataset.id); break;
     case 'k-review': kOpenReview(b.dataset.id); break;
     case 'k-close': if (K && K.dirty && !confirm('¿Salir sin guardar los cambios del plan?')) break; UI.kp = null; UI.modal = null; renderModal(); break;
-    case 'k-day': K.day = +b.dataset.v; renderModal(); break;
+    case 'k-day': K.day = +b.dataset.v; K.sw = false; renderModal(); break;
+    case 'k-sw': K.sw = !K.sw; K.swTo = null; K.swWhen = K.swWhen || 'w0'; renderModal(); break;
+    case 'k-sw-to': K.swTo = +b.dataset.v; renderModal(); break;
+    case 'k-sw-when': K.swWhen = b.dataset.v; renderModal(); break;
+    case 'k-sw-do': { const i = K.day, j = K.swTo; if (j == null || i === j) break; const P = K.plan;
+      if (K.swWhen === 'all') { [P.days[i], P.days[j]] = [P.days[j], P.days[i]];
+        toast(`${K_DAYS[i]} y ${K_DAYS[j].toLowerCase()} intercambiados para siempre. Guarda los cambios.`); K.day = j; }
+      else { const mon = kMon(K.swWhen === 'w1' ? 1 : 0); const pm = kPerm(P, mon); [pm[i], pm[j]] = [pm[j], pm[i]]; P.wk = P.wk || {};
+        if (kIsId(pm)) delete P.wk[mon]; else P.wk[mon] = pm;
+        toast(`Semana del ${fmtDate(mon)}: ${K_DAYS[i].toLowerCase()} ↔ ${K_DAYS[j].toLowerCase()}. Guarda los cambios.`); }
+      K.sw = false; K.swTo = null; K.dirty = true; renderModal(); break; }
+    case 'k-wk-del': { const P = K.plan; if (P.wk) delete P.wk[b.dataset.v]; K.dirty = true; renderModal(); break; }
     case 'k-type': { const D = K.plan.days[K.day]; D.t = b.dataset.v; K.dirty = true; renderModal(); if (D.t === 'str' && !(D.items || []).length) { K.pick = true; renderModal(); } break; }
     case 'k-pick': K.pick = true; K.q = ''; renderModal(); { const sh = document.querySelector('.modal .sheet'); if (sh) sh.scrollTop = 0; } break;
     case 'k-pickoff': K.pick = false; renderModal(); break;
@@ -282,7 +310,7 @@ function coachAct(a, b) {
     case 'k-del': { const D = K.plan.days[K.day]; D.items.splice(+b.dataset.j, 1); K.dirty = true; renderModal(); break; }
     case 'k-mv': { const D = K.plan.days[K.day]; const j = +b.dataset.j, k = j + +b.dataset.v; if (k < 0 || k >= D.items.length) break; [D.items[j], D.items[k]] = [D.items[k], D.items[j]]; K.dirty = true; renderModal(); break; }
     case 'k-save': {
-      const P = K.plan; P.v = Date.now(); P.by = (S.sys && S.sys.name) || (typeof myCardData === 'function' ? myCardData().name : '') || 'Tu entrenador';
+      const P = K.plan; P.v = Date.now(); if (P.wk) { for (const m of Object.keys(P.wk)) if (m < kMon(0) || !Array.isArray(P.wk[m]) || kIsId(P.wk[m])) delete P.wk[m]; if (!Object.keys(P.wk).length) delete P.wk; } P.by = (S.sys && S.sys.name) || (typeof myCardData === 'function' ? myCardData().name : '') || 'Tu entrenador';
       P.days.forEach(d => { if (d.t !== 'str') d.items = []; (d.items || []).forEach(x => { x.sets = Math.max(1, Math.min(10, Math.round(+x.sets || 3))); x.min = Math.max(1, Math.round(+x.min || 8)); x.max = Math.max(x.min, Math.round(+x.max || x.min)); x.rest = Math.max(15, Math.min(300, Math.round(+x.rest || 90))); if (x.kg != null && x.kg !== '') x.kg = Math.max(0, +x.kg); }); });
       b.disabled = true; const nm = kName(K.cid) || 'tu cliente'; const isNew = K.isNew;
       COACH.savePlan(K.cid, P, isNew).then(() => COACH.load()).then(() => { if (!COACH.clientOf(K.cid)) throw new Error('row-level'); UI.kp = null; UI.modal = null; renderModal(); render();
