@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#05070F">
 <script>try{if(localStorage.getItem("statup.style")!=="1"){document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-08f">
+<link rel="manifest" href="manifest.json?v=2026-12-08h">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-08f">
-<link rel="stylesheet" href="pin.css?v=2026-12-08f">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-08f">
+<meta name="statup-build" content="2026-12-08h">
+<link rel="stylesheet" href="pin.css?v=2026-12-08h">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-08h">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1164,18 +1164,18 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-08f"></script>
+<script src="config.js?v=2026-12-08h"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-08f"></script>
-<script src="js/catalog.js?v=2026-12-08f"></script>
-<script src="js/figure3d.js?v=2026-12-08f"></script>
-<script src="js/system.js?v=2026-12-08f"></script>
-<script src="js/fx.js?v=2026-12-08f"></script>
-<script src="js/art.js?v=2026-12-08f"></script>
-<script src="js/howto.js?v=2026-12-08f"></script>
-<script src="js/social.js?v=2026-12-08f"></script>
-<script src="js/guild.js?v=2026-12-08f"></script>
-<script src="js/coach.js?v=2026-12-08f"></script>
+<script src="pin.js?v=2026-12-08h"></script>
+<script src="js/catalog.js?v=2026-12-08h"></script>
+<script src="js/figure3d.js?v=2026-12-08h"></script>
+<script src="js/system.js?v=2026-12-08h"></script>
+<script src="js/fx.js?v=2026-12-08h"></script>
+<script src="js/art.js?v=2026-12-08h"></script>
+<script src="js/howto.js?v=2026-12-08h"></script>
+<script src="js/social.js?v=2026-12-08h"></script>
+<script src="js/guild.js?v=2026-12-08h"></script>
+<script src="js/coach.js?v=2026-12-08h"></script>
 <script>
 "use strict";
 /* =========================================================
@@ -2036,8 +2036,11 @@ function presRow(type,it,w){const p=prescribe(it,w);const e=EX[it.exId];return `
 function s2Top(t,w,W){const m=me();const tot=BL()*7,dn=Math.min(tot,Math.max(1,(w-1)*7+dowIdx(t)+1));
   return `<div class="s2chips"><span class="s2c fire" title="Racha">${FX.icon('flame')}${m.streak.cur}</span><span class="s2c rank" title="Rango y nivel">${m.rank.r} · NV ${m.level}</span><span class="s2c gold" title="Oro">${FX.icon('coin')}${goldOf(m).toLocaleString('es')}</span><a class="s2sq" href="#estado" aria-label="Ver tu estado">${FX.icon('star')}</a></div>
   <div class="s2-day"><h1>DÍA ${dn}<small>/${tot}</small></h1><p>Bloque ${BLK().n} · Semana ${w} de ${BL()} · <b>${esc(phaseLabel(W))}</b></p><div class="prog"><i style="width:${Math.round(dn/tot*100)}%"></i></div></div>`;}
+/* Portada propia de cada misión, en versión chico o chica según tu personaje */
+const Q_ART=new Set(['train','full','push','rest','extra','steps']);
+const qArtUrl=id=>`art/q_${id}_${AVATARS[curAvatar()].sex==='m'?'w':'m'}.webp?v=${ART_V}`;
 function qcard(o){const tag=o.act?'button':'div';
-  return `<${tag} class="q${o.done?' done':''}${o.main?' main':''}"${o.id?` id="${o.id}"`:''} ${o.act||''}>${o.art?`<span class="qbg" style="background-image:url(art/${o.art}_a.webp?v=${ART_V})"></span>`:`<span class="qbg qico">${FX.icon(o.icon||'bolt')}</span>`}<span class="qst">${o.chip}</span><span class="qtx"><b class="qh">${esc(o.title)}</b><small>${esc(o.sub||'')}</small>${o.prog!=null&&!o.done?`<span class="qbar"><i style="width:${Math.round(o.prog*100)}%"></i></span>`:''}</span><span class="qchk" aria-label="${o.done?'Hecha':'Pendiente'}">${o.done?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</span></${tag}>`;}
+  return `<${tag} class="q${o.done?' done':''}${o.main?' main':''}"${o.id?` id="${o.id}"`:''} ${o.act||''}>${o.qart||o.art?`<span class="qbg" style="background-image:url(${o.qart?qArtUrl(o.qart):`art/${o.art}_a.webp?v=${ART_V}`})"></span>`:`<span class="qbg qico">${FX.icon(o.icon||'bolt')}</span>`}<span class="qst">${o.chip}</span><span class="qtx"><b class="qh">${esc(o.title)}</b><small>${esc(o.sub||'')}</small>${o.prog!=null&&!o.done?`<span class="qbar"><i style="width:${Math.round(o.prog*100)}%"></i></span>`:''}</span><span class="qchk" aria-label="${o.done?'Hecha':'Pendiente'}">${o.done?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</span></${tag}>`;}
 function qwinHTML(t,m){const c=(S.sys&&S.sys.claims&&S.sys.claims[t])||{};const xp=Object.values(c).reduce((a,x)=>a+(+x||0),0);
   return `<div class="qwin" role="status"><span class="qw-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
   <span class="qw-tx"><b>¡Misiones de hoy completadas!</b><small>Buen trabajo, cazador${xp?` · +${xp} XP hoy`:''}</small></span></div>`;}
@@ -2052,11 +2055,11 @@ function s2Quests(t,type,P,already,W){
   else if(P.cond){const c=condPlan(W);sub=`${c.n} · ${c.desc}`;act=`data-act="start" data-type="${type}"`;}
   else if(P.cardio){const z=z2Plan(W);sub=`${z.min} min en Zona 2 · ${hrZone().txt}`;act=`data-act="start" data-type="${type}"`;}
   const mainDone=!!already;const tr=dm.list.find(x=>x.id==='train');
-  const Q=P.rest?[]:[{done:mainDone,h:qcard({main:true,art:arts[0],chip:tr?(tr.claimed?`✓ +${tr.xp} XP`:`+${tr.xp} XP`):`${FX.icon('flame')} ${m.streak.cur}`,title:tr?'Misión principal':P.n,sub:(tr?`Completa ${P.n} · `:'')+(P.sub?P.sub+' · ':'')+sub,act,done:mainDone})}];
+  const Q=P.rest?[]:[{done:mainDone,h:qcard({main:true,qart:'train',art:arts[0],chip:tr?(tr.claimed?`✓ +${tr.xp} XP`:`+${tr.xp} XP`):`${FX.icon('flame')} ${m.streak.cur}`,title:tr?'Misión principal':P.n,sub:(tr?`Completa ${P.n} · `:'')+(P.sub?P.sub+' · ':'')+sub,act,done:mainDone})}];
   const exToday=Object.values(S.sessions).find(x=>x.date===t&&x.type==='EXTRA');
   const opt=exToday?`<button class="q opt done" data-act="open-sess" data-id="${exToday.id}"><span class="qbg qico">${FX.icon('bolt')}</span><span class="qst">✓ Extra hecho</span><span class="qtx"><b class="qh">Entreno extra suave</b><small>Toca para ver el resultado.</small></span><span class="qchk" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span></button>`
     :`<button class="q opt" data-act="extra-open"><span class="qbg qico">${FX.icon('bolt')}</span><span class="qst">Opcional · +30 XP</span><span class="qtx"><b class="qh">Entreno extra suave</b><small>${P.rest?'Solo si te apetece.':'Solo si te apetece, mejor después de tu sesión.'} No cuenta como pendiente: si lo haces, sumas XP y agilidad.</small></span><span class="qchk qplus" aria-hidden="true">+</span></button>`;
-  dm.list.filter(x=>P.rest||x.id!=='train').forEach((x,i)=>Q.push({done:x.done,h:qcard({id:'m-'+x.id,art:arts.length?arts[(i+1)%arts.length]:null,icon:x.icon,chip:x.claimed?`✓ +${x.xp} XP`:`+${x.xp} XP`,title:x.n,sub:x.d,prog:x.prog,done:x.done})}));
+  dm.list.filter(x=>P.rest||x.id!=='train').forEach((x,i)=>Q.push({done:x.done,h:qcard({id:'m-'+x.id,qart:Q_ART.has(x.id)?x.id:null,art:arts.length?arts[(i+1)%arts.length]:null,icon:x.icon,chip:x.claimed?`✓ +${x.xp} XP`:`+${x.xp} XP`,title:x.n,sub:x.d,prog:x.prog,done:x.done})}));
   const tab=UI.qtab||'pend';const pend=Q.filter(q=>!q.done),dn=Q.filter(q=>q.done);const show=tab==='pend'?pend:tab==='done'?dn:tab==='extra'?[{h:opt}]:Q;
   return `<section class="s2q" id="missions"><div class="qtabs" role="group" aria-label="Filtrar misiones">${[['pend','Pendientes',pend.length],['done','Hechas',dn.length],['extra','Extras',1],['all','Todas',Q.length]].map(([k,n,c])=>`<button class="qtab" data-act="qtab" data-v="${k}" aria-pressed="${tab===k}">${n} <sup>${c}</sup></button>`).join('')}</div>
   <div class="qlist">${show.length?show.map(q=>q.h).join(''):`${tab==='pend'&&!P.rest?qwinHTML(t,m):`<div class="qempty">${tab==='pend'?'Hoy toca descansar. Nada pendiente. Si quieres moverte, mira Extras.':'Aún nada por aquí.'}</div>`}`}</div>
@@ -2977,6 +2980,7 @@ function sessionDetail0(s,fresh){
 /* ---------- Modal ---------- */
 function renderModal(){
   let m=$('#modal');const M=UI.modal;
+  try{if(typeof kFigSync==='function')kFigSync(M);}catch(e){}
   if(!M){if(m)m.remove();return;}
   if(!m){m=document.createElement('div');m.id='modal';m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m);}
   let c='';

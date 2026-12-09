@@ -165,6 +165,17 @@ function coachPlanBanner() {
     <button class="btn sm" data-act="k-leave">Dejar el plan del entrenador</button></section>`;
 }
 
+/* Las figuras del editor y de sus fichas usan el cuerpo del cliente (mujer u hombre), no el del entrenador */
+function kFigSync(M) {
+  const inK = M && UI.kp && (M.kind === 'kplan' || (M.kind === 'ex' && M.back && M.back.kind === 'kplan'));
+  const f = inK && SOCIAL.cache && SOCIAL.cache.friends.find(x => x.user_id === UI.kp.cid);
+  const a = f && AVATARS[((f.profile || {}).card || {}).avatar];
+  if (!a) { applyAvatarStyle(); return; }
+  if (FIG.ST.female !== (a.sex === 'm') || FIG.ST.hair !== a.style || FIG.ST.beard !== !!a.beard) {
+    FIG.setStyle({ female: a.sex === 'm', hair: a.style, beard: !!a.beard });
+    document.querySelectorAll('svg[data-anim]').forEach(el => { delete el.dataset.m; });
+  }
+}
 /* ---------- Editor del plan ---------- */
 const K_GROUPS = [['todos', 'Todos'], ['pecho', 'Pecho'], ['espalda', 'Espalda'], ['pierna', 'Pierna'], ['hombro', 'Hombro'], ['biceps', 'Bíceps'], ['triceps', 'Tríceps'], ['otro', 'Core y otros']];
 const K_KIND = { bb: 'Barra', db: 'Mancuernas', kb: 'Pesa rusa', maq: 'Máquina', bw: 'Peso corporal', time: 'Tiempo' };
@@ -179,6 +190,9 @@ function kSwapLines(P) {
     p.forEach((v, i) => { if (v !== i && !seen.has(i)) { seen.add(i); seen.add(v); out.push({ mon, txt: p[v] === i ? `${K_DAYS[i]} ↔ ${K_DAYS[v]}` : `${K_DAYS[i]}: entreno del ${K_DAYS[v].toLowerCase()}` }); } }); }
   return out;
 }
+/* Vista del editor: plan normal o una semana concreta con sus cambios aplicados */
+const kView = K => K.view === 'w0' || K.view === 'w1' ? kPerm(K.plan, kMon(K.view === 'w1' ? 1 : 0)) : [0, 1, 2, 3, 4, 5, 6];
+const kD = K => K.plan.days[kView(K)[K.day]];
 function kEmpty() { return { v: 0, by: '', note: '', days: K_DAYS.map(() => ({ t: 'rest', n: '', items: [] })) }; }
 function kOpen(id) {
   const c = COACH.clientOf(id);
@@ -200,18 +214,19 @@ function kItemHTML(x, j, n) {
 function kPickGrid() {
   const K = UI.kp; const q = (K.q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const ids = Object.keys(EX).filter(id => { const e = EX[id]; if (e.kind === 'cardio') return false; if (K.g !== 'todos' && kGroup(e) !== K.g) return false; if (!q) return true; return (e.n + ' ' + (e.m || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q); });
-  const inDay = new Set((K.plan.days[K.day].items || []).map(x => x.ex));
+  const inDay = new Set((kD(K).items || []).map(x => x.ex));
   return ids.length ? ids.map(id => { const e = EX[id]; return `<button class="excard" data-act="k-add" data-id="${id}" aria-pressed="${inDay.has(id)}"><span class="v">${animLite(e.anim)}</span><b>${esc(e.n)}</b><small>${esc(K_KIND[e.kind] || '')}${inDay.has(id) ? ' · <b class="kin">✓ Elegido · toca para quitar</b>' : ''}</small></button>`; }).join('') : '<p class="muted">No hay ejercicios con ese nombre.</p>';
 }
 function coachPlanModal() {
   const K = UI.kp; if (!K) return '';
-  const name = kName(K.cid) || 'tu cliente'; const D = K.plan.days[K.day];
+  const name = kName(K.cid) || 'tu cliente'; const D = kD(K);
   const head = `<div class="row between"><div><span class="lbl">${K.isNew ? 'Nuevo plan' : 'Plan'} de ${esc(name)}</span><h2>${K.pick ? 'Añadir ejercicio' : 'Plan semanal'}</h2></div><button class="btn sm" data-act="${K.pick ? 'k-pickoff' : 'k-close'}">${K.pick ? 'Volver' : 'Cerrar'}</button></div>`;
   if (K.pick) return head + `<p class="small muted" style="margin:0">Para el ${K_DAYS[K.day].toLowerCase()}${D.n ? ' · ' + esc(D.n) : ''}. Toca para añadir; puedes añadir varios.</p>
     <input type="search" id="kq" placeholder="Buscar ejercicio o músculo" value="${esc(K.q)}" aria-label="Buscar ejercicio">
     <div class="kchips">${K_GROUPS.map(([k, l]) => `<button class="btn sm" data-act="k-g" data-v="${k}" aria-pressed="${K.g === k}">${l}</button>`).join('')}</div>
     <div class="exgrid" id="kgrid">${kPickGrid()}</div><button class="btn primary block" data-act="k-pickoff">Listo (${(D.items || []).length} ejercicios)</button>`;
-  const days = `<div class="kdays">${K_DAYS.map((d, i) => { const x = K.plan.days[i]; const n = (x.items || []).length; return `<button data-act="k-day" data-v="${i}" aria-pressed="${K.day === i}" class="${x.t === 'str' && n ? 'str' : x.t === 'z2' ? 'z2' : ''}"><b>${d.slice(0, 3)}</b><small>${x.t === 'str' ? n + ' ej.' : x.t === 'z2' ? 'Cardio' : '—'}</small></button>`; }).join('')}</div>`;
+  const pv = kView(K); const vsel = `<div class="seg" role="group" aria-label="Qué semana ver">${[['base', 'Plan normal'], ['w0', 'Esta semana'], ['w1', 'La próxima']].map(([k, l]) => `<button data-act="k-view" data-v="${k}" aria-pressed="${(K.view || 'base') === k}">${l}</button>`).join('')}</div>${K.view === 'w0' || K.view === 'w1' ? `<small class="muted">Semana del ${fmtDate(kMon(K.view === 'w1' ? 1 : 0))}, con sus cambios. Si editas ejercicios aquí, cambian en todas las semanas.</small>` : ''}`;
+  const days = vsel + `<div class="kdays">${K_DAYS.map((d, i) => { const x = K.plan.days[pv[i]]; const n = (x.items || []).length; return `<button data-act="k-day" data-v="${i}" aria-pressed="${K.day === i}" class="${x.t === 'str' && n ? 'str' : x.t === 'z2' ? 'z2' : ''}"><b>${d.slice(0, 3)}</b><small>${x.t === 'str' ? n + ' ej.' : x.t === 'z2' ? 'Cardio' : '—'}</small></button>`; }).join('')}</div>`;
   const kind = `<div class="seg" role="group" aria-label="Tipo de día">${[['rest', 'Descanso'], ['str', 'Fuerza'], ['z2', 'Cardio suave']].map(([k, l]) => `<button data-act="k-type" data-v="${k}" aria-pressed="${D.t === k}">${l}</button>`).join('')}</div>`;
   let body = '';
   if (D.t === 'str') {
@@ -289,26 +304,27 @@ function coachAct(a, b) {
     case 'k-day': K.day = +b.dataset.v; K.sw = false; renderModal(); break;
     case 'k-sw': K.sw = !K.sw; K.swTo = null; K.swWhen = K.swWhen || 'w0'; renderModal(); break;
     case 'k-sw-to': K.swTo = +b.dataset.v; renderModal(); break;
+    case 'k-view': K.view = b.dataset.v; K.sw = false; renderModal(); break;
     case 'k-sw-when': K.swWhen = b.dataset.v; renderModal(); break;
-    case 'k-sw-do': { const i = K.day, j = K.swTo; if (j == null || i === j) break; const P = K.plan;
-      if (K.swWhen === 'all') { [P.days[i], P.days[j]] = [P.days[j], P.days[i]];
-        toast(`${K_DAYS[i]} y ${K_DAYS[j].toLowerCase()} intercambiados para siempre. Guarda los cambios.`); K.day = j; }
+    case 'k-sw-do': { const i = K.day, j = K.swTo; if (j == null || i === j) break; const P = K.plan; const pv = kView(K);
+      if (K.swWhen === 'all') { [P.days[pv[i]], P.days[pv[j]]] = [P.days[pv[j]], P.days[pv[i]]];
+        toast(`${K_DAYS[i]} y ${K_DAYS[j].toLowerCase()} intercambiados para siempre. Guarda los cambios.`); }
       else { const mon = kMon(K.swWhen === 'w1' ? 1 : 0); const pm = kPerm(P, mon); [pm[i], pm[j]] = [pm[j], pm[i]]; P.wk = P.wk || {};
-        if (kIsId(pm)) delete P.wk[mon]; else P.wk[mon] = pm;
+        if (kIsId(pm)) delete P.wk[mon]; else P.wk[mon] = pm; K.view = K.swWhen;
         toast(`Semana del ${fmtDate(mon)}: ${K_DAYS[i].toLowerCase()} ↔ ${K_DAYS[j].toLowerCase()}. Guarda los cambios.`); }
       K.sw = false; K.swTo = null; K.dirty = true; renderModal(); break; }
     case 'k-wk-del': { const P = K.plan; if (P.wk) delete P.wk[b.dataset.v]; K.dirty = true; renderModal(); break; }
-    case 'k-type': { const D = K.plan.days[K.day]; D.t = b.dataset.v; K.dirty = true; renderModal(); if (D.t === 'str' && !(D.items || []).length) { K.pick = true; renderModal(); } break; }
+    case 'k-type': { const D = kD(K); D.t = b.dataset.v; K.dirty = true; renderModal(); if (D.t === 'str' && !(D.items || []).length) { K.pick = true; renderModal(); } break; }
     case 'k-pick': K.pick = true; K.q = ''; renderModal(); { const sh = document.querySelector('.modal .sheet'); if (sh) sh.scrollTop = 0; } break;
     case 'k-pickoff': K.pick = false; renderModal(); break;
     case 'k-g': K.g = b.dataset.v; renderModal(); break;
-    case 'k-add': { const id = b.dataset.id, e = EX[id]; const D = K.plan.days[K.day]; D.items = D.items || [];
+    case 'k-add': { const id = b.dataset.id, e = EX[id]; const D = kD(K); D.items = D.items || [];
       const t = e.kind === 'time'; const at = D.items.findIndex(x => x.ex === id);
       if (at >= 0) { D.items.splice(at, 1); K.dirty = true; toast(`${e.n} quitado`); kMark(b, false); const ok0 = document.querySelector('[data-act="k-pickoff"].primary'); if (ok0) ok0.textContent = `Listo (${D.items.length} ejercicios)`; break; }
       D.items.push({ ex: id, sets: 3, min: t ? 20 : 8, max: t ? 40 : 12, kg: kLoaded(e) ? (e.kind === 'bw' ? 0 : e.start || 0) : null, rest: t ? 45 : (e.kind === 'bb' ? 120 : 90), note: '' });
       K.dirty = true; toast(`${e.n} añadido`); kMark(b, true); const okb = document.querySelector('[data-act="k-pickoff"].primary'); if (okb) okb.textContent = `Listo (${D.items.length} ejercicios)`; break; }
-    case 'k-del': { const D = K.plan.days[K.day]; D.items.splice(+b.dataset.j, 1); K.dirty = true; renderModal(); break; }
-    case 'k-mv': { const D = K.plan.days[K.day]; const j = +b.dataset.j, k = j + +b.dataset.v; if (k < 0 || k >= D.items.length) break; [D.items[j], D.items[k]] = [D.items[k], D.items[j]]; K.dirty = true; renderModal(); break; }
+    case 'k-del': { const D = kD(K); D.items.splice(+b.dataset.j, 1); K.dirty = true; renderModal(); break; }
+    case 'k-mv': { const D = kD(K); const j = +b.dataset.j, k = j + +b.dataset.v; if (k < 0 || k >= D.items.length) break; [D.items[j], D.items[k]] = [D.items[k], D.items[j]]; K.dirty = true; renderModal(); break; }
     case 'k-save': {
       const P = K.plan; P.v = Date.now(); if (P.wk) { for (const m of Object.keys(P.wk)) if (m < kMon(0) || !Array.isArray(P.wk[m]) || kIsId(P.wk[m])) delete P.wk[m]; if (!Object.keys(P.wk).length) delete P.wk; } P.by = (S.sys && S.sys.name) || (typeof myCardData === 'function' ? myCardData().name : '') || 'Tu entrenador';
       P.days.forEach(d => { if (d.t !== 'str') d.items = []; (d.items || []).forEach(x => { x.sets = Math.max(1, Math.min(10, Math.round(+x.sets || 3))); x.min = Math.max(1, Math.round(+x.min || 8)); x.max = Math.max(x.min, Math.round(+x.max || x.min)); x.rest = Math.max(15, Math.min(300, Math.round(+x.rest || 90))); if (x.kg != null && x.kg !== '') x.kg = Math.max(0, +x.kg); }); });
@@ -330,7 +346,7 @@ document.addEventListener('input', e => {
   const el = e.target; const K = UI.kp; if (!K) return;
   if (el.id === 'kq') { K.q = el.value; const g = $('#kgrid'); if (g) { g.innerHTML = kPickGrid(); mountAnims(g); } return; }
   const k = el.dataset && el.dataset.kp; if (!k) return; K.dirty = true;
-  const D = K.plan.days[K.day];
+  const D = kD(K);
   if (k === 'n') { D.n = el.value; return; }
   if (k === 'note') { K.plan.note = el.value; return; }
   const [j, f] = k.split(':'); const x = D.items[+j]; if (!x) return;
@@ -338,6 +354,6 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target; const K = UI.kp; if (!K || el.id !== 'kcopy' || el.value === '') return;
-  const src = K.plan.days[+el.value]; const D = K.plan.days[K.day];
+  const src = K.plan.days[+el.value]; const D = kD(K);
   D.items = clone(src.items || []); if (!D.n) D.n = src.n || ''; D.t = 'str'; K.dirty = true; renderModal();
 });
