@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#0A0908">
 <script>try{{document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-09y">
+<link rel="manifest" href="manifest.json?v=2026-12-09z">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-09y">
-<link rel="stylesheet" href="pin.css?v=2026-12-09y">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-09y">
+<meta name="statup-build" content="2026-12-09z">
+<link rel="stylesheet" href="pin.css?v=2026-12-09z">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-09z">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -622,6 +622,10 @@ svg .water{fill:#3EC6FF;opacity:.85} svg .glass-o{fill:none;stroke:#BFE8FF;strok
 
 
 /* Tu evolución */
+.evo0{color:var(--gold,#E8B23A);font-weight:600}.evo1{color:var(--ok);font-weight:800}.evoar{color:var(--muted);margin:0 5px}
+.evols .evop,.evold .evop{justify-self:end;padding:4px 10px;border-radius:999px;font-size:14px;line-height:1.2;white-space:nowrap}
+.evop.up{color:var(--ok);background:var(--ok-soft,rgba(155,211,106,.14))}.evop.dn{color:var(--bad);background:var(--bad-soft,rgba(229,83,61,.14))}.evop.eq{color:var(--muted);background:var(--sunk)}
+
 .evolds{display:flex;flex-direction:column}.evold{border-top:1px solid var(--line)}.evold:first-child{border-top:0}.evold summary{display:grid;grid-template-columns:minmax(0,1fr) auto 14px;align-items:center;gap:10px;padding:10px 0;cursor:pointer;list-style:none}.evold summary::-webkit-details-marker{display:none}.evold summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-top:-4px;transition:transform .2s}.evold[open] summary::after{transform:rotate(-135deg);margin-top:4px}.evolc{display:flex;flex-direction:column;gap:6px;padding:0 0 12px}
 
 .evoper{display:flex;align-items:center;justify-content:space-between;gap:10px}.evosel{position:relative;display:inline-flex;align-items:center}.evosel .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.evosel select{appearance:none;-webkit-appearance:none;background:var(--sunk);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 32px 7px 13px;font:inherit;font-size:13px;font-weight:700;min-height:36px;max-width:210px}.evosel svg{position:absolute;right:11px;width:14px;height:14px;pointer-events:none;color:var(--muted)}
@@ -638,7 +642,7 @@ svg .water{fill:#3EC6FF;opacity:.85} svg .glass-o{fill:none;stroke:#BFE8FF;strok
 .evohito{display:flex;gap:8px;align-items:center;padding:9px 12px;border-radius:12px;border:1px dashed var(--gold,#E8B23A);font-size:13.5px}.evohito .ico,.evohito svg{flex:none;width:18px;height:18px;color:var(--gold,#E8B23A)}
 .evoleg{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}.evoleg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .evodual{width:100%;height:auto;display:block}
-.evols{display:flex;flex-direction:column}.evol{display:grid;grid-template-columns:minmax(0,1fr) 70px 58px;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.evols{display:flex;flex-direction:column}.evol{display:grid;grid-template-columns:minmax(0,1fr) 64px auto;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
 .evoln{min-width:0}.evoln b{display:block;font-size:14.5px;line-height:1.25}.evoln small{color:var(--muted);font-size:12px}.evop{font-family:var(--display);font-weight:800;font-size:15px;text-align:right}
 /* --- recompensa semanal --- */
 html .wkrw.card .hp{background:var(--sunk);border-color:var(--line)}html .wkrw .hp i{background:var(--gold,#E8B23A)}.wkrw.done{border-color:var(--gold,#E8B23A)}.wkrw .lbl .ico,.wkrw .lbl svg{width:15px;height:15px;vertical-align:-2px}
@@ -1315,19 +1319,19 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-09y"></script>
+<script src="config.js?v=2026-12-09z"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-09y"></script>
-<script src="js/catalog.js?v=2026-12-09y"></script>
-<script src="js/figure3d.js?v=2026-12-09y"></script>
-<script src="js/system.js?v=2026-12-09y"></script>
-<script src="js/fx.js?v=2026-12-09y"></script>
-<script src="js/art.js?v=2026-12-09y"></script>
-<script src="js/howto.js?v=2026-12-09y"></script>
-<script src="js/social.js?v=2026-12-09y"></script>
-<script src="js/guild.js?v=2026-12-09y"></script>
-<script src="js/coach.js?v=2026-12-09y"></script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-09y').catch(()=>{}));</script>
+<script src="pin.js?v=2026-12-09z"></script>
+<script src="js/catalog.js?v=2026-12-09z"></script>
+<script src="js/figure3d.js?v=2026-12-09z"></script>
+<script src="js/system.js?v=2026-12-09z"></script>
+<script src="js/fx.js?v=2026-12-09z"></script>
+<script src="js/art.js?v=2026-12-09z"></script>
+<script src="js/howto.js?v=2026-12-09z"></script>
+<script src="js/social.js?v=2026-12-09z"></script>
+<script src="js/guild.js?v=2026-12-09z"></script>
+<script src="js/coach.js?v=2026-12-09z"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-09z').catch(()=>{}));</script>
 <script>
 "use strict";
 /* =========================================================
@@ -3063,7 +3067,7 @@ function renderEvolucion(){const R=evoRange(),from=R.from,to=R.to;const goal=(S.
   const L=evoLifts().map(x=>({id:x.id,h:x.h.filter(p=>p.date>=from&&p.date<=to)})).filter(x=>x.h.length).sort((a,b)=>b.h.length-a.h.length).slice(0,4);
   const lift=x=>{const e=EX[x.id],a=x.h[0],b=x.h[x.h.length-1],best=x.h.reduce((m,p)=>p.best>m.best?p:m);const pc=a.best?(best.best/a.best-1)*100:0;
     const ld=isLoaded(e)&&e.kind!=='bw';const v=p=>ld?fmtNum(+p.bestSet.load)+' kg':e.kind==='time'?fmtNum(+p.bestSet.reps,0)+' s':fmtNum(+p.bestSet.reps,0)+' reps';
-    return `<div class="evol"><span class="evoln"><b>${esc(e.n)}</b><small>${x.h.length>1?`${v(a)} → ${v(best)}`:`${v(a)} · 1 sesión`}</small></span>${evoSpark(x.h.map(p=>p.best),70,26,'var(--ok)')}<span class="evop ${pc>0?'up':''}">${x.h.length>1?(pc>0?'+':'')+fmtNum(pc,0)+' %':'—'}</span></div>`;};
+    return `<div class="evol"><span class="evoln"><b>${esc(e.n)}</b><small>${x.h.length>1?`<span class="evo0">${v(a)}</span><span class="evoar">→</span><span class="evo1">${v(best)}</span>`:`<span class="evo0">${v(a)}</span> · 1 sesión`}</small></span>${evoSpark(x.h.map(p=>p.best),70,26,'var(--ok)')}<span class="evop ${x.h.length>1?(pc>0?'up':pc<0?'dn':'eq'):''}">${x.h.length>1?(pc>0?'+':'')+fmtNum(pc,0)+' %':'—'}</span></div>`;};
   h+=`<section class="card stack"><span class="lbl">Fuerza y peso</span><div class="evoleg"><span><i style="background:var(--ok)"></i>Fuerza${fz!=null?` <b class="up">${fz>=0?'+':''}${fmtNum(fz,0)} %</b>`:''}</span><span><i style="background:var(--accent)"></i>Peso del lunes${Wt.length?` <b style="color:var(--accent)">${fmtNum(Wt[Wt.length-1].w)} kg</b>`:''}</span></div>
     ${evoDual(F,Wt)}
     ${L.length?`<div class="evols"><span class="lbl" style="margin-top:4px">Tus ejercicios principales</span>${L.map(lift).join('')}</div>`:'<p class="small muted" style="margin:0">Cuando completes sesiones de fuerza verás aquí cuánto mejora cada ejercicio.</p>'}</section>`;
@@ -3075,12 +3079,12 @@ function evoLoadsHTML(from,to){const A=evoLifts().map(x=>({id:x.id,h:x.h.filter(
   const row=x=>{const e=EX[x.id],a=x.h[0],b=x.h[x.h.length-1],ld=isLoaded(e)&&e.kind!=='bw';const A0=a.bestSet,B0=b.bestSet;const st=z=>setTxt(x.id,z)+(e.kind==='bw'&&!(+z.load)?' reps':'');
     const dl=(+B0.load||0)-(+A0.load||0),dr=(+B0.reps||0)-(+A0.reps||0);
     const dTxt=x.h.length<2?'':ld&&Math.abs(dl)>1e-6?`${dl>0?'+':'−'}${fmtNum(Math.abs(dl))} kg`:dr?`${dr>0?'+':'−'}${Math.abs(dr)} ${e.kind==='time'?'s':'reps'}`:'=';
-    const cls=x.h.length<2?'':(ld&&Math.abs(dl)>1e-6?dl>0:dr>0)?'up':(ld&&dl<0)||(!ld&&dr<0)?'dn':'';
+    const cls=x.h.length<2?'':(ld&&Math.abs(dl)>1e-6?dl>0:dr>0)?'up':(ld&&dl<0)||(!ld&&dr<0)?'dn':'eq';
     const pts=x.h.map((p,i)=>({x:i,y:ld?+p.bestSet.load:+p.bestSet.reps}));
     const xt=x.h.length>1?[{x:0,l:fmtDate(a.date)},{x:x.h.length-1,l:fmtDate(b.date)}]:[];
-    return `<details class="evold"><summary><span class="evoln"><b>${esc(e.n)}</b><small>${x.h.length>1?`${st(A0)} → ${st(B0)}`:`${st(A0)} · 1 sesión`}</small></span><span class="evop ${cls}">${dTxt}</span></summary>
+    return `<details class="evold"><summary><span class="evoln"><b>${esc(e.n)}</b><small>${x.h.length>1?`<span class="evo0">${st(A0)}</span><span class="evoar">→</span><span class="evo1">${st(B0)}</span>`:`<span class="evo0">${st(A0)}</span> · 1 sesión`}</small></span><span class="evop ${cls}">${dTxt}</span></summary>
       <div class="evolc">${x.h.length>1?lineChart(pts,{label:ld?'Carga (kg)':'Repeticiones',dec:(Math.max(...pts.map(q=>q.y))-Math.min(...pts.map(q=>q.y)))<6?1:0,xticks:xt}):''}<small class="muted">${x.h.length} ${x.h.length===1?'sesión':'sesiones'} · mejor serie: ${st(x.h.reduce((m,p)=>p.best>m.best?p:m).bestSet)}</small></div></details>`;};
-  return `<section class="card stack"><div class="row between"><span class="lbl">Tus cargas</span><small class="muted">primera → última sesión</small></div><div class="evolds">${A.map(row).join('')}</div><p class="small muted" style="margin:0">Toca un ejercicio para ver su gráfico.</p></section>`;}
+  return `<section class="card stack"><div class="row between"><span class="lbl">Tus cargas</span><small class="muted"><span class="evo0">inicio</span><span class="evoar">→</span><span class="evo1">ahora</span></small></div><div class="evolds">${A.map(row).join('')}</div><p class="small muted" style="margin:0">Toca un ejercicio para ver su gráfico.</p></section>`;}
 /* Tu cuerpo en el tiempo: IMC y grasa del primer pesaje a hoy, camino al peso saludable y próximo hito */
 function bmiParts(w){const p=S.profile,h=(+p.height||0)/100,age=+p.age||30,man=p.sex!=='m';const bmi=w/(h*h);return {bmi,bf:Math.max(3,1.2*bmi+.23*age-10.8*(man?1:0)-5.4),h};}
 function renderEvoBody(from,to){const p=S.profile;if(!(+p.height))return '';const ds0=Object.keys(S.body||{}).filter(d=>S.body[d].w).sort();const ds=ds0.filter(d=>d>=(from||'')&&d<=(to||'9999'));if(!ds.length&&ds0.length)ds.push(ds0.filter(d=>d<=(to||'9999')).pop()||ds0[ds0.length-1]);
