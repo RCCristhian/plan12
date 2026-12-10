@@ -183,7 +183,7 @@ function guildMembers(g) {
   return (g.roster || []).filter(m => m.status === 'member').map(m => {
     const k = Object.assign({}, m.card || {});
     if (m.user_id === uid) Object.assign(k, myCardData());
-    return { id: m.user_id, me: m.user_id === uid, name: m.user_id === uid ? (k.name || 'Tú') : (m.display_name || k.name || 'Cazador'), k, xp: +k.xp || 0, joined: m.joined_at };
+    return { id: m.user_id, me: m.user_id === uid, name: m.user_id === uid ? (k.name || 'Tú') : (m.display_name || k.name || 'Sin nombre'), k, xp: +k.xp || 0, joined: m.joined_at };
   }).sort((a, b) => b.xp - a.xp || String(a.joined).localeCompare(String(b.joined)));
 }
 function gLoad(force) {

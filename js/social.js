@@ -14,7 +14,7 @@ const SOCIAL = (() => {
 
   async function publish(card) {
     if (!ok()) return;
-    const row = { user_id: me().id, email: (me().email || '').toLowerCase(), code: codeOf(me().id), display_name: (card.name || 'Cazador').slice(0, 30), card };
+    const row = { user_id: me().id, email: (me().email || '').toLowerCase(), code: codeOf(me().id), display_name: (card.name || 'Sin nombre').slice(0, 30), card };
     const key = JSON.stringify(Object.assign({}, row, { card: Object.assign({}, card, { updated: '' }) }));
     if (key === last) return;
     const { error } = await db().from('plan12_profiles').upsert(Object.assign(row, { updated_at: new Date().toISOString() }));
@@ -30,7 +30,7 @@ const SOCIAL = (() => {
     const { data: prof, error: e2 } = await db().from('plan12_profiles').select('user_id, code, display_name, card, updated_at').in('user_id', [uid, ...others]);
     if (e2) { err = e2; throw e2; }
     const byId = Object.fromEntries((prof || []).map(p => [p.user_id, p]));
-    const item = l => { const o = l.requester === uid ? l.addressee : l.requester; return { id: l.id, since: l.created_at, user_id: o, profile: byId[o] || { user_id: o, display_name: 'Cazador desconocido', card: {} } }; };
+    const item = l => { const o = l.requester === uid ? l.addressee : l.requester; return { id: l.id, since: l.created_at, user_id: o, profile: byId[o] || { user_id: o, display_name: 'Sin nombre', card: {} } }; };
     cache = {
       me: byId[uid] || null,
       friends: links.filter(l => l.status === 'accepted').map(item),
