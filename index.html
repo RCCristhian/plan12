@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#0A0908">
 <script>try{{document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-09z">
+<link rel="manifest" href="manifest.json?v=2026-12-10a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-09z">
-<link rel="stylesheet" href="pin.css?v=2026-12-09z">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-09z">
+<meta name="statup-build" content="2026-12-10a">
+<link rel="stylesheet" href="pin.css?v=2026-12-10a">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-10a">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1319,19 +1319,19 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-09z"></script>
+<script src="config.js?v=2026-12-10a"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-09z"></script>
-<script src="js/catalog.js?v=2026-12-09z"></script>
-<script src="js/figure3d.js?v=2026-12-09z"></script>
-<script src="js/system.js?v=2026-12-09z"></script>
-<script src="js/fx.js?v=2026-12-09z"></script>
-<script src="js/art.js?v=2026-12-09z"></script>
-<script src="js/howto.js?v=2026-12-09z"></script>
-<script src="js/social.js?v=2026-12-09z"></script>
-<script src="js/guild.js?v=2026-12-09z"></script>
-<script src="js/coach.js?v=2026-12-09z"></script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-09z').catch(()=>{}));</script>
+<script src="pin.js?v=2026-12-10a"></script>
+<script src="js/catalog.js?v=2026-12-10a"></script>
+<script src="js/figure3d.js?v=2026-12-10a"></script>
+<script src="js/system.js?v=2026-12-10a"></script>
+<script src="js/fx.js?v=2026-12-10a"></script>
+<script src="js/art.js?v=2026-12-10a"></script>
+<script src="js/howto.js?v=2026-12-10a"></script>
+<script src="js/social.js?v=2026-12-10a"></script>
+<script src="js/guild.js?v=2026-12-10a"></script>
+<script src="js/coach.js?v=2026-12-10a"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-10a').catch(()=>{}));</script>
 <script>
 "use strict";
 /* =========================================================
@@ -3063,14 +3063,9 @@ function renderEvolucion(){const R=evoRange(),from=R.from,to=R.to;const goal=(S.
     <div class="evotiles">${tile(fz==null?'—':(fz>=0?'+':'')+fmtNum(fz,0)+' %','fuerza',fz>0?'up':'')}${tile(dw==null?'—':(dw>0?'+':dw<0?'−':'')+fmtNum(Math.abs(dw))+' kg','peso (lunes)',wOk?'up':dw?'dn':'')}${tile(`${ss.done}/${ss.planned}`,'sesiones')}</div>
     <div class="evoread ${good?'ok':''}">${read}</div></section>`;
   h+=renderEvoBody(from,to);
-  /* C: fuerza y peso juntos + ejercicios principales */
-  const L=evoLifts().map(x=>({id:x.id,h:x.h.filter(p=>p.date>=from&&p.date<=to)})).filter(x=>x.h.length).sort((a,b)=>b.h.length-a.h.length).slice(0,4);
-  const lift=x=>{const e=EX[x.id],a=x.h[0],b=x.h[x.h.length-1],best=x.h.reduce((m,p)=>p.best>m.best?p:m);const pc=a.best?(best.best/a.best-1)*100:0;
-    const ld=isLoaded(e)&&e.kind!=='bw';const v=p=>ld?fmtNum(+p.bestSet.load)+' kg':e.kind==='time'?fmtNum(+p.bestSet.reps,0)+' s':fmtNum(+p.bestSet.reps,0)+' reps';
-    return `<div class="evol"><span class="evoln"><b>${esc(e.n)}</b><small>${x.h.length>1?`<span class="evo0">${v(a)}</span><span class="evoar">→</span><span class="evo1">${v(best)}</span>`:`<span class="evo0">${v(a)}</span> · 1 sesión`}</small></span>${evoSpark(x.h.map(p=>p.best),70,26,'var(--ok)')}<span class="evop ${x.h.length>1?(pc>0?'up':pc<0?'dn':'eq'):''}">${x.h.length>1?(pc>0?'+':'')+fmtNum(pc,0)+' %':'—'}</span></div>`;};
   h+=`<section class="card stack"><span class="lbl">Fuerza y peso</span><div class="evoleg"><span><i style="background:var(--ok)"></i>Fuerza${fz!=null?` <b class="up">${fz>=0?'+':''}${fmtNum(fz,0)} %</b>`:''}</span><span><i style="background:var(--accent)"></i>Peso del lunes${Wt.length?` <b style="color:var(--accent)">${fmtNum(Wt[Wt.length-1].w)} kg</b>`:''}</span></div>
     ${evoDual(F,Wt)}
-    ${L.length?`<div class="evols"><span class="lbl" style="margin-top:4px">Tus ejercicios principales</span>${L.map(lift).join('')}</div>`:'<p class="small muted" style="margin:0">Cuando completes sesiones de fuerza verás aquí cuánto mejora cada ejercicio.</p>'}</section>`;
+    ${F.length?'':'<p class="small muted" style="margin:0">Cuando completes sesiones de fuerza verás aquí cómo mejora tu fuerza.</p>'}</section>`;
   h+=evoLoadsHTML(from,to);
   return h;}
 /* Tus cargas: cada ejercicio del periodo, de la primera a la última sesión, con su gráfico al tocarlo */
