@@ -27,7 +27,13 @@ const SYS = (() => {
   ];
 
   /* ---------- utilidades sobre S ---------- */
-  const sessions = S => Object.values(S.sessions || {});
+  /* Cardio registrado a mano (tipo CARDIO): no cuenta como sesión del plan; solo suma XP, resistencia y racha */
+  const allSess = S => Object.values(S.sessions || {});
+  const sessions = S => allSess(S).filter(s => s.type !== 'CARDIO');
+  const cardioLogs = S => allSess(S).filter(s => s.type === 'CARDIO' && s.cardio);
+  const cardioMin = c => Math.max(0, +(c && c.min) || 0);
+  function cardioRES(s) { const c = s.cardio || {}; return Math.max(1, Math.round(cardioMin(c) / 15 * ([1, 1.5, 2][(c.int || 2) - 1] || 1.5))); }
+  function cardioXP(s) { const c = s.cardio || {}; return 20 + Math.min(40, Math.round(cardioMin(c) * ([.6, .8, 1][(c.int || 2) - 1] || .8))); }
   const water = h => (h ? (typeof h.agua === 'number' ? h.agua : (h.agua ? 8 : 0)) : 0);
   const protTarget = S => +(S.profile && S.profile.protein) || 150;
   const stepsGoal = S => +(S.profile && S.profile.stepsGoal) || 7000;
@@ -51,6 +57,7 @@ const SYS = (() => {
   }
   function sessionXP(s) {
     if (s.items && s.items.length) return 80 + 3 * setsDone(s) + ((s.summary && s.summary.comp >= 1) ? 20 : 0) + 10 * loadUps(s);
+    if (s.type === 'CARDIO') return cardioXP(s);
     if (s.cond) return 70 + Math.min(30, (s.cond.rounds || 0) * 3);
     return 60;
   }
@@ -96,7 +103,7 @@ const SYS = (() => {
   function streak(S, ctx) {
     const st = S.profile.start; if (!st) return { cur: 0, best: 0 };
     const today = ctx.today(); let d = st, run = 0, best = 0, cur = 0;
-    const byDate = new Set(sessions(S).map(s => s.date));
+    const byDate = new Set(allSess(S).map(s => s.date));
     while (d <= today) {
       const h = (S.habits || {})[d] || {};
       const habits = habitsOk(S, h) + (water(h) >= 8 ? 1 : 0);
@@ -136,6 +143,7 @@ const SYS = (() => {
     const ss = sessions(S);
     let xp = 0; const parts = { sesiones: 0, habitos: 0, pesajes: 0, misiones: 0, jefes: 0, pruebas: 0 };
     for (const s of ss) parts.sesiones += sessionXP(s);
+    const cl = cardioLogs(S); parts.cardio = 0; for (const s of cl) parts.cardio += cardioXP(s);
     for (const d of Object.keys(S.habits || {})) parts.habitos += habitXP(S, S.habits[d]);
     for (const d of Object.keys(S.body || {})) { const b = S.body[d]; if (b.w) parts.pesajes += 5; if (b.cintura) parts.pesajes += 10; }
     const claims = (S.sys && S.sys.claims) || {};
@@ -152,7 +160,7 @@ const SYS = (() => {
     const claimedCount = Object.values(claims).reduce((a, c) => a + Object.keys(c).length, 0);
     const stats = {
       FUE: 10 + strength + 2 * lu,
-      RES: 10 + 2 * cardio + Math.floor(strength / 2),
+      RES: 10 + 2 * cardio + Math.floor(strength / 2) + cl.reduce((a, s) => a + cardioRES(s), 0),
       VIT: 10 + Math.floor((hab + waterDays * 2) / 3) + Object.values(S.body || {}).filter(b => b.w).length + 2 * Object.values(((S.sys || {}).claims) || {}).filter(c => c.rest).length,
       DIS: 10 + st.best + Math.floor(claimedCount / 3),
       AGI: 10 + 3 * ss.filter(s => s.cond).length + ss.filter(s => s.type === 'EXTRA').length + Math.floor(ss.reduce((a, s) => a + ((s.cardio && s.cardio.mob) || 0), 0) / 3),
@@ -184,5 +192,5 @@ const SYS = (() => {
       updated: new Date().toISOString(),
     };
   }
-  return { protG, sleepH, steps, protOk, sleepOk, stepsOk, habitsOk, protTarget, stepsGoal, RANKS, BOSSES, ACH, need, levelOf, rankOf, nextRank, dailyMissions, boss, streak, compute, shadow, card, water, sessionXP, habitXP };
+  return { protG, sleepH, steps, protOk, sleepOk, stepsOk, habitsOk, protTarget, stepsGoal, RANKS, BOSSES, ACH, need, levelOf, rankOf, nextRank, dailyMissions, boss, streak, compute, shadow, card, water, sessionXP, habitXP, cardioRES, cardioXP };
 })();
