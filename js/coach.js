@@ -35,7 +35,16 @@ const COACH = (() => {
   async function reviewed(clientId) { const { error } = await SB.from('plan12_coach_plans').update({ review_at: addDays(todayStr(), 21) }).eq('client_id', clientId); if (error) throw error; }
   async function end(clientId) { const { error } = await SB.from('plan12_coach_plans').delete().eq('client_id', clientId); if (error) throw error; }
   async function setCoach(userId, on) { const { error } = await SB.rpc('plan12_set_coach', { p_user: userId, p_on: !!on }); if (error) throw error; }
-  async function clientData(clientId) { const { data, error } = await SB.from('plan12_user_data').select('data, updated_at').eq('user_id', clientId).maybeSingle(); if (error) throw error; return data; }
+  async function clientData(clientId) {
+    const { data, error } = await SB.from('plan12_user_data').select('data, updated_at').eq('user_id', clientId).maybeSingle();
+    if (!error && data && data.data && data.data.profile) return data;
+    /* Aún no es tu cliente: lectura limitada (perfil, programa y equipo) para armar su primer plan */
+    const r = await SB.rpc('plan12_coach_peek', { p_client: clientId });
+    if (r.error) { if (/function|schema cache|does not exist/i.test(r.error.message || '')) throw new Error('falta activar la lectura de perfil en Supabase (coach.sql)'); throw r.error; }
+    const row = Array.isArray(r.data) ? r.data[0] : r.data;
+    if (!row || !row.data || !row.data.profile) throw new Error('todavía no hay datos suyos en la nube; que abra la app con su cuenta');
+    return row;
+  }
   return {
     ok, load, savePlan, reviewed, end, setCoach, clientData,
     get loaded() { return loaded; }, get error() { return err; }, get mine() { return mine; }, get clients() { return clients; },

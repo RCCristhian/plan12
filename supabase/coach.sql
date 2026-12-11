@@ -102,3 +102,26 @@ create policy "plan12 entrenador lee a su cliente" on public.plan12_user_data
 
 -- Administrador (se pone una sola vez, con su user_id):
 -- insert into public.plan12_roles (user_id, role) values ('<uuid>', 'admin') on conflict (user_id) do update set role = 'admin';
+
+-- Para armar el PRIMER plan (antes de ser cliente): un entrenador puede leer de un amigo
+-- solo lo necesario para la propuesta (perfil, programa, equipo, cargas, peso). No ve sus sesiones.
+create or replace function public.plan12_coach_peek(p_client uuid)
+returns table (data jsonb, updated_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+           'profile',  d.data->'profile',
+           'program',  d.data->'program',
+           'gym',      d.data->'gym',
+           'weekCfg',  d.data->'weekCfg',
+           'progress', d.data->'progress',
+           'body',     d.data->'body',
+           'block',    d.data->'block',
+           'sys',      jsonb_build_object('avatar', d.data->'sys'->'avatar')),
+         d.updated_at
+  from plan12_user_data d
+  where d.user_id = p_client
+    and plan12_is_coach(auth.uid())
+    and (plan12_are_friends(auth.uid(), p_client) or plan12_coaches(auth.uid(), p_client));
+$$;
+revoke all on function public.plan12_coach_peek(uuid) from public, anon;
+grant execute on function public.plan12_coach_peek(uuid) to authenticated;
