@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#0A0908">
 <script>try{{document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-10g">
+<link rel="manifest" href="manifest.json?v=2026-12-10h">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-10g">
-<link rel="stylesheet" href="pin.css?v=2026-12-10g">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-10g">
+<meta name="statup-build" content="2026-12-10h">
+<link rel="stylesheet" href="pin.css?v=2026-12-10h">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-10h">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1327,19 +1327,19 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-10g"></script>
+<script src="config.js?v=2026-12-10h"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-10g"></script>
-<script src="js/catalog.js?v=2026-12-10g"></script>
-<script src="js/figure3d.js?v=2026-12-10g"></script>
-<script src="js/system.js?v=2026-12-10g"></script>
-<script src="js/fx.js?v=2026-12-10g"></script>
-<script src="js/art.js?v=2026-12-10g"></script>
-<script src="js/howto.js?v=2026-12-10g"></script>
-<script src="js/social.js?v=2026-12-10g"></script>
-<script src="js/guild.js?v=2026-12-10g"></script>
-<script src="js/coach.js?v=2026-12-10g"></script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-10g').catch(()=>{}));</script>
+<script src="pin.js?v=2026-12-10h"></script>
+<script src="js/catalog.js?v=2026-12-10h"></script>
+<script src="js/figure3d.js?v=2026-12-10h"></script>
+<script src="js/system.js?v=2026-12-10h"></script>
+<script src="js/fx.js?v=2026-12-10h"></script>
+<script src="js/art.js?v=2026-12-10h"></script>
+<script src="js/howto.js?v=2026-12-10h"></script>
+<script src="js/social.js?v=2026-12-10h"></script>
+<script src="js/guild.js?v=2026-12-10h"></script>
+<script src="js/coach.js?v=2026-12-10h"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-10h').catch(()=>{}));</script>
 <script>
 "use strict";
 /* =========================================================
@@ -1607,7 +1607,11 @@ const setLocalOnly=v=>{try{v?localStorage.setItem(MODE_KEY,'local'):localStorage
 function lsLoad(){try{const s=localStorage.getItem(LSK);return s?JSON.parse(s):null;}catch(e){return null;}}
 function lsSave(){try{localStorage.setItem(LSK,JSON.stringify(S));}catch(e){}}
 function lsClear(){try{localStorage.removeItem(LSK);}catch(e){}}
+/* Sexo del perfil: si cambia y las calorías eran las calculadas, se recalculan */
+function setSex(v){const p=S.profile;if(v!=='m'&&v!=='h')return false;if(p.sex===v){p.sexSet=1;return false;}let auto=false;try{auto=Math.abs((+p.kcal||0)-nutritionFor(S.program.goal,S.program.days).kcal)<=10;}catch(e){}p.sex=v;p.sexSet=1;if(auto){const n=nutritionFor(S.program.goal,S.program.days);p.kcal=n.kcal;p.protein=n.protein;}return true;}
 function mergeDefaults(){const d=defaults();for(const k of Object.keys(d)){if(S[k]==null)S[k]=d[k];}
+  /* Si nunca eligió el sexo en el perfil pero escogió un personaje de mujer, el perfil pasa a mujer */
+  try{const p=S.profile;if(p&&!p.sexSet&&p.sex!=='m'&&S.sys&&S.sys.avatar&&AVATARS[S.sys.avatar]&&AVATARS[S.sys.avatar].sex==='m'){p.sex='m';const n=nutritionFor(S.program.goal,S.program.days);if(p.kcal)p.kcal=n.kcal;if(p.protein)p.protein=n.protein;setTimeout(()=>{try{persist('profile');}catch(e){}},1500);}}catch(e){}
   if(S.profile&&S.profile.start&&S.sessions)for(const x of Object.values(S.sessions)){if(x&&x.date){const w=weekOf(x.date);if(w>0)x.week=w;}}if(!S.dayOv||typeof S.dayOv!=='object')S.dayOv={};if(!S.block)S.block={n:1,kind:'Base',len:12,paused:[]};if(!Array.isArray(S.block.paused))S.block.paused=[];if(!S.weekCfg||typeof S.weekCfg!=='object')S.weekCfg={};if(!Array.isArray(S.blocks))S.blocks=[];
   const oldEq=S.profile&&S.profile.equip;const oldV=oldEq&&oldEq.v||1;
   S.profile=Object.assign(d.profile,S.profile);S.profile.equip=Object.assign(defaults().profile.equip,oldEq||{});
@@ -2339,9 +2343,10 @@ function renderHoy(){
   if(!S.profile.start){const nm=nextMonday();const thisM=mondayOf(t);
     return `<section class="card stack"><div><span class="lbl">Bienvenido</span><h1>Configura tu plan</h1></div>
       <p>12 semanas, 6 días por semana: 4 de fuerza, 1 de bici en Zona 2 y 1 de acondicionamiento sin impacto. El plan empieza un lunes.</p>
+      <label class="field"><span>Eres</span><select id="obSex"><option value="m" ${S.profile.sex==='m'?'selected':''}>Mujer</option><option value="h" ${S.profile.sex!=='m'?'selected':''}>Hombre</option></select></label>
       <label class="field"><span>Tu edad</span><input type="number" inputmode="numeric" id="obAge" min="12" max="100" value="${S.profile.age||''}"></label>
       <label class="field"><span>Tu objetivo</span><select id="obGoal">${Object.entries(GOALS).map(([k,g])=>`<option value="${k}" ${S.program.goal===k?'selected':''}>${esc(g.n)}</option>`).join('')}</select></label>
-      <p class="small muted">Con tu edad y tu objetivo ajusto los ejercicios, las repeticiones y los descansos. Puedes cambiarlo cuando quieras en Plan › Armar plan.</p>
+      <p class="small muted">Con tu sexo, tu edad y tu objetivo ajusto los ejercicios, las repeticiones y los descansos. Puedes cambiarlo cuando quieras en Plan › Armar plan.</p>
       <label class="field"><span>Fecha de inicio (el día 1 del plan, puede ser cualquier día)</span><input type="date" id="startDate" value="${nm}"></label>
       <div class="row"><button class="btn primary" data-act="set-start">Empezar en la fecha elegida</button><button class="btn" data-act="set-start-now">Empezar hoy (${DIAS_L[dowIdx(t)]})</button></div>
       <p class="small muted">Antes de empezar, haz las pruebas de la Semana 0 en Progreso → Pruebas: peso, medidas, dominadas y más.</p></section>`+renderNutri();}
@@ -3608,7 +3613,7 @@ document.addEventListener('click',e=>{
   if(a.startsWith('k-')){coachAct(a,b);return;}
   switch(a){
     case 'amsub':UI.amsub=b.dataset.k;render();break;
-    case 'set-start':case 'set-start-now':{const ag=num(($('#obAge')||{}).value);const og=($('#obGoal')||{}).value;if(og&&GOALS[og])S.program.goal=og;if(ag&&ag>=12&&ag<=100){S.profile.age=ag;if(ag>=SENIOR_AGE){S.program.level='principiante';S.program.lowImpact=true;S.program.days=Math.min(S.program.days||3,goalDaysRec(S.program.goal,'principiante'),4);S.program.dow=null;}}{const n=nutritionFor(S.program.goal,S.program.days);S.profile.kcal=n.kcal;S.profile.protein=n.protein;}buildPlan();const v=a==='set-start'?($('#startDate').value||nextMonday()):todayStr();S.profile.start=v;persist('profile');cloudSave();render();toast(`Inicio: ${DIAS_L[dowIdx(v)]} ${fmtDate(v)}`);break;}
+    case 'set-start':case 'set-start-now':{const ag=num(($('#obAge')||{}).value);{const sx=($('#obSex')||{}).value;if(sx){S.profile.sex=sx;S.profile.sexSet=1;}}const og=($('#obGoal')||{}).value;if(og&&GOALS[og])S.program.goal=og;if(ag&&ag>=12&&ag<=100){S.profile.age=ag;if(ag>=SENIOR_AGE){S.program.level='principiante';S.program.lowImpact=true;S.program.days=Math.min(S.program.days||3,goalDaysRec(S.program.goal,'principiante'),4);S.program.dow=null;}}{const n=nutritionFor(S.program.goal,S.program.days);S.profile.kcal=n.kcal;S.profile.protein=n.protein;}buildPlan();const v=a==='set-start'?($('#startDate').value||nextMonday()):todayStr();S.profile.start=v;persist('profile');cloudSave();render();toast(`Inicio: ${DIAS_L[dowIdx(v)]} ${fmtDate(v)}`);break;}
     case 'start-now':S.profile.start=todayStr();persist('profile');render();break;
     case 'new-cycle':S.profile.start=nextMonday();S.progress.fatigue=0;persist('profile','progress');render();toast('Nuevo ciclo programado');break;
     case 'goto-tests':UI.view='estado';UI.esub='progreso';UI.psub='pruebas';location.hash='estado';render();break;
@@ -3693,7 +3698,7 @@ document.addEventListener('click',e=>{
     case 'set-style':{const v=b.dataset.v==='2'?'2':'1';S.profile.style=v;applyStyle(v);persist();render();toast(v==='2'?'Estilo 2 · Reset activado':'Estilo 1 · Sistema activado');break;}
     case 'pick-hair':{const id=curAvatar();S.sys.hair=Object.assign({},S.sys.hair,{[id]:b.dataset.k});persist();applyAvatarStyle();FX.system('Pelo',`${AVATARS[id].n}: ${HAIRS.find(h=>h[0]===b.dataset.k)[1].toLowerCase()}`);keepScrollHome();break;}
     case 'photo-del':{if(S.sys.photo){delete S.sys.photo[b.dataset.k];if(b.dataset.k==='face'){delete S.sys.photo.sm;delete S.sys.photo.md;}else delete S.sys.photo.fs;}persist();keepScrollHome();toast('Foto quitada');break;}
-    case 'pick-avatar':S.sys.avatar=b.dataset.k;persist();applyAvatarStyle();FX.burst(b,'#3EC6FF',20);FX.system('Personaje',`${AVATARS[b.dataset.k].n} es ahora tu personaje`);render();sysCheck(true);break;
+    case 'pick-avatar':S.sys.avatar=b.dataset.k;if(!S.profile.sexSet){setSex(AVATARS[b.dataset.k].sex==='m'?'m':'h');S.profile.sexSet=0;}persist();applyAvatarStyle();FX.burst(b,'#3EC6FF',20);FX.system('Personaje',`${AVATARS[b.dataset.k].n} es ahora tu personaje`);render();sysCheck(true);break;
     case 'equip-title':S.sys.title=b.dataset.k;persist();render();sysCheck(true);toast('Título equipado');break;
     case 'equip':if(b.dataset.t==='aura')S.sys.aura=b.dataset.k;else S.sys.outfit=b.dataset.k;persist();applyAvatarStyle();render();sysCheck(true);break;
     case 'buy':{const m0=me();const g=goldOf(m0);let price=200;if(b.dataset.t==='aura')price=AURAS[b.dataset.k][2];if(b.dataset.t==='outfit')price=OUTFITS[b.dataset.k][2];if(g<price){toast('No tienes oro suficiente');break;}
@@ -3874,7 +3879,7 @@ function saveSettings(silent){
   if(val('pf-waist')!=null){const v=num(val('pf-waist'));p.waist=v||null;}
   if(val('pf-stepsGoal')!=null){const v=num(val('pf-stepsGoal'));if(v>0)p.stepsGoal=Math.round(v);}
   if(val('pf-goalW')!=null){const v=num(val('pf-goalW'));p.goalW=v||null;}
-  if(val('pf-sex')!=null)p.sex=val('pf-sex');
+  if(val('pf-sex')!=null)setSex(val('pf-sex'));
   const st=val('pf-start');if(st)p.start=st;
   const e=p.equip;HOME_BARS.map(b=>b[2]).forEach(k=>{const v=num(val('eq-'+k));if(v!=null)e[k]=v;});
   if(val('eq-zUses')!=null)e.zUses=val('eq-zUses');
