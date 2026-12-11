@@ -15,11 +15,11 @@ const COACH = (() => {
     if (!ok()) return null;
     const [r1, r2] = await Promise.all([
       SB.from('plan12_roles').select('user_id, role'),
-      SB.from('plan12_coach_plans').select('client_id, coach_id, plan, review_at, created_at, updated_at'),
+      SB.from('plan12_coach_plans').select('*'),
     ]);
     if (r1.error || r2.error) { err = r1.error || r2.error; throw err; }
     roles = Object.fromEntries((r1.data || []).map(r => [r.user_id, r.role]));
-    const rows = r2.data || [];
+    const rows = (r2.data || []).map(r => Object.assign({}, r, { status: r.status || 'active' }));
     mine = rows.find(r => r.client_id === uid()) || null;
     clients = rows.filter(r => r.coach_id === uid());
     loaded = true; err = null;
@@ -34,6 +34,7 @@ const COACH = (() => {
   }
   async function reviewed(clientId) { const { error } = await SB.from('plan12_coach_plans').update({ review_at: addDays(todayStr(), 21) }).eq('client_id', clientId); if (error) throw error; }
   async function end(clientId) { const { error } = await SB.from('plan12_coach_plans').delete().eq('client_id', clientId); if (error) throw error; }
+  async function accept() { const { error } = await SB.rpc('plan12_coach_accept'); if (error) throw error; }
   async function setCoach(userId, on) { const { error } = await SB.rpc('plan12_set_coach', { p_user: userId, p_on: !!on }); if (error) throw error; }
   async function clientData(clientId) {
     const { data, error } = await SB.from('plan12_user_data').select('data, updated_at').eq('user_id', clientId).maybeSingle();
@@ -46,17 +47,19 @@ const COACH = (() => {
     return row;
   }
   return {
-    ok, load, savePlan, reviewed, end, setCoach, clientData,
+    ok, load, savePlan, reviewed, end, setCoach, clientData, accept,
     get loaded() { return loaded; }, get error() { return err; }, get mine() { return mine; }, get clients() { return clients; },
     role: id => roles[id] || null,
     get isAdmin() { return roles[uid()] === 'admin'; },
     get isCoach() { return !!roles[uid()]; },
     clientOf: id => clients.find(c => c.client_id === id) || null,
-    due: () => clients.filter(c => c.review_at && c.review_at <= todayStr()),
+    due: () => clients.filter(c => c.status === 'active' && c.review_at && c.review_at <= todayStr()),
+    get pending() { return !!(mine && mine.status === 'pending'); },
   };
 })();
 
 /* ---------- Cliente: aplicar el plan del entrenador ---------- */
+const kHasPlan = P => !!(P && (P.days || []).some(d => (d.t === 'str' && (d.items || []).length) || d.t === 'z2' || d.t === 'cond'));
 const K_DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const kName = id => { const c = SOCIAL.cache; const f = c && c.friends.find(x => x.user_id === id); return f ? f.profile.display_name : ''; };
 function coachAlts(id) {
@@ -91,7 +94,8 @@ function coachBuild() {
    si no, se respeta lo que la app ya ajustó. */
 function coachSync() {
   if (!COACH.loaded) return false;
-  const m = COACH.mine;
+  const m = COACH.mine && COACH.mine.status !== 'pending' && kHasPlan(COACH.mine.plan) ? COACH.mine : null;
+  if (COACH.pending && UI.kInvSeen !== COACH.mine.coach_id) { UI.kInvSeen = COACH.mine.coach_id; FX.system('Solicitud de entrenador', `${(COACH.mine.plan || {}).by || kName(COACH.mine.coach_id) || 'Un amigo'} quiere ser tu entrenador. Acepta o rechaza en Hoy.`, 'gold'); }
   if (!m) {
     if (!S.coach) return false;
     S.coach = null; buildPlan(); persist();
@@ -139,8 +143,17 @@ function coachHoyCard() {
     <p class="small muted" style="margin:0">Pasaron 3 semanas desde el último ajuste. Mira sus entrenos y ajusta lo que haga falta.</p>
     ${due.map(c => `<div class="fr"><span>${FX.icon ? FX.icon('up') : ''}</span><span><b>${esc(kName(c.client_id) || 'Cliente')}</b><br><small>Revisión desde el ${fmtDate(c.review_at)}</small></span><button class="btn sm primary" data-act="k-review" data-id="${c.client_id}">Revisar</button></div>`).join('')}</section>`;
 }
+/* Cliente: solicitud pendiente de un entrenador */
+function coachInviteCard() {
+  if (!COACH.loaded || !COACH.pending) return '';
+  const m = COACH.mine, P = m.plan || {}; const nm = P.by || kName(m.coach_id) || 'Un amigo';
+  return `<section class="card stack kinv"><div class="row between"><span class="lbl">Solicitud de entrenador</span><span class="chip acc">${esc(nm)}</span></div>
+    <p style="margin:0"><b>${esc(nm)}</b> quiere ser tu entrenador.</p>
+    <p class="small muted" style="margin:0">Si aceptas, podrá armarte un plan personalizado (o ajustar el que ya tienes) y ver tus entrenos para revisarte. Mientras tanto sigues con tu plan. Puedes dejarlo cuando quieras desde Plan.</p>
+    <div class="row"><button class="btn primary" data-act="k-accept">Aceptar</button><button class="btn" data-act="k-reject">Rechazar</button></div></section>`;
+}
 function coachTag(id) {
-  if (COACH.clientOf(id)) return ' <span class="chip acc ktag">Cliente</span>';
+  { const c = COACH.clientOf(id); if (c) return c.status === 'pending' ? ' <span class="chip ktag">Pendiente</span>' : ' <span class="chip acc ktag">Cliente</span>'; }
   const r = COACH.role(id); if (r) return ` <span class="chip ktag">${r === 'admin' ? 'Admin' : 'Entrenador'}</span>`;
   return '';
 }
@@ -149,8 +162,9 @@ function coachFriendButtons(id) {
   let h = '';
   if (COACH.isCoach) {
     const c = COACH.clientOf(id);
-    h += c ? `<div class="stack" style="gap:6px"><span class="lbl">Es tu cliente</span><div class="row"><button class="btn primary" data-act="k-review" data-id="${id}">Ver progreso</button><button class="btn" data-act="k-edit" data-id="${id}">Editar plan</button></div><small class="muted">Próxima revisión: ${fmtDate(c.review_at)}</small></div>`
-      : `<button class="btn primary" data-act="k-edit" data-id="${id}">Armar su plan (pasa a ser tu cliente)</button>`;
+    h += c && c.status === 'pending' ? `<div class="stack" style="gap:6px"><span class="lbl">Esperando que te acepte</span><small class="muted">Le llegó tu solicitud. Cuando acepte, podrás armar su plan.</small><div class="row"><button class="btn" data-act="k-cancel" data-id="${id}">Cancelar solicitud</button></div></div>`
+      : c ? `<div class="stack" style="gap:6px"><span class="lbl">Es tu cliente</span><div class="row"><button class="btn primary" data-act="k-review" data-id="${id}">Ver progreso</button><button class="btn" data-act="k-edit" data-id="${id}">${kHasPlan(c.plan) ? 'Editar plan' : 'Armar su plan'}</button></div><small class="muted">Próxima revisión: ${fmtDate(c.review_at)}</small></div>`
+      : `<button class="btn primary" data-act="k-ask" data-id="${id}">Pedir ser su entrenador</button><small class="muted">Tendrá que aceptarte antes de que puedas armar su plan.</small>`;
   }
   if (COACH.isAdmin && COACH.role(id) !== 'admin') h += COACH.role(id) === 'coach' ? `<button class="btn" data-act="k-role" data-id="${id}" data-v="0">Quitar rol de entrenador</button>` : `<button class="btn" data-act="k-role" data-id="${id}" data-v="1">Nombrar entrenador</button>`;
   return h ? `<section class="stack" style="gap:8px">${h}</section>` : '';
@@ -162,9 +176,9 @@ function renderClients() {
   const cand = fr.filter(f => !COACH.clientOf(f.user_id));
   let h = coachHoyCard();
   { const miss = L.filter(c => !KCD[c.client_id]); if (miss.length) Promise.all(miss.map(c => kLoadClient(c.client_id))).then(() => { if (UI.view === 'amigos' && !UI.modal) render(); }); }
-  h += `<section class="card stack"><span class="lbl">Tus clientes</span>${L.length ? L.map(c => { const P = c.plan || {}; const n = (P.days || []).filter(d => d.t === 'str' && (d.items || []).length).length; const due = c.review_at <= todayStr();
-    return `<div class="fr"><span>${faceSm(((fr.find(f => f.user_id === c.client_id) || {}).profile || { card: {} }).card.avatar, ((fr.find(f => f.user_id === c.client_id) || {}).profile || { card: {} }).card.look)}</span><span style="min-width:0"><b>${esc(kName(c.client_id) || 'Cliente')}</b><br><small>${n} días de fuerza · revisión ${due ? '<b style="color:var(--warn)">pendiente</b>' : 'el ' + fmtDate(c.review_at)}</small>${kClientStatus(c.client_id)}</span><span class="row"><button class="btn sm" data-act="k-review" data-id="${c.client_id}">Progreso</button><button class="btn sm primary" data-act="k-edit" data-id="${c.client_id}">Plan</button></span></div>`; }).join('') : '<p class="small muted" style="margin:0">Aún no tienes clientes. Arma el plan de un amigo y pasará a ser tu cliente.</p>'}</section>`;
-  if (cand.length) h += `<section class="card stack"><span class="lbl">Armar plan a un amigo</span>${cand.map(f => `<div class="fr"><span>${faceSm((f.profile.card || {}).avatar, (f.profile.card || {}).look)}</span><span><b>${esc(f.profile.display_name)}</b>${coachTag(f.user_id)}</span><button class="btn sm" data-act="k-edit" data-id="${f.user_id}">Armar plan</button></div>`).join('')}</section>`;
+  h += `<section class="card stack"><span class="lbl">Tus clientes</span>${L.length ? L.map(c => { const P = c.plan || {}; const n = (P.days || []).filter(d => d.t === 'str' && (d.items || []).length).length; const due = c.status !== 'pending' && c.review_at <= todayStr();
+    return `<div class="fr"><span>${faceSm(((fr.find(f => f.user_id === c.client_id) || {}).profile || { card: {} }).card.avatar, ((fr.find(f => f.user_id === c.client_id) || {}).profile || { card: {} }).card.look)}</span><span style="min-width:0"><b>${esc(kName(c.client_id) || 'Cliente')}</b><br><small>${c.status === 'pending' ? '<b>Esperando que te acepte</b>' : `${n} días de fuerza · revisión ${due ? '<b style="color:var(--warn)">pendiente</b>' : 'el ' + fmtDate(c.review_at)}`}</small>${c.status === 'pending' ? '' : kClientStatus(c.client_id)}</span><span class="row">${c.status === 'pending' ? '' : `<button class="btn sm" data-act="k-review" data-id="${c.client_id}">Progreso</button>`}${c.status === 'pending' ? `<button class="btn sm" data-act="k-cancel" data-id="${c.client_id}">Cancelar</button>` : `<button class="btn sm primary" data-act="k-edit" data-id="${c.client_id}">Plan</button>`}</span></div>`; }).join('') : '<p class="small muted" style="margin:0">Aún no tienes clientes. Pide ser entrenador de un amigo: cuando acepte, podrás armar su plan.</p>'}</section>`;
+  if (cand.length) h += `<section class="card stack"><span class="lbl">Ser entrenador de un amigo</span>${cand.map(f => `<div class="fr"><span>${faceSm((f.profile.card || {}).avatar, (f.profile.card || {}).look)}</span><span><b>${esc(f.profile.display_name)}</b>${coachTag(f.user_id)}</span><button class="btn sm" data-act="k-ask" data-id="${f.user_id}">Pedir</button></div>`).join('')}</section>`;
   return h;
 }
 /* Cliente: aviso en Plan */
@@ -270,12 +284,13 @@ const kD = K => K.plan.days[kView(K)[K.day]];
 function kEmpty() { return { v: 0, by: '', note: '', days: K_DAYS.map(() => ({ t: 'rest', n: '', items: [] })) }; }
 function kOpen(id) {
   const c = COACH.clientOf(id);
-  const plan = c ? clone(c.plan) : kEmpty();
+  if (!c || c.status === 'pending') { toast(c ? 'Aún no te ha aceptado como entrenador' : 'Primero pide ser su entrenador'); return; }
+  const plan = kHasPlan(c.plan) ? clone(c.plan) : kEmpty();
   while ((plan.days || (plan.days = [])).length < 7) plan.days.push({ t: 'rest', n: '', items: [] });
   const first = plan.days.findIndex(d => d.t === 'str');
-  UI.kp = { cid: id, isNew: !c, plan, day: first >= 0 ? first : 0, pick: false, q: '', g: 'todos', dirty: false };
+  UI.kp = { cid: id, isNew: !kHasPlan(c.plan), plan, day: first >= 0 ? first : 0, pick: false, q: '', g: 'todos', dirty: false };
   UI.modal = { kind: 'kplan' }; renderModal(); const sh = document.querySelector('.modal .sheet'); if (sh) sh.scrollTop = 0;
-  kLoadClient(id, true).then(c => { const K = UI.kp; if (!K || K.cid !== id) return; if (c && c.data) { try { K.can = kCanSet(c.data); } catch (e) { K.can = null; } } if (UI.modal && UI.modal.kind === 'kplan') renderModal(); });
+  kLoadClient(id, true).then(c => { const K = UI.kp; if (!K || K.cid !== id) return; if (c && c.data) { try { K.can = kCanSet(c.data); } catch (e) { K.can = null; } if (K.isNew && !K.plan.days.some(d => d.t === 'str' && (d.items || []).length)) { try { K.plan.days = kPropose(c.data, null); K.cur = true; const f = K.plan.days.findIndex(d => d.t === 'str'); K.day = f >= 0 ? f : 0; } catch (e) { console.warn(e); } } } if (UI.modal && UI.modal.kind === 'kplan') renderModal(); });
 }
 function kItemHTML(x, j, n) {
   const e = EX[x.ex]; if (!e) return '';
@@ -322,7 +337,7 @@ function coachPlanModal() {
   const poHTML = po ? `<span class="lbl">Forma de entrenar</span><div class="goals">${formas.map(([k, l, d]) => `<button class="goal" data-act="k-po-split" data-v="${k}" aria-pressed="${po.split === k}"><b>${esc(l)}</b><small>${esc(d)}</small></button>`).join('')}</div>
     <div class="row between"><span class="lbl">Qué días entrena</span><small class="muted">${po.dows.length} días por semana</small></div><div class="dwpick">${DW3.map((d, i) => `<button data-act="k-po-dow" data-v="${i}" aria-pressed="${po.dows.includes(i)}">${d}</button>`).join('')}</div>` : '';
   const tools = `<section class="card stack">${step(1, 'Su perfil', '')}${kClientCard(K.cid)}</section>
-    <section class="card stack">${step(2, 'Punto de partida', cd ? 'Elige cómo y qué días entrena, y crea la propuesta con su objetivo y su equipo. Después la ajustas en el paso 3.' : 'Cargando sus datos…')}${poHTML}
+    <section class="card stack">${step(2, 'Punto de partida', cd ? (K.cur ? 'Cargué el plan que ya tiene armado: muévelo en el paso 3. También puedes empezar de cero o crear una propuesta nueva.' : 'Elige cómo y qué días entrena, y crea la propuesta con su objetivo y su equipo. Después la ajustas en el paso 3.') : 'Cargando sus datos…')}${cd ? `<div class="row" style="gap:8px"><button class="btn" style="flex:1" data-act="k-cur">${K.cur ? '↺ Su plan actual' : 'Usar el plan que ya tiene'}</button><button class="btn" style="flex:1" data-act="k-zero">Empezar de cero</button></div>` : ''}${poHTML}
     <button class="btn primary block" data-act="k-propose" ${cd ? '' : 'disabled'}>${nStr ? 'Rehacer la propuesta automática' : 'Crear propuesta automática'}</button>
     ${tpls.length || nStr ? `<div class="row" style="gap:8px;flex-wrap:wrap">${tpls.length ? `<select id="ktpl" aria-label="Usar una plantilla"><option value="">O usa una plantilla…</option>${tpls.map((t, i) => `<option value="${i}">${esc(t.n)}</option>`).join('')}</select>` : ''}${nStr ? '<button class="btn sm" data-act="k-tpl-save">Guardar como plantilla</button>' : ''}</div>` : ''}</section>`;
   const sw = K.sw ? `<div class="kswap"><b>Intercambiar el ${K_DAYS[K.day].toLowerCase()} con…</b>
@@ -414,6 +429,19 @@ function coachAct(a, b) {
     case 'k-po-dow': { const po = K.po; if (!po) break; const i = +b.dataset.v, on = po.dows.includes(i);
       if (on && po.dows.length <= 3) { toast('Mínimo 3 días por semana'); break; } if (!on && po.dows.length >= 6) { toast('Máximo 6 días: deja al menos uno de descanso'); break; }
       po.dows = on ? po.dows.filter(x => x !== i) : [...po.dows, i].sort((x, y) => x - y); renderModal(); break; }
+    case 'k-zero': { const has = K.plan.days.some(d => d.t === 'str' && (d.items || []).length);
+      if (has && !confirm('Se vacían todos los días para armarlo desde cero. ¿Continuar?')) break;
+      K.plan.days = kEmpty().days; while (K.plan.days.length < 7) K.plan.days.push({ t: 'rest', n: '', items: [] }); K.plan.wk = {}; K.cur = false; K.dirty = true; K.view = 'base'; K.day = 0; toast('Plan vacío: elige el tipo de cada día y añade ejercicios'); renderModal(); break; }
+    case 'k-ask': { const id = b.dataset.id; const nm = kName(id) || 'tu amigo'; b.disabled = true;
+      const by = (S.sys && S.sys.name) || (typeof myCardData === 'function' ? myCardData().name : '') || 'Tu entrenador';
+      COACH.savePlan(id, { by, v: Date.now(), days: [] }, true).then(() => kAfter(`Solicitud enviada a ${nm}`)).catch(e => { b.disabled = false; kErr(e, 'enviar la solicitud'); }); break; }
+    case 'k-cur': { const c = KCD[K.cid]; if (!c || !c.data) break; const has = K.plan.days.some(d => d.t === 'str' && (d.items || []).length);
+      if (has && !confirm('Se reemplazan los días del plan por el que tiene ahora. ¿Continuar?')) break;
+      try { K.plan.days = kPropose(c.data, null); K.plan.wk = {}; K.cur = true; K.dirty = true; K.view = 'base'; const f = K.plan.days.findIndex(d => d.t === 'str'); K.day = f >= 0 ? f : 0; toast('Su plan actual, listo para editar'); } catch (e) { console.warn(e); toast('No se pudo cargar su plan'); }
+      renderModal(); break; }
+    case 'k-accept': b.disabled = true; COACH.accept().then(() => kAfter('Aceptado: ya tienes entrenador')).catch(e => { b.disabled = false; kErr(e, 'aceptar'); }); break;
+    case 'k-reject': if (!confirm('¿Rechazar la solicitud? Sigues con tu plan automático.')) break; b.disabled = true; COACH.end(USER.id).then(() => kAfter('Solicitud rechazada')).catch(e => { b.disabled = false; kErr(e, 'rechazar'); }); break;
+    case 'k-cancel': if (!confirm('¿Cancelar la solicitud de entrenador?')) break; COACH.end(b.dataset.id).then(() => kAfter('Solicitud cancelada')).catch(e => kErr(e, 'cancelar')); break;
     case 'k-propose': { const c = KCD[K.cid]; if (!c || !c.data) break; const has = K.plan.days.some(d => d.t === 'str' && (d.items || []).length);
       if (has && !confirm('La propuesta reemplaza los días del plan actual. ¿Continuar?')) break;
       try { K.plan.days = kPropose(c.data, K.po); K.plan.wk = {}; K.dirty = true; K.view = 'base'; const f = K.plan.days.findIndex(d => d.t === 'str'); K.day = f >= 0 ? f : 0;
@@ -437,8 +465,8 @@ function coachAct(a, b) {
       const P = K.plan; P.v = Date.now(); if (P.wk) { for (const m of Object.keys(P.wk)) if (m < kMon(0) || !Array.isArray(P.wk[m]) || kIsId(P.wk[m])) delete P.wk[m]; if (!Object.keys(P.wk).length) delete P.wk; } P.by = (S.sys && S.sys.name) || (typeof myCardData === 'function' ? myCardData().name : '') || 'Tu entrenador';
       P.days.forEach(d => { if (d.t !== 'str') d.items = []; (d.items || []).forEach(x => { x.sets = Math.max(1, Math.min(10, Math.round(+x.sets || 3))); x.min = Math.max(1, Math.round(+x.min || 8)); x.max = Math.max(x.min, Math.round(+x.max || x.min)); x.rest = Math.max(15, Math.min(300, Math.round(+x.rest || 90))); if (x.kg != null && x.kg !== '') x.kg = Math.max(0, +x.kg); }); });
       b.disabled = true; const nm = kName(K.cid) || 'tu cliente'; const isNew = K.isNew;
-      COACH.savePlan(K.cid, P, isNew).then(() => COACH.load()).then(() => { if (!COACH.clientOf(K.cid)) throw new Error('row-level'); UI.kp = null; UI.modal = null; renderModal(); render();
-        FX.system(isNew ? 'Nuevo cliente' : 'Plan guardado', isNew ? `${nm} ya es tu cliente. Verá el plan al abrir la app.` : `${nm} verá los cambios al abrir la app.`, 'gold'); })
+      COACH.savePlan(K.cid, P, false).then(() => COACH.load()).then(() => { if (!COACH.clientOf(K.cid)) throw new Error('row-level'); UI.kp = null; UI.modal = null; renderModal(); render();
+        FX.system(isNew ? 'Plan enviado' : 'Plan guardado', isNew ? `${nm} verá su nuevo plan al abrir la app.` : `${nm} verá los cambios al abrir la app.`, 'gold'); })
         .catch(e => { b.disabled = false; kErr(e, 'guardar el plan'); });
       break; }
     case 'k-end': { const nm = kName(K.cid) || 'tu cliente'; if (!confirm(`¿Terminar el plan de ${nm}? Volverá a su plan automático y quedará solo como amigo.`)) break;

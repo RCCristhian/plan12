@@ -125,3 +125,59 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.plan12_coach_peek(uuid) from public, anon;
 grant execute on function public.plan12_coach_peek(uuid) to authenticated;
+
+-- ===== Solicitud de entrenador: el amigo tiene que aceptar =====
+-- Los planes que ya existían quedan aceptados ('active'); los nuevos empiezan 'pending'.
+alter table public.plan12_coach_plans add column if not exists status text not null default 'active' check (status in ('pending', 'active'));
+
+-- Solo el propio cliente puede cambiar el estado; lo que crea el entrenador nace pendiente.
+create or replace function public.plan12_coach_status_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    if auth.uid() is distinct from new.client_id then new.status := 'pending'; end if;
+  elsif auth.uid() is distinct from new.client_id then
+    new.status := old.status;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists plan12_coach_status_guard on public.plan12_coach_plans;
+create trigger plan12_coach_status_guard before insert or update on public.plan12_coach_plans
+  for each row execute function public.plan12_coach_status_guard();
+
+-- El cliente acepta a su entrenador
+create or replace function public.plan12_coach_accept()
+returns void language sql security definer set search_path = public as $$
+  update plan12_coach_plans set status = 'active', review_at = current_date + 21, updated_at = now()
+  where client_id = auth.uid() and status = 'pending';
+$$;
+revoke all on function public.plan12_coach_accept() from public, anon;
+grant execute on function public.plan12_coach_accept() to authenticated;
+
+-- El entrenador solo ve los entrenos completos de quien ya lo aceptó
+create or replace function public.plan12_coaches(u uuid, c uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from plan12_coach_plans p where p.coach_id = u and p.client_id = c and p.status = 'active');
+$$;
+
+-- Lectura limitada para armar el plan: también sus cambios de ejercicios (para partir de su plan actual)
+create or replace function public.plan12_coach_peek(p_client uuid)
+returns table (data jsonb, updated_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+           'profile',   d.data->'profile',
+           'program',   d.data->'program',
+           'gym',       d.data->'gym',
+           'weekCfg',   d.data->'weekCfg',
+           'progress',  d.data->'progress',
+           'body',      d.data->'body',
+           'block',     d.data->'block',
+           'planEdits', d.data->'planEdits',
+           'sys',       jsonb_build_object('avatar', d.data->'sys'->'avatar')),
+         d.updated_at
+  from plan12_user_data d
+  where d.user_id = p_client
+    and plan12_is_coach(auth.uid())
+    and (plan12_are_friends(auth.uid(), p_client) or plan12_coaches(auth.uid(), p_client));
+$$;
