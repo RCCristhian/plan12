@@ -522,10 +522,27 @@ Object.assign(SLOTS,{
   sr_shoulder:{casa:['press_militar','laterales','flex_pared'],gym:['press_hombro_maq','press_militar']},
   sr_bi:{casa:['martillo','curl_toalla'],gym:['curl_polea','martillo']},
   sr_tri:{casa:['ext_overhead','flex_pared'],gym:['triceps_polea','ext_overhead']},
-  sr_core:{casa:['dead_bug'],gym:['dead_bug']},
+  sr_core:{casa:['dead_bug','bird_dog','plancha_rodillas'],gym:['dead_bug','bird_dog','plancha_rodillas']},
   sr_bal1:{casa:['tandem_pie'],gym:['tandem_pie']},
   sr_bal2:{casa:['una_pierna'],gym:['una_pierna']},
   sr_bal3:{casa:['marcha_talon'],gym:['marcha_talon']},
+});
+/* Básicos con peso corporal (sin material) */
+Object.assign(EX,{
+  polichinelas:{n:'Polichinelas (jumping jacks)',kind:'bw',start:0,impact:1,anim:'jacks',m:'Cuerpo completo, cardio, gemelos',harder:'más rápido o más tiempo seguido',
+    cues:['De pie, pies juntos y brazos a los lados.','Salta abriendo las piernas y sube los brazos por encima de la cabeza.','Salta otra vez cerrando las piernas y bajando los brazos.','Cae suave sobre la punta de los pies.'],err:['Caer de golpe sobre los talones.','Subir los brazos a medias.'],yt:'polichinelas jumping jacks técnica',alts:['polichinelas_ns','rodillas_arriba']},
+  polichinelas_ns:{n:'Polichinelas sin salto',kind:'bw',start:0,anim:'step_jacks',m:'Cuerpo completo, cardio, hombros',harder:'polichinelas con salto',
+    cues:['De pie, pies juntos y brazos a los lados.','Da un paso al lado mientras subes los brazos por encima de la cabeza.','Vuelve el pie al centro bajando los brazos.','Repite hacia el otro lado, a buen ritmo.'],err:['Encorvar la espalda.','Subir los brazos a medias.'],yt:'polichinelas sin salto bajo impacto',alts:['polichinelas','rodillas_arriba']},
+  plancha_rodillas:{n:'Plancha con rodillas apoyadas',kind:'time',start:0,anim:'knee_plank',m:'Core',harder:'plancha frontal sobre las puntas de los pies',
+    cues:['Antebrazos en el suelo, codos bajo los hombros.','Rodillas apoyadas y cuerpo recto de las rodillas a la cabeza.','Aprieta el abdomen y los glúteos, sin hundir la cadera.','Respira con normalidad.'],err:['Subir la cadera.','Hundir la zona lumbar.'],yt:'plancha con rodillas apoyadas',alts:['plancha','dead_bug']},
+  sentadilla_bw:{n:'Sentadilla sin peso',kind:'bw',start:0,anim:'air_squat',m:'Cuádriceps, glúteo',harder:'sentadilla goblet o bajar en 3 s',
+    cues:['Pies a la anchura de los hombros, puntas algo abiertas.','Lleva la cadera atrás y abajo con los brazos al frente.','Baja hasta que los muslos queden paralelos al suelo (o hasta donde estés cómodo).','Sube empujando el suelo con todo el pie.'],err:['Rodillas hacia dentro.','Levantar los talones.'],yt:'sentadilla sin peso técnica',alts:['silla_sentarse','goblet']},
+  sentadilla_pared:{n:'Sentadilla isométrica en la pared',kind:'time',start:0,anim:'wall_sit',m:'Cuádriceps, glúteo',harder:'bajar hasta muslos paralelos o aguantar más',
+    cues:['Espalda apoyada en la pared, pies un paso por delante.','Baja deslizando la espalda hasta doblar las rodillas (hasta 90°, o menos si molesta).','Rodillas sobre los tobillos y peso en los talones.','Aguanta respirando con calma.'],err:['Rodillas por delante de las puntas de los pies.','Separar la espalda de la pared.'],yt:'sentadilla isometrica pared wall sit',alts:['sentadilla_bw','silla_sentarse']},
+  bird_dog:{n:'Bird dog (cuadrupedia brazo y pierna)',kind:'bw',uni:true,start:0,anim:'bird_dog',m:'Core, lumbares, glúteo',harder:'aguantar 3 s estirado',
+    cues:['A cuatro patas: manos bajo los hombros y rodillas bajo la cadera.','Estira un brazo al frente y la pierna contraria hacia atrás.','Espalda plana, sin girar la cadera.','Vuelve despacio y cambia de lado.'],err:['Arquear la espalda.','Subir la pierna por encima de la cadera.'],yt:'bird dog ejercicio técnica',alts:['dead_bug','superman']},
+  rodillas_arriba:{n:'Marcha con rodillas arriba',kind:'time',start:0,anim:'high_knees',m:'Cardio, cadera, core',harder:'más rápido o al trote (con impacto)',
+    cues:['De pie, tronco recto y mirada al frente.','Sube una rodilla hasta la altura de la cadera.','Bájala y sube la otra, moviendo los brazos al ritmo.','Lleva un ritmo que te deje hablar.'],err:['Echar el tronco hacia atrás.','Subir poco la rodilla.'],yt:'marcha rodillas arriba bajo impacto',alts:['polichinelas_ns','caminar']},
 });
 /* Rol B = equilibrio (segundos) */
 const SR_TEMPLATES={
@@ -659,5 +676,7 @@ Object.assign(TOKEN_MAP.gym,{bandh:['bandas_g'],bandm:['bandas_g'],fitball:['fit
   ins('single','zancada_desliz','step_up');ins('single3','zancada_desliz','zancada');
   ins('pushbw','flex_chaleco','^');
   ins('core_ext','plancha_fitball','rueda');ins('core','crunch_fitball','dead_bug');ins('core','slam_balon');ins('core','escaladores_desliz');
-  ins('core2','pallof_banda','pallof');ins('core3','giros_balon','giros_rusos');ins('core3','pallof_banda','pallof');
+  ins('core2','pallof_banda','pallof');
+  for(const w of ['casa','gym']){const put=(sl,id)=>{const L=SLOTS[sl][w];if(!L.includes(id))L.push(id);};
+    put('core_ext','plancha_rodillas');put('core2','bird_dog');put('squat','sentadilla_bw');put('squat2','sentadilla_bw');put('squat3','sentadilla_bw');put('quad','sentadilla_pared');}ins('core3','giros_balon','giros_rusos');ins('core3','pallof_banda','pallof');
 })();

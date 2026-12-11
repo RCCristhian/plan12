@@ -468,5 +468,5 @@ document.addEventListener('change', e => {
     toast(`Plantilla «${t.n}» aplicada`); renderModal(); return; }
   if (el.id !== 'kcopy') return;
   const src = K.plan.days[+el.value]; const D = kD(K);
-  D.items = clone(src.items || []); if (!D.n) D.n = src.n || ''; D.t = 'str'; K.dirty = true; renderModal();
+  D.items = clone(src.items || []); if (src.n) D.n = src.n; if (src.sub) D.sub = src.sub; D.t = 'str'; K.dirty = true; renderModal();
 });

@@ -426,3 +426,19 @@ sentadilla_chaleco:{pos:'Con el chaleco bien ajustado, de pie con los pies a la 
 comba:{pos:'De pie con la comba detrás de los talones, codos pegados al cuerpo y manos a la altura de la cadera.',
  mov:['Gira la cuerda con las muñecas, no con los brazos.','Salta bajo, sobre la punta de los pies, justo cuando pasa la cuerda.','Cae suave con las rodillas un poco dobladas.'],resp:'Respira rítmico por la nariz y la boca.',siente:'Gemelos y pulso alto.'},
 });
+Object.assign(HOWTO,{
+polichinelas:{pos:'De pie, pies juntos, brazos estirados a los lados del cuerpo y mirada al frente.',
+ mov:['Salta abriendo las piernas algo más que los hombros y, a la vez, sube los brazos estirados por los lados hasta juntarlos sobre la cabeza.','Salta otra vez cerrando las piernas y bajando los brazos a los lados.','Cae siempre suave, sobre la punta de los pies y con las rodillas un poco dobladas.'],resp:'Respira de forma rítmica, sin aguantar el aire.',siente:'Pulsaciones arriba, hombros y gemelos.'},
+polichinelas_ns:{pos:'De pie, pies juntos y brazos a los lados del cuerpo.',
+ mov:['Da un paso al lado con un pie mientras subes los brazos estirados por encima de la cabeza.','Vuelve el pie al centro bajando los brazos.','Repite hacia el otro lado y ve alternando a buen ritmo, sin saltar.'],resp:'Respira de forma rítmica.',siente:'Pulsaciones arriba y hombros, sin impacto en las rodillas.'},
+plancha_rodillas:{pos:'Boca abajo apoyado en los antebrazos, codos bajo los hombros y rodillas apoyadas en el suelo (pies en el aire o apoyados).',
+ mov:['Levanta la cadera hasta dejar el cuerpo recto de las rodillas a la cabeza.','Aprieta el abdomen y los glúteos y mantén la posición.','Si notas la zona lumbar, mete un poco la pelvis.'],resp:'Respira con calma durante todo el tiempo.',siente:'Abdomen; un poco los hombros.'},
+sentadilla_bw:{pos:'De pie con los pies a la anchura de los hombros, puntas algo hacia fuera.',
+ mov:['Lleva la cadera atrás y abajo mientras subes los brazos al frente para equilibrarte.','Baja con el pecho alto hasta que los muslos queden paralelos al suelo, o hasta donde estés cómodo.','Sube empujando el suelo con todo el pie hasta quedar de pie.'],resp:'Inspira al bajar, espira al subir.',siente:'Muslos y glúteos.'},
+sentadilla_pared:{pos:'De pie con la espalda apoyada en la pared y los pies un paso por delante, a la anchura de la cadera.',
+ mov:['Baja deslizando la espalda por la pared hasta que las rodillas queden dobladas (hasta 90°).','Rodillas justo encima de los tobillos y peso en los talones.','Aguanta el tiempo marcado y sube deslizando la espalda.'],resp:'Respira con calma, sin aguantar el aire.',siente:'Muslos (cuádriceps); también glúteos.'},
+bird_dog:{pos:'A cuatro patas: manos bajo los hombros, rodillas bajo la cadera y espalda plana.',
+ mov:['Estira un brazo al frente y la pierna contraria hacia atrás hasta dejarlos en línea con la espalda.','Aguanta un momento sin girar la cadera ni arquear la espalda.','Vuelve despacio a cuatro patas y cambia de lado.'],resp:'Espira al estirar, inspira al volver.',siente:'Abdomen, zona lumbar y glúteo de la pierna que se estira.'},
+rodillas_arriba:{pos:'De pie, tronco recto y brazos doblados a los lados.',
+ mov:['Sube una rodilla hasta la altura de la cadera.','Bájala y sube la otra, como marchando en el sitio.','Mueve los brazos al ritmo de las piernas (brazo contrario a la rodilla que sube).'],resp:'Respira de forma rítmica; el ritmo debe dejarte hablar.',siente:'Pulsaciones arriba, parte delantera de la cadera y abdomen.'},
+});
