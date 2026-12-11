@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#0A0908">
 <script>try{{document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-10f">
+<link rel="manifest" href="manifest.json?v=2026-12-10g">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-10f">
-<link rel="stylesheet" href="pin.css?v=2026-12-10f">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-10f">
+<meta name="statup-build" content="2026-12-10g">
+<link rel="stylesheet" href="pin.css?v=2026-12-10g">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-10g">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1280,6 +1280,8 @@ html[data-style] #restbar.end .btn{color:var(--ink);border-color:color-mix(in sr
 #restbar.end .rb-minus,#restbar.end [data-act=rest-add]{display:none}
 @keyframes rbpulse{0%,100%{box-shadow:0 -8px 22px color-mix(in srgb,var(--ok) 30%,transparent)}50%{box-shadow:0 -10px 34px color-mix(in srgb,var(--ok) 65%,transparent)}}
 @media (prefers-reduced-motion: reduce){#restbar.end{animation:none}}
+/* Selectores de opciones: si van solos en su línea ocupan todo el ancho con botones repartidos; dentro de una fila con texto siguen compactos */
+html body .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}html body .seg>button{justify-content:center;text-align:center;min-width:0}html body .row .seg{display:inline-flex;width:auto}html body .seg.seg3{grid-auto-flow:row;grid-template-columns:1fr 1fr}html body .row .seg>button{flex:0 1 auto}
 </style>
 </head>
 <body>
@@ -1325,19 +1327,19 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-10f"></script>
+<script src="config.js?v=2026-12-10g"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-10f"></script>
-<script src="js/catalog.js?v=2026-12-10f"></script>
-<script src="js/figure3d.js?v=2026-12-10f"></script>
-<script src="js/system.js?v=2026-12-10f"></script>
-<script src="js/fx.js?v=2026-12-10f"></script>
-<script src="js/art.js?v=2026-12-10f"></script>
-<script src="js/howto.js?v=2026-12-10f"></script>
-<script src="js/social.js?v=2026-12-10f"></script>
-<script src="js/guild.js?v=2026-12-10f"></script>
-<script src="js/coach.js?v=2026-12-10f"></script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-10f').catch(()=>{}));</script>
+<script src="pin.js?v=2026-12-10g"></script>
+<script src="js/catalog.js?v=2026-12-10g"></script>
+<script src="js/figure3d.js?v=2026-12-10g"></script>
+<script src="js/system.js?v=2026-12-10g"></script>
+<script src="js/fx.js?v=2026-12-10g"></script>
+<script src="js/art.js?v=2026-12-10g"></script>
+<script src="js/howto.js?v=2026-12-10g"></script>
+<script src="js/social.js?v=2026-12-10g"></script>
+<script src="js/guild.js?v=2026-12-10g"></script>
+<script src="js/coach.js?v=2026-12-10g"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-10g').catch(()=>{}));</script>
 <script>
 "use strict";
 /* =========================================================
@@ -3315,7 +3317,7 @@ const GYM_BAR_FIELDS=[['olyBar','Barra olímpica',[20,15,10]],['zBar','Barra Z',
 function barBox(scope,field,label,chips,val,ok){
   return `<div class="barw ${ok?'':'todo'}"><div class="barw-h"><b>${label}: ¿cuánto pesa?</b>${ok?'<span class="chip ok">Confirmado</span>':'<span class="chip warn">Confírmalo</span>'}</div>
     <div class="barw-r"><label class="barw-in"><input type="number" inputmode="decimal" step="0.5" min="0" id="${scope}-${field}" data-set="1" data-barok="${scope}:${field}" value="${val}" aria-label="Peso de la ${label.toLowerCase()} en kg"><span>kg</span></label>
-    <div class="seg">${chips.map(v=>`<button data-act="bar-w" data-s="${scope}" data-f="${field}" data-v="${v}" aria-pressed="${ok&&+val===v}">${v} kg</button>`).join('')}</div></div></div>`;
+    <div class="seg">${[...chips].sort((a,b)=>a-b).map(v=>`<button data-act="bar-w" data-s="${scope}" data-f="${field}" data-v="${v}" aria-pressed="${ok&&+val===v}">${v} kg</button>`).join('')}</div></div></div>`;
 }
 function barsPending(){if(where()==='gym')return GYM_BAR_FIELDS.filter(([f])=>!(S.gym.barOk||{})[f]).length>0&&false;const e=S.profile.equip,it=e.items||{},ok=e.barOk||{};return Object.entries(BAR_FIELDS).filter(([k,[f]])=>it[k]&&!ok[f]).map(([k,[f,l]])=>l);}
 /* Al cambiar el equipo el plan se rehace solo (mejor ejercicio posible por hueco y cargas que puedes montar). Aquí se enseña qué cambió respecto a cuando abriste la página */
@@ -3351,7 +3353,7 @@ function eqHomeHTML(){const e=S.profile.equip,it=e.items||{};
     <button class="eqadd" data-act="tbl-add" data-t="${key}">+ Añadir peso</button></div>`;
   const barIn=k=>{const bf=BAR_FIELDS[k];if(!bf)return '';const [f,,ch]=bf;const ok=(e.barOk||{})[f],v=e[f];
     return `<div class="barw eqbar ${ok?'':'todo'}"><div class="eqbar-h"><span>¿Cuánto pesa la barra?</span>${ok?'<span class="chip ok">Confirmado</span>':'<span class="chip warn">Confírmalo</span>'}</div>
-      <div class="eqbar-r"><label class="barw-in"><input type="number" inputmode="decimal" step="0.5" min="0" id="eq-${f}" data-set="1" data-barok="eq:${f}" value="${v}" aria-label="Peso de la barra en kg"><span>kg</span></label><div class="seg">${ch.map(x=>`<button data-act="bar-w" data-s="eq" data-f="${f}" data-v="${x}" aria-pressed="${ok&&+v===x}">${x} kg</button>`).join('')}</div></div></div>`;};
+      <div class="eqbar-r"><label class="barw-in"><input type="number" inputmode="decimal" step="0.5" min="0" id="eq-${f}" data-set="1" data-barok="eq:${f}" value="${v}" aria-label="Peso de la barra en kg"><span>kg</span></label><div class="seg">${[...ch].sort((a,b)=>a-b).map(x=>`<button data-act="bar-w" data-s="eq" data-f="${f}" data-v="${x}" aria-pressed="${ok&&+v===x}">${x} kg</button>`).join('')}</div></div></div>`;};
   const G=n=>(EQUIP_HOME.find(g=>g.g===n)||{items:[]}).items;const bars=G('Barras y discos'),free=G('Pesos libres');
   const rest=EQUIP_HOME.filter(g=>!['Barras y discos','Pesos libres'].includes(g.g));
   const has50=HOME_BARS.some(b=>b[4]&&it[b[1]]),has25=HOME_BARS.some(b=>!b[4]&&it[b[1]]);
