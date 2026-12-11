@@ -430,10 +430,10 @@ const SLOTS={
  * H repeticiones altas, C core, T isométrico, PB tirón con peso corporal, N negativas.
  */
 const TEMPLATES={
-  UA:{n:'Upper A',sub:'Empuje + espalda',ab:'UA',slots:[['hpush','M'],['hpull','M'],['ipush','S'],['vpull','PB'],['neg','N'],['hpull3','S'],['vpush','S'],['bi','A','A'],['tri','A','A']]},
-  LA:{n:'Lower A',sub:'Sentadilla + core',ab:'LA',slots:[['squat','M'],['hinge','M'],['single','S'],['glute','S'],['quad','A'],['calf','H'],['core_ext','C']]},
-  UB:{n:'Upper B',sub:'Espalda + hombro + brazos',ab:'UB',slots:[['vpull2','PB'],['ipush2','M'],['hpull2','S'],['pushbw','S'],['lat','H','B'],['rear','H','B'],['bi2','A','C'],['tri2','A','C']]},
-  LB:{n:'Lower B',sub:'Bisagra + unilateral + core',ab:'LB',slots:[['hinge2','M'],['squat2','M'],['single2','S'],['single3','S'],['ham','A'],['glute2','H'],['core','C','D'],['core2','C','D'],['core3','T','D']]},
+  UA:{n:'Tren superior A',sub:'Empuje + espalda',ab:'SA',slots:[['hpush','M'],['hpull','M'],['ipush','S'],['vpull','PB'],['neg','N'],['hpull3','S'],['vpush','S'],['bi','A','A'],['tri','A','A']]},
+  LA:{n:'Tren inferior A',sub:'Sentadilla + core',ab:'IA',slots:[['squat','M'],['hinge','M'],['single','S'],['glute','S'],['quad','A'],['calf','H'],['core_ext','C']]},
+  UB:{n:'Tren superior B',sub:'Espalda + hombro + brazos',ab:'SB',slots:[['vpull2','PB'],['ipush2','M'],['hpull2','S'],['pushbw','S'],['lat','H','B'],['rear','H','B'],['bi2','A','C'],['tri2','A','C']]},
+  LB:{n:'Tren inferior B',sub:'Bisagra + unilateral + core',ab:'IB',slots:[['hinge2','M'],['squat2','M'],['single2','S'],['single3','S'],['ham','A'],['glute2','H'],['core','C','D'],['core2','C','D'],['core3','T','D']]},
   FA:{n:'Cuerpo completo A',sub:'Sentadilla + empuje + tirón',ab:'F1',slots:[['squat','M'],['hpush','M'],['vpull','PB'],['hinge','S'],['lat','H'],['core_ext','C']]},
   FB:{n:'Cuerpo completo B',sub:'Bisagra + hombro + remo',ab:'F2',slots:[['hinge2','M'],['vpush','M'],['hpull','M'],['single','S'],['tri','A','A'],['bi','A','A'],['core','C']]},
   FC:{n:'Cuerpo completo C',sub:'Unilateral + inclinado + glúteo',ab:'F3',slots:[['single2','M'],['ipush','M'],['hpull2','M'],['glute','S'],['rear','H'],['calf','H'],['core3','T']]},
