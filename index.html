@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#0A0908">
 <script>try{{document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-11e">
+<link rel="manifest" href="manifest.json?v=2026-12-15a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-11e">
-<link rel="stylesheet" href="pin.css?v=2026-12-11e">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-11e">
+<meta name="statup-build" content="2026-12-15a">
+<link rel="stylesheet" href="pin.css?v=2026-12-15a">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-15a">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1343,19 +1343,19 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-11e"></script>
+<script src="config.js?v=2026-12-15a"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-11e"></script>
-<script src="js/catalog.js?v=2026-12-11e"></script>
-<script src="js/figure3d.js?v=2026-12-11e"></script>
-<script src="js/system.js?v=2026-12-11e"></script>
-<script src="js/fx.js?v=2026-12-11e"></script>
-<script src="js/art.js?v=2026-12-11e"></script>
-<script src="js/howto.js?v=2026-12-11e"></script>
-<script src="js/social.js?v=2026-12-11e"></script>
-<script src="js/guild.js?v=2026-12-11e"></script>
-<script src="js/coach.js?v=2026-12-11e"></script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-11e').catch(()=>{}));</script>
+<script src="pin.js?v=2026-12-15a"></script>
+<script src="js/catalog.js?v=2026-12-15a"></script>
+<script src="js/figure3d.js?v=2026-12-15a"></script>
+<script src="js/system.js?v=2026-12-15a"></script>
+<script src="js/fx.js?v=2026-12-15a"></script>
+<script src="js/art.js?v=2026-12-15a"></script>
+<script src="js/howto.js?v=2026-12-15a"></script>
+<script src="js/social.js?v=2026-12-15a"></script>
+<script src="js/guild.js?v=2026-12-15a"></script>
+<script src="js/coach.js?v=2026-12-15a"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-15a').catch(()=>{}));</script>
 <script>
 "use strict";
 /* =========================================================
@@ -2148,13 +2148,32 @@ function addExToSession(id){const d=S.draft,e=EX[id];const sl=addedItem(d.type,i
 function muscleGroup(e){const m=((e&&e.m)||'').split(',')[0].toLowerCase();
   if(/pecho/.test(m))return 'pecho';if(/dorsal|espalda|remo/.test(m))return 'espalda';if(/cuádr|cuadr|glúte|glute|isquio|pierna|femoral/.test(m))return 'pierna';
   if(/hombro|deltoide/.test(m))return 'hombro';if(/bícep|bicep/.test(m))return 'biceps';if(/trícep|tricep/.test(m))return 'triceps';return m||'otro';}
-function warmPlan(it,warm){const e=EX[it.exId],p=it.presc;if(!e||!['bb','db','maq'].includes(e.kind)||!(p.load>0))return [];
-  const g=muscleGroup(e);if(warm.has(g))return [];const heavy=e.kind==='bb'||(it.main&&p.load>=20);
-  if(!(it.main||(e.kind==='bb'&&p.load>=30)))return [];if(p.load<(e.kind==='db'?8:e.kind==='bb'?25:20))return [];
-  const steps=heavy?[[.5,8],[.75,4]]:[[.6,6]];
-  const out=[];for(const [f,r] of steps){const l=nearestLoad(it.exId,p.load*f);if(l<p.load*.92&&!out.some(x=>x.load===l))out.push({load:l,reps:'',done:false,warm:true,target:r});}
+/* Series de aproximación (2026-12-15, regla nueva):
+   - Se calcula por MOVIMIENTO y por músculo, no solo «el primer ejercicio del músculo».
+   - El primer ejercicio con carga del músculo lleva la rampa completa (más series cuanto más pesado y menos repeticiones).
+   - Un ejercicio pesado de OTRO movimiento del mismo músculo (remo con barra después del jalón, peso muerto después de sentadilla)
+     lleva rampa corta; del mismo movimiento (press inclinado después del plano), solo 1 serie.
+   - Los ejercicios con peso corporal (dominadas, flexiones) NO calientan la barra: no cuentan como calentamiento.
+   - Los accesorios (curl, tríceps, laterales) solo llevan 1 serie ligera si son lo primero que se hace de ese músculo. */
+const WP_RAMP=[[[.4,8],[.6,5],[.75,3],[.88,1]],[[.5,8],[.7,5],[.85,2]],[[.5,8],[.75,4]]];
+const WP_MIN={bb:25,db:8,maq:20,kb:8};
+function warmPlan(it,seen){const e=EX[it.exId],p=it.presc;if(!e||!WP_MIN[e.kind]||!(p.load>0)||p.load<WP_MIN[e.kind])return [];
+  const g=muscleGroup(e),pat=String(it.slotKey||it.slot||'').replace(/\d+$/,'')||g;
+  const comp=!!it.main||BIG_SLOTS.has(it.slotKey||it.slot);
+  const prev=seen[g]||{pats:new Set(),n:0};
+  if((prev.n>0||!comp)&&p.load<2*WP_MIN[e.kind])return [];/* cargas ligeras: sin aproximación si el músculo ya está caliente o es accesorio */
+  let steps;
+  if(comp){
+    const t=+p.target||+p.min||8;let r=WP_RAMP[t<=6?0:t<=10?1:2].map(x=>[...x]);
+    if((e.kind==='maq'||e.kind==='db')&&r.length>2)r=r.slice(1);
+    if(prev.n>0)r=prev.pats.has(pat)?r.slice(-1):r.slice(-2);
+    steps=r;
+  }else{const rel={biceps:'espalda',triceps:'pecho',hombro:'pecho'}[g];steps=(prev.n>0||(rel&&seen[rel]&&seen[rel].n>=1))?[]:[[.6,8]];}
+  const out=[];for(const [f,r] of steps){const l=nearestLoad(it.exId,p.load*f);if(l<p.load*.93&&l>=p.load*.25&&!out.some(x=>x.load===l))out.push({load:l,reps:'',done:false,warm:true,target:r,rest:f>=.85?120:f>=.7?75:45});}
   return out;}
-function addWarmups(items){const warm=new Set();items.forEach(it=>{const w=warmPlan(it,warm);if(w.length)it.sets=[...w,...it.sets];const e=EX[it.exId];if(e&&e.kind!=='cardio')warm.add(muscleGroup(e));});}
+function addWarmups(items){const seen={};items.forEach(it=>{const w=warmPlan(it,seen);if(w.length)it.sets=[...w,...it.sets];const e=EX[it.exId];
+  if(e&&isLoadedKind(e)){const g=muscleGroup(e),pat=String(it.slotKey||it.slot||'').replace(/\d+$/,'')||g;const o=seen[g]||(seen[g]={pats:new Set(),n:0});if(it.main||BIG_SLOTS.has(it.slotKey||it.slot)){o.n++;o.pats.add(pat);}else if(!o.n)o.n=0.5;}});}
+const isLoadedKind=e=>['bb','db','maq','kb'].includes(e.kind);
 const workSets=it=>it.sets.filter(x=>!x.warm);
 /* Orden de las series (las superseries se alternan) y la serie que toca ahora */
 function setOrder(items){const out=[],seen=new Set();items.forEach((it,i)=>{if(seen.has(i))return;
@@ -3822,7 +3841,7 @@ document.addEventListener('click',e=>{
         if(nx&&!s.warm){const nit=d.items[nx[0]];if(nit.ss&&nit.ss!==it.ss){const nm=d.items.filter(x=>x.ss===nit.ss).map(x=>EX[x.exId].n);toast(`⇄ Entras en la Superserie ${nit.ss}: alterna ${nm.length>1?nm.slice(0,-1).join(', ')+' y '+nm[nm.length-1]:nm[0]}`);vibrate([60,60,60]);}}
         if(!nx){if(REST.on)stopRest();UI.modal={kind:'sessdone'};vibrate([80,60,160]);}
         else if(S.profile.autoRest){
-          if(s.warm){startRest(60,'Aproximación hecha',nx?`Siguiente: ${EX[d.items[nx[0]].exId].n}`:'',{next:nx,mini:true});}
+          if(s.warm){startRest(s.rest||60,'Aproximación hecha',nx?`Siguiente: ${EX[d.items[nx[0]].exId].n}`:'',{next:nx,mini:true});}
           else if(it.ss&&nx&&d.items[nx[0]].ss===it.ss&&nx[0]>i){startRest(15,`⇄ Superserie ${it.ss} · cambia de ejercicio`,`Ahora: ${EX[d.items[nx[0]].exId].n}`,{next:nx,mini:true});}
           else{const allSets=workSets(it).every(x=>x.done);if(allSets&&nx[0]!==i&&!(it.ss&&d.items[nx[0]].ss===it.ss)){exDonePill(it);showExDone(nx);vibrate([60,60]);}else startRest(it.presc.rest,allSets?'Ejercicio completado':`Descanso · ${EX[it.exId].n}`,'',{next:nx,exId:it.exId,base:it.presc.rest});}
         }
