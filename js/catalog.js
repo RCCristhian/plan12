@@ -405,6 +405,7 @@ const SLOTS={
   calf:{n:'Gemelos',casa:['gemelos','gemelos_bw'],gym:['gemelos_maq','gemelos','gemelos_bw']},
   lat:{n:'Hombro lateral',casa:['laterales','flex_pica','elev_frontales','press_arnold','remo_menton'],gym:['laterales','press_hombro_maq','elev_frontales','remo_menton']},
   trap:{n:'Trapecio',casa:['encogimientos','encogimientos_barra','paseo_granjero'],gym:['encogimientos','encogimientos_barra','paseo_granjero']},
+  trap2:{n:'Trapecio (variante)',casa:['paseo_granjero','encogimientos_barra','encogimientos'],gym:['paseo_granjero','encogimientos_barra','encogimientos']},
   fore:{n:'Antebrazo',casa:['curl_muneca','curl_inverso','paseo_granjero'],gym:['curl_muneca','curl_inverso','paseo_granjero']},
   rear:{n:'Hombro posterior',casa:['pajaros','yt_suelo'],gym:['pajaros_maq','face_pull','pajaros']},
   bi:{n:'Bíceps',casa:['curl_z','martillo','curl_toalla','curl_alterno','curl_barra','curl_concentrado','curl_inclinado'],gym:['curl_polea','curl_z','martillo','curl_alterno','curl_predicador','curl_barra','curl_inclinado','curl_concentrado']},
@@ -431,27 +432,33 @@ const SLOTS={
  */
 const TEMPLATES={
   UA:{n:'Tren superior A',sub:'Empuje + espalda',ab:'SA',slots:[['hpush','M'],['hpull','M'],['ipush','S'],['vpull','PB'],['neg','N'],['hpull3','S'],['vpush','S'],['bi','A','A'],['tri','A','A']]},
-  LA:{n:'Tren inferior A',sub:'Sentadilla + core',ab:'IA',slots:[['squat','M'],['hinge','M'],['single','S'],['glute','S'],['quad','A'],['calf','H'],['core_ext','C']]},
+  LA:{n:'Tren inferior A',sub:'Sentadilla + core',ab:'IA',slots:[['squat','M'],['hinge','M'],['single','S'],['glute','S'],['quad','A'],['calf','H'],['core_ext','C','C'],['core','C','C'],['core3','T','C']]},
   UB:{n:'Tren superior B',sub:'Espalda + hombro + brazos',ab:'SB',slots:[['vpull2','PB'],['ipush2','M'],['hpull2','S'],['pushbw','S'],['lat','H','B'],['rear','H','B'],['bi2','A','C'],['tri2','A','C']]},
   LB:{n:'Tren inferior B',sub:'Bisagra + unilateral + core',ab:'IB',slots:[['hinge2','M'],['squat2','M'],['single2','S'],['single3','S'],['ham','A'],['glute2','H'],['core','C','D'],['core2','C','D'],['core3','T','D']]},
   FA:{n:'Cuerpo completo A',sub:'Sentadilla + empuje + tirón',ab:'F1',slots:[['squat','M'],['hpush','M'],['vpull','PB'],['hinge','S'],['lat','H'],['core_ext','C']]},
   FB:{n:'Cuerpo completo B',sub:'Bisagra + hombro + remo',ab:'F2',slots:[['hinge2','M'],['vpush','M'],['hpull','M'],['single','S'],['tri','A','A'],['bi','A','A'],['core','C']]},
   FC:{n:'Cuerpo completo C',sub:'Unilateral + inclinado + glúteo',ab:'F3',slots:[['single2','M'],['ipush','M'],['hpull2','M'],['glute','S'],['rear','H'],['calf','H'],['core3','T']]},
-  PUSH:{n:'Empuje',sub:'Pecho + hombro + tríceps',ab:'EM',slots:[['hpush','M'],['vpush','M'],['ipush','S'],['fly','S'],['lat','H'],['tri','A'],['tri2','A']]},
+  PUSH:{n:'Empuje',sub:'Pecho + hombro + tríceps',ab:'EM',slots:[['hpush','M'],['vpush','M'],['ipush','S'],['fly','S'],['lat','H'],['trap','A'],['trap2','A'],['tri','A'],['tri2','A']]},
   PULL:{n:'Tirón',sub:'Espalda + bíceps',ab:'TI',slots:[['vpull','PB'],['hpull','M'],['hpull2','S'],['rear','H'],['bi','A'],['bi2','A'],['core','C']]},
-  LEGS:{n:'Pierna',sub:'Cuádriceps + isquios + glúteo',ab:'PI',slots:[['squat','M'],['hinge','M'],['single','S'],['quad','A'],['ham','A'],['adduct','A'],['calf','H'],['core_ext','C']]},
-  /* Rutina clásica por grupos musculares (estructura de 5 días: pecho-hombro-tríceps, espalda-bíceps-antebrazo, pierna-trapecio) */
-  KPHT:{n:'Pecho, hombro y tríceps',sub:'Pecho + hombro + tríceps',ab:'PH',slots:[['ipush','M'],['hpush','M'],['fly','S'],['vpush2','S'],['lat','H'],['tri2','A'],['tri','A']]},
+  LEGS:{n:'Pierna',sub:'Cuádriceps + isquios + glúteo',ab:'PI',slots:[['squat','M'],['hinge','M'],['single','S'],['quad','A'],['ham','A'],['adduct','A'],['calf','H'],['core_ext','C','C'],['core','C','C'],['core3','T','C']]},
+  /* Rutina clásica por grupos musculares (estructura de 5 días: pecho-hombro-trapecio-tríceps, espalda-bíceps-antebrazo, pierna-abdomen) */
+  KPHT:{n:'Pecho, hombro y tríceps',sub:'Pecho + hombro + trapecio + tríceps',ab:'PH',slots:[['ipush','M'],['hpush','M'],['fly','S'],['vpush2','S'],['lat','H'],['trap','A'],['trap2','A'],['tri2','A'],['tri','A']]},
   KEBA:{n:'Espalda, bíceps y antebrazo',sub:'Espalda + bíceps + antebrazo',ab:'EB',slots:[['vpull','PB'],['hpull','M'],['vpull2','S'],['hpull2','S'],['rear','H'],['bi3','A'],['bi2','A'],['fore','H']]},
-  KPTR:{n:'Pierna y trapecio',sub:'Pierna + trapecio',ab:'PT',slots:[['squat','M'],['hinge','M'],['single','S'],['glute','A'],['calf','H'],['trap','A'],['core_ext','C']]},
+  KPTR:{n:'Pierna y abdomen',sub:'Pierna + abdomen',ab:'PA',slots:[['squat','M'],['hinge','M'],['single','S'],['glute','A'],['calf','H'],['core_ext','C','C'],['core','C','C'],['core3','T','C']]},
   /* Rutina clásica antigua: 2 músculos por día (se conserva para el historial) */
   CPT:{n:'Pecho y tríceps',sub:'Pecho + tríceps',ab:'PT',slots:[['hpush','M'],['ipush','M'],['fly','S'],['pushbw','S'],['tri','A'],['tri2','A'],['core','C']]},
   CEB:{n:'Espalda y bíceps',sub:'Espalda + bíceps',ab:'EB',slots:[['vpull','PB'],['hpull','M'],['hpull2','S'],['vpull2','S'],['rear','H'],['bi','A'],['bi2','A']]},
-  CPI:{n:'Pierna',sub:'Cuádriceps + isquios + glúteo',ab:'PN',slots:[['squat','M'],['hinge','M'],['single','S'],['quad','A'],['ham','A'],['glute','S'],['calf','H'],['core_ext','C']]},
-  CHA:{n:'Hombro y abdomen',sub:'Hombro + core',ab:'HA',slots:[['vpush','M'],['vpush2','S'],['lat','H'],['rear','H'],['core_ext','C'],['core','C'],['core3','T']]},
-  CPH:{n:'Pierna y hombro',sub:'Pierna + hombro',ab:'PH',slots:[['squat3','M'],['hinge3','S'],['vpush3','M'],['single3','S'],['lat','H'],['calf','H'],['core','C']]},
+  CPI:{n:'Pierna',sub:'Cuádriceps + isquios + glúteo',ab:'PN',slots:[['squat','M'],['hinge','M'],['single','S'],['quad','A'],['ham','A'],['glute','S'],['calf','H'],['core_ext','C','C'],['core','C','C'],['core3','T','C']]},
+  CHA:{n:'Hombro y abdomen',sub:'Hombro + core',ab:'HA',slots:[['vpush','M'],['vpush2','S'],['lat','H'],['rear','H'],['trap','A'],['trap2','A'],['core_ext','C'],['core','C'],['core3','T']]},
+  CPH:{n:'Pierna y hombro',sub:'Pierna + hombro',ab:'PH',slots:[['squat3','M'],['hinge3','S'],['vpush3','M'],['single3','S'],['lat','H'],['calf','H'],['core_ext','C','C'],['core','C','C'],['core3','T','C']]},
   CBR:{n:'Brazos y core',sub:'Bíceps + tríceps + core',ab:'BR',slots:[['bi3','A','A'],['tri3','A','A'],['bi4','A','B'],['tri4','A','B'],['calf','H'],['core2','C'],['core3','T']]},
 };
+/* Semana con énfasis: un día por grupo y, para el grupo elegido, un segundo día (B) con otros ejercicios */
+TEMPLATES.HOTR={n:'Hombro y trapecio',sub:'Hombro + trapecio',ab:'HT',slots:[['vpush','M'],['vpush2','S'],['lat','H'],['rear','H'],['trap','A'],['trap2','A']]};
+TEMPLATES.EBB={n:'Espalda y bíceps B',sub:'Segundo día, con otros ejercicios',ab:'E2',alt:true,slots:[['vpull2','PB'],['hpull2','M'],['vpull','S'],['hpull3','S'],['bi','A'],['bi4','A']]};
+TEMPLATES.CPTB={n:'Pecho y tríceps B',sub:'Segundo día, con otros ejercicios',ab:'P2',alt:true,slots:[['ipush','M'],['hpush','S'],['fly','S'],['tri3','A'],['tri4','A']]};
+TEMPLATES.KPTB={n:'Pierna y abdomen B',sub:'Segundo día, con otros ejercicios',ab:'N2',alt:true,slots:[['squat2','M'],['hinge3','M'],['single3','S'],['ham','A'],['calf','H'],['core_ext','C','C'],['core2','C','C'],['core3','T','C']]};
+TEMPLATES.HOTB={n:'Hombro y trapecio B',sub:'Segundo día, con otros ejercicios',ab:'H2',alt:true,slots:[['vpush3','M'],['vpush2','S'],['lat','H'],['rear','H'],['trap','A'],['trap2','A']]};
 /* Orden de la rutina clásica según los días de fuerza de la semana */
 const CLASSIC_ROT={1:['FA'],2:['FA','FB'],3:['CPT','CEB','CPH'],4:['CPT','CEB','CPI','CHA'],5:['CPT','CEB','CPI','CHA','CBR'],6:['CPT','CEB','CPI','CHA','CBR','CPH']};
 
