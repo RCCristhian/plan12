@@ -120,6 +120,19 @@ const FIG = (() => {
     B.Wm = mix(B.W1, B.W2, .5); B.Am = mix(B.A1, B.A2, .5); B.Km = mix(B.K1, B.K2, .5);
     return B;
   }
+  /* Remo al mentón: la barra sube recta pegada al cuerpo y los codos salen hacia fuera y arriba, por encima de las manos */
+  function uprightRow(p) {
+    const B = lift(p), u = p.u || 0;
+    for (const i of [1, 2]) {
+      const s = i === 1 ? 1 : -1, S = B['R' + i];
+      /* brazo: de colgar recto a codo afuera y algo por encima del hombro (largo constante) */
+      const d = [mix([.15, .99, 0], [.45, -.48, 0], u)[0], mix([.15, .99, 0], [.45, -.48, 0], u)[1], s * (-.06 + .87 * u)], n = Math.hypot(...d);
+      B['E' + i] = [0, 1, 2].map(k => S[k] + d[k] / n * L.ua);
+      /* manos: en las curvas de la barra, que sube recta pegada al cuerpo hasta debajo de la barbilla */
+      B['W' + i] = [S[0] + 7 + 3 * u, S[1] + 45 - 39 * u, s * 10];
+    }
+    return finish(B);
+  }
   /* Plancha lateral: pose construida directamente en 3D (plano frontal) */
   function sidePlank(p) {
     const dip = p.dip || 0, x = 100;
@@ -155,6 +168,18 @@ const FIG = (() => {
         if (r > 0) for (const s of [-1, 1]) {
           out.push({ t: 'disc', p: [c[0], c[1], s * (len - 7)], r, c: 'm-plate', w: 4 });
           out.push({ t: 'disc', p: [c[0], c[1], s * (len - 11.5)], r: 3, c: 'm-metal', w: 2 });
+        }
+        break;
+      }
+      case 'zbar': { /* barra Z con las curvas donde se agarra, y los puños cerrados sobre ellas */
+        const c = P({ j: 'Wm' }); c[2] = 0; const len = part.len || 30, r = part.r ?? 7;
+        const zig = [[-len, 0], [-17, 0], [-13.5, 5], [-6.5, -4], [-3, 0], [3, 0], [6.5, -4], [13.5, 5], [17, 0], [len, 0]];
+        for (let i = 1; i < zig.length; i++) out.push({ t: 'cap', a: [c[0], c[1] + zig[i - 1][1], zig[i - 1][0]], b: [c[0], c[1] + zig[i][1], zig[i][0]], ra: 1.4, rb: 1.4, c: 'm-metal' });
+        for (const s of [-1, 1]) {
+          out.push({ t: 'disc', p: [c[0], c[1], s * (len - 6)], r, c: 'm-plate', w: 3.6 });
+          const W = B[s > 0 ? 'W1' : 'W2'], x = W[0] + 1.2, y = W[1] + .5, z = W[2];
+          out.push({ t: 'cap', a: [x, y - .6, z - 2.4], b: [x, y + .6, z + 2.4], ra: 2.9, rb: 2.9, c: 'm-grip', bias: 2 });
+          for (const dz of [-1.5, 0, 1.5]) out.push({ t: 'cap', a: [x + .5, y - 2 + dz * .25, z + dz], b: [x + .5, y + 2 + dz * .25, z + dz], ra: .28, rb: .28, c: 'm-grip-line', bias: 2.6 });
         }
         break;
       }
@@ -575,7 +600,7 @@ const FIG = (() => {
     /* ---- Ejercicios añadidos (dic 2026) ---- */
     front_raise: { base: Object.assign({ fw: 9, gw: 16 }, STAND), k: [{ a1: [4, 8] }, { a1: [86, 90] }], d: [1.2, 1.6], h: [.3, .4], parts: dbBoth },
     arnold: { base: Object.assign({ fw: 9, gw: 18 }, STAND), k: [{ a1: [22, 168], ab: 0 }, { a1: [176, 178], ab: 18 }], d: [1.3, 1.6], h: [.3, .4], parts: dbBoth },
-    upright_row: { base: Object.assign({ fw: 9, gw: 7 }, STAND), k: [{ a1: [2, 4], ab: 4 }, { a1: [24, 150], ab: 62 }], d: [1.1, 1.5], h: [.3, .4], parts: [{ k: 'bar', len: 26, r: 7 }] },
+    upright_row: { custom: uprightRow, base: Object.assign({ fw: 9, a1: [0, 0] }, STAND), k: [{ u: 0 }, { u: 1 }], d: [1.1, 1.5], h: [.3, .4], parts: [{ k: 'zbar', len: 30, r: 7 }] },
     rev_deck: { base: Object.assign({ a1: [88, 88], gw: 15 }, SEATED), k: [{ ay: 4 }, { ay: 80 }], d: [1.3, 1.6], h: [.3, .5], parts: [...seat(80, { back: false }), { k: 'box', a: [88, 30, -9], b: [93, 58, 9], c: 'm-pad' }, { k: 'seg', a: [93, 50, 0], b: [116, 62, 0], r: 2 }, ...column(134, -10, 0, 7), { k: 'seg', a: [134, -4, 0], b: { j: 'W1' }, r: 1.5 }, { k: 'seg', a: [134, -4, 0], b: { j: 'W2' }, r: 1.5 }, { k: 'seg', a: { j: 'W1', d: [0, -5, 0] }, b: { j: 'W1', d: [0, 5, 0] }, r: 1.6, c: 'm-metal' }, { k: 'seg', a: { j: 'W2', d: [0, -5, 0] }, b: { j: 'W2', d: [0, 5, 0] }, r: 1.6, c: 'm-metal' }] },
     ohp_bb: { base: Object.assign({ fl: 65, e1: 'd', gw: 22, fw: 9 }, STAND), k: [{ w1: { r: 'S', d: [7, -2] } }, { w1: { r: 'S', d: [2, -45] } }], d: [1.2, 1.6], parts: [{ k: 'bar', len: 40, r: 10 }] },
     ohp_seated: { base: Object.assign({ fl: 75, e1: 'd', gw: 21 }, SEATED, { t: -6 }), k: [{ w1: { r: 'S', d: [6, -3] } }, { w1: { r: 'S', d: [2, -45] } }], d: [1.2, 1.6], parts: [...seat(80, { backTop: 0 }), ...dbBoth] },
@@ -716,7 +741,7 @@ const FIG = (() => {
     for (const part of A.parts) {
       if (part.c === 'm-mat' && (view === 'f' || view === 'b')) continue;
       if (part.k === 'db') { for (const j of [].concat(part.at || ['W1', 'W2'])) partPrims(Object.assign({}, part, { at: j }), B, j === 'W1' ? hand[1] : j === 'W2' ? hand[2] : hand.m); continue; }
-      if ((part.k === 'kb' || part.k === 'bar' || part.k === 'mball' || part.k === 'db1') && (!part.at || part.at === 'Wm')) { partPrims(part, B, hand.m); continue; }
+      if ((part.k === 'kb' || part.k === 'bar' || part.k === 'zbar' || part.k === 'mball' || part.k === 'db1') && (!part.at || part.at === 'Wm')) { partPrims(part, B, hand.m); continue; }
       partPrims(part, B, part.top ? over : parts);
     }
     const fa = proj(p3(B.Hd, [B.f[0] * 10, B.f[1] * 10, B.f[2] * 10]), C);

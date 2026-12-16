@@ -74,3 +74,6 @@ svg.fig:has(.pc) .m-ball,html[data-style="2"] svg.fig:has(.pc) .m-ball{fill:#4A4
 svg.fig:has(.pc) .m-mball{fill:#25272B;stroke:#A6AAB1}
 svg.fig:has(.pc) .m-slider{fill:#B9BCC2} svg.fig:has(.pc) .m-slider-top{fill:#D6D8DC}
 svg.fig:has(.pc) .m-towel{fill:#C9CBD0} svg.fig:has(.pc) .m-towel-top{fill:#E2E4E7}
+/* Puños que agarran la barra Z (remo al mentón) */
+svg.fig .m-grip{fill:color-mix(in srgb,var(--accent,#FF6A1A) 78%,#fff);stroke:#2A1608;stroke-width:.8}
+svg.fig .m-grip-line{fill:#2A1608;stroke:none}

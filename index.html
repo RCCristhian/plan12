@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#0A0908">
 <script>try{{document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-16e">
+<link rel="manifest" href="manifest.json?v=2026-12-16n">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-16e">
-<link rel="stylesheet" href="pin.css?v=2026-12-16e">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-16e">
+<meta name="statup-build" content="2026-12-16n">
+<link rel="stylesheet" href="pin.css?v=2026-12-16n">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-16n">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1343,19 +1343,19 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-16e"></script>
+<script src="config.js?v=2026-12-16n"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-16e"></script>
-<script src="js/catalog.js?v=2026-12-16e"></script>
-<script src="js/figure3d.js?v=2026-12-16e"></script>
-<script src="js/system.js?v=2026-12-16e"></script>
-<script src="js/fx.js?v=2026-12-16e"></script>
-<script src="js/art.js?v=2026-12-16e"></script>
-<script src="js/howto.js?v=2026-12-16e"></script>
-<script src="js/social.js?v=2026-12-16e"></script>
-<script src="js/guild.js?v=2026-12-16e"></script>
-<script src="js/coach.js?v=2026-12-16e"></script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-16e').catch(()=>{}));</script>
+<script src="pin.js?v=2026-12-16n"></script>
+<script src="js/catalog.js?v=2026-12-16n"></script>
+<script src="js/figure3d.js?v=2026-12-16n"></script>
+<script src="js/system.js?v=2026-12-16n"></script>
+<script src="js/fx.js?v=2026-12-16n"></script>
+<script src="js/art.js?v=2026-12-16n"></script>
+<script src="js/howto.js?v=2026-12-16n"></script>
+<script src="js/social.js?v=2026-12-16n"></script>
+<script src="js/guild.js?v=2026-12-16n"></script>
+<script src="js/coach.js?v=2026-12-16n"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-16n').catch(()=>{}));</script>
 <script>
 "use strict";
 /* =========================================================
@@ -1399,7 +1399,7 @@ const artHTML=id=>ART_VID.has(id)&&!RMOTION?`<span class="artanim vid"><video sr
 const animLite=id=>animSvg(id);
 /* Figura 3D de los ejercicios con dibujo propio: reutilizan el movimiento del ejercicio base */
 const ANIM3D={remo_mesa:'invrow',remo_toalla:'towel_row',fondos_silla:'chair_dip',flex_pica:'pike',flex_diamante:'pushup_diamond',yt_suelo:'yt_raise',curl_toalla:'towel_curl',zancada_bw:'lunge_bw',bulgara_bw:'bulgarian_bw',pm_bw:'sldl_bw',gemelos_bw:'calf_bw',caminar:'walk',silla_sentarse:'chair_sit',flex_pared:'wall_pushup',abd_lateral_pie:'side_leg',ext_rodilla_sentado:'seated_knee_ext',curl_rodilla_pie:'standing_curl',puente:'bridge_bw',tandem_pie:'tandem',una_pierna:'single_leg',marcha_talon:'heel_toe'};
-const DEF_VIEW={polichinelas:'f',polichinelas_ns:'f',jacks:'f',step_jacks:'f',sideplank:'f',yt_suelo:'a',yt_raise:'a'};
+const DEF_VIEW={polichinelas:'f',polichinelas_ns:'f',jacks:'f',step_jacks:'f',sideplank:'f',yt_suelo:'a',yt_raise:'a',upright_row:'f'};
 const animSvg=(id,view)=>hasArt(id)&&view==='art'?artHTML(id):FIG.svg(ANIM3D[id]||id,view&&view!=='art'?view:(DEF_VIEW[id]||'q'));
 const mountAnims=root=>FIG.mount(root||document);
 const VIEW_NAMES=[['q','3/4'],['s','Lado'],['f','Frente'],['b','Espalda']];
