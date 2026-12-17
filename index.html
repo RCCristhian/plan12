@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#0A0908">
 <script>try{{document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-16n">
+<link rel="manifest" href="manifest.json?v=2026-12-17b">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-16n">
-<link rel="stylesheet" href="pin.css?v=2026-12-16n">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-16n">
+<meta name="statup-build" content="2026-12-17b">
+<link rel="stylesheet" href="pin.css?v=2026-12-17b">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-17b">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1343,19 +1343,19 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-16n"></script>
+<script src="config.js?v=2026-12-17b"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-16n"></script>
-<script src="js/catalog.js?v=2026-12-16n"></script>
-<script src="js/figure3d.js?v=2026-12-16n"></script>
-<script src="js/system.js?v=2026-12-16n"></script>
-<script src="js/fx.js?v=2026-12-16n"></script>
-<script src="js/art.js?v=2026-12-16n"></script>
-<script src="js/howto.js?v=2026-12-16n"></script>
-<script src="js/social.js?v=2026-12-16n"></script>
-<script src="js/guild.js?v=2026-12-16n"></script>
-<script src="js/coach.js?v=2026-12-16n"></script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-16n').catch(()=>{}));</script>
+<script src="pin.js?v=2026-12-17b"></script>
+<script src="js/catalog.js?v=2026-12-17b"></script>
+<script src="js/figure3d.js?v=2026-12-17b"></script>
+<script src="js/system.js?v=2026-12-17b"></script>
+<script src="js/fx.js?v=2026-12-17b"></script>
+<script src="js/art.js?v=2026-12-17b"></script>
+<script src="js/howto.js?v=2026-12-17b"></script>
+<script src="js/social.js?v=2026-12-17b"></script>
+<script src="js/guild.js?v=2026-12-17b"></script>
+<script src="js/coach.js?v=2026-12-17b"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-17b').catch(()=>{}));</script>
 <script>
 "use strict";
 /* =========================================================
@@ -1536,7 +1536,7 @@ function focusTemplate(f){const L=focusList(f);if(!L.length)return null;const sl
   return {n:`Énfasis: ${nm}`,sub:`Segundo día de ${nm} con otros ejercicios`,ab:'EN',alt:true,slots,extra};}
 /* Mete el día de énfasis en la semana: sustituye el acondicionamiento, un cardio repetido o el día de brazos, en el hueco más alejado de los días que ya trabajan esos músculos */
 /* Con énfasis y 4 días o más: semana por grupos y el día elegido se repite, con otros ejercicios la segunda vez */
-function focusSched(days,f){const R='REST',P='CPT',E='KEBA',G='KPTR',H='HOTR',PH='KPHT';
+function focusSched(days,f){const R='REST',P='CPT',E='KEBS',G='KPTR',H='HOTR',PH='KPHT';
   const B={pecho:'CPTB',espalda:'EBB',pierna:'KPTB',hombro:'HOTB'}[f];
   /* 4 días: pecho y hombro comparten un día (KPHT) para que ningún grupo se quede fuera */
   if(days===4){const d={pecho:[P,E,G,PH],espalda:[PH,E,G,B],pierna:[PH,G,E,B],hombro:[H,E,G,PH]}[f];return [...d,R,R,R];}
@@ -1827,7 +1827,7 @@ const GYM_DB=[2,3,4,5,6,7,8,9,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40];
 const GYM_KB=[4,6,8,10,12,14,16,20,24,28,32];
 function barsOn(){if(where()==='gym')return ['oly','z','smith'];const it=S.profile.equip.items||{};const l=HOME_BARS.filter(b=>it[b[1]]).map(b=>b[0]);return l.length?l:['oly'];}
 /* Barras que sirven para un ejercicio: la hexagonal solo para peso muerto */
-function barsFor(id){const e=EX[id]||{};const on=barsOn();const l=on.filter(k=>BAR_FAM[k]!=='h'||e.hexOk);return l.length?l:on;}
+function barsFor(id){const e=EX[id]||{};const on=barsOn();const l=on.filter(k=>e.zOnly?BAR_FAM[k]==='z':(BAR_FAM[k]!=='h'||e.hexOk));return l.length?l:on;}
 function barOf(id,st){const e=EX[id];st=st||exState(id);const on=barsFor(id);const want=st.bar||e.bar;if(on.includes(want))return want;
   const pref=BAR_FAM[want]==='z'?['z50','z','fr','oly','std50','std','smith']:want==='hex'?['hex','oly','std50','std','smith']:['oly','std50','std','smith','z50','z','fr','hex'];return pref.find(k=>on.includes(k))||on[0];}
 function sideSums(plates){let sums=new Set([0]);for(const [w,c] of plates){const pairs=Math.floor(c/2);const nx=new Set();for(const s of sums)for(let k=0;k<=pairs;k++)nx.add(+(s+k*w).toFixed(2));sums=nx;}return [...sums].sort((a,b)=>a-b);}

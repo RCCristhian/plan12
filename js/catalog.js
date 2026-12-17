@@ -35,10 +35,10 @@ const EX={
   press_militar:{n:'Press militar de pie con mancuernas',kind:'db',start:7.5,anim:'ohp',m:'Hombros, tríceps, core',
     cues:['De pie, glúteos y abdomen apretados.','Mancuernas a la altura de las orejas.','Empuja vertical hasta extender.','Baja controlado.'],
     err:['Arquear la espalda baja.','Empujar las mancuernas hacia delante.'],yt:'press militar mancuernas de pie técnica',alts:[]},
-  curl_z:{n:'Curl con barra Z',kind:'bb',bar:'z',start:15,anim:'curl_bb',m:'Bíceps, braquial',
+  curl_z:{n:'Curl con barra Z',kind:'bb',bar:'z',zOnly:true,start:15,anim:'curl_bb',m:'Bíceps, braquial',
     cues:['Codos pegados a los costados.','Sube sin mover los hombros.','Aprieta arriba un segundo.','Baja en 2–3 segundos.'],
     err:['Balancear el torso.','Adelantar los codos.'],yt:'curl barra z técnica',alts:['martillo']},
-  skull_z:{n:'Extensión de tríceps tumbado (barra Z)',kind:'bb',bar:'z',start:13,anim:'skull',m:'Tríceps',
+  skull_z:{n:'Extensión de tríceps tumbado (barra Z)',kind:'bb',bar:'z',zOnly:true,start:13,anim:'skull',m:'Tríceps',
     cues:['Tumbado en el banco, barra sobre la frente con brazos verticales.','Inclina los brazos un poco hacia la cabeza.','Flexiona solo el codo hasta acercar la barra a la frente.','Extiende sin abrir los codos.'],
     err:['Abrir los codos hacia fuera.','Mover los hombros en cada repetición.'],yt:'press frances barra z técnica',alts:['ext_overhead']},
   sentadilla:{n:'Sentadilla trasera',kind:'bb',bar:'oly',start:30,anim:'squat',m:'Cuádriceps, glúteo, aductores, core',
@@ -142,7 +142,7 @@ const EX={
   press_arnold:{n:"Press Arnold con mancuernas",kind:'db',start:7.5,anim:'arnold',m:"Hombros (anterior y lateral), tríceps",
     cues:["Empieza con las mancuernas delante de la cara y las palmas hacia ti.", "Gira las palmas hacia delante mientras subes.", "Termina con los brazos estirados sobre la cabeza.", "Baja deshaciendo el giro."],
     err:["Arquear la espalda baja.", "Hacerlo rápido sin controlar el giro."],yt:"press arnold técnica",alts:["press_militar"]},
-  remo_menton:{n:"Remo al mentón con barra Z",kind:'bb',bar:"z",start:15,anim:'upright_row',m:"Trapecio, deltoide lateral",
+  remo_menton:{n:"Remo al mentón con barra Z",kind:'bb',bar:"z",zOnly:true,start:15,anim:'upright_row',m:"Trapecio, deltoide lateral",
     cues:["Agarra la barra Z por las curvas, palmas hacia tu cuerpo, manos a la anchura de los hombros.", "Sube la barra pegada al cuerpo hasta cerca de la barbilla, con los codos por delante.", "Los codos guían el movimiento y quedan algo por encima de las muñecas.", "Baja despacio hasta estirar los brazos."],
     err:["Balancear el cuerpo para subir el peso.", "Si molesta el hombro, sube solo hasta el pecho."],yt:"remo al menton barra z técnica",alts:["encogimientos"]},
   pajaros_maq:{n:"Pájaros en máquina (contractor inverso)",kind:'maq',start:15,anim:'rev_deck',m:"Deltoide posterior, romboides",
@@ -349,7 +349,7 @@ const NEEDS={
   prensa:['m:prensa'],smith_squat:['m:smith'],ext_cuad:['m:ext'],curl_femoral:['m:curl_fem'],abductor:['m:abductor'],aductor:['m:aductor'],
   gemelos_maq:['m:gemelos'],press_pecho_maq:['m:press_pecho'],pec_deck:['m:pec_deck'],press_hombro_maq:['m:press_hombro'],jalon:['m:jalon'],
   remo_polea:['m:remo|cable'],triceps_polea:['cable'],curl_polea:['cable'],face_pull:['cable'],cruce_poleas:['cable'],cinta:['cinta'],caminar:[],
-  elev_frontales:["db"],encogimientos:["db"],encogimientos_barra:["bb"],curl_muneca:["db"],curl_inverso:["bb"],curl_alterno:["db"],press_arnold:["db"],remo_menton:["bb"],pajaros_maq:["m:pec_deck"],press_militar_barra:["bb", "rack"],press_hombro_sentado:["db", "incline"],curl_barra:["bb"],curl_concentrado:["db", "bench"],curl_predicador:["m:predicador"],curl_inclinado:["db", "incline"],patada_triceps:["db", "bench"],fondos_banco:["bench"],fondos_paralelas:["paralelas"],press_cerrado:["bb", "rack", "bench"],aperturas_manc:["db", "bench"],aperturas_incl:["db", "incline"],pullover:["db", "bench"],flex_inclinadas:[],flex_rodillas:[],remo_manc_2:["db"],pullover_polea:["cable"],hiperextensiones:["m:hiper"],superman:[],buenos_dias:["bb", "rack"],sentadilla_frontal:["bb", "rack"],sentadilla_sumo:["kb|db"],curl_femoral_tumbado:["m:curl_fem_t"],patada_gluteo:[],crunch:[],crunch_polea:["cable"],giros_rusos:[],elev_piernas_suelo:[],hollow:[],pallof:["cable"],bicicleta_abd:[],paseo_granjero:["db|kb"],thruster:["db"],jalon_estrecho:["m:jalon"],
+  elev_frontales:["db"],encogimientos:["db"],encogimientos_barra:["bb"],curl_muneca:["db"],curl_inverso:["bb"],curl_alterno:["db"],press_arnold:["db"],remo_menton:["ez"],pajaros_maq:["m:pec_deck"],press_militar_barra:["bb", "rack"],press_hombro_sentado:["db", "incline"],curl_barra:["bb"],curl_concentrado:["db", "bench"],curl_predicador:["m:predicador"],curl_inclinado:["db", "incline"],patada_triceps:["db", "bench"],fondos_banco:["bench"],fondos_paralelas:["paralelas"],press_cerrado:["bb", "rack", "bench"],aperturas_manc:["db", "bench"],aperturas_incl:["db", "incline"],pullover:["db", "bench"],flex_inclinadas:[],flex_rodillas:[],remo_manc_2:["db"],pullover_polea:["cable"],hiperextensiones:["m:hiper"],superman:[],buenos_dias:["bb", "rack"],sentadilla_frontal:["bb", "rack"],sentadilla_sumo:["kb|db"],curl_femoral_tumbado:["m:curl_fem_t"],patada_gluteo:[],crunch:[],crunch_polea:["cable"],giros_rusos:[],elev_piernas_suelo:[],hollow:[],pallof:["cable"],bicicleta_abd:[],paseo_granjero:["db|kb"],thruster:["db"],jalon_estrecho:["m:jalon"],
 };
 
 /* ---------- Equipo de casa ---------- */
@@ -382,7 +382,7 @@ const SLOTS={
   ipush:{n:'Empuje inclinado',casa:['press_incl_manc','press_incl_barra','flex_pies_elev','flexiones','flex_inclinadas'],gym:['press_incl_manc','press_incl_barra','press_pecho_maq']},
   ipush2:{n:'Empuje inclinado',casa:['press_incl_barra','press_incl_manc','flex_pies_elev','flexiones'],gym:['press_incl_barra','press_incl_manc','press_pecho_maq']},
   pushbw:{n:'Empuje con peso corporal',casa:['flex_pies_elev','flexiones','flex_diamante','flex_inclinadas','flex_rodillas'],gym:['cruce_poleas','pec_deck','flex_pies_elev','aperturas_manc']},
-  fly:{n:'Aperturas',casa:['aperturas_manc','aperturas_incl','pullover'],gym:['pec_deck','cruce_poleas','banca_manc','aperturas_manc','aperturas_incl','pullover']},
+  fly:{n:'Aperturas',casa:['aperturas_manc','aperturas_incl'],gym:['pec_deck','cruce_poleas','banca_manc','aperturas_manc','aperturas_incl']},
   vpush:{n:'Empuje vertical',casa:['press_militar','flex_pies_elev','flex_pica','press_arnold','press_hombro_sentado','press_militar_barra'],gym:['press_hombro_maq','press_militar','press_hombro_sentado','press_arnold','press_militar_barra']},
   hpull:{n:'Tirón horizontal',casa:['remo_barra','remo_unilateral','remo_invertido','remo_mesa','remo_toalla','remo_manc_2'],gym:['remo_polea','remo_barra','remo_unilateral','remo_manc_2']},
   hpull2:{n:'Tirón horizontal',casa:['remo_unilateral','remo_barra','remo_invertido','remo_toalla','remo_mesa','yt_suelo','remo_manc_2'],gym:['remo_unilateral','remo_polea','remo_barra','remo_manc_2']},
@@ -404,6 +404,7 @@ const SLOTS={
   adduct:{n:'Aductores',casa:['sentadilla_sumo'],gym:['aductor','sentadilla_libre','sentadilla_sumo']},
   calf:{n:'Gemelos',casa:['gemelos','gemelos_bw'],gym:['gemelos_maq','gemelos','gemelos_bw']},
   lat:{n:'Hombro lateral',casa:['laterales','flex_pica','elev_frontales','press_arnold','remo_menton'],gym:['laterales','press_hombro_maq','elev_frontales','remo_menton']},
+  lats:{n:'Dorsal (pullover)',casa:['pullover'],gym:['pullover_polea','pullover']},
   trap:{n:'Trapecio',casa:['remo_menton','encogimientos','encogimientos_barra','paseo_granjero'],gym:['remo_menton','encogimientos','encogimientos_barra','paseo_granjero']},
   trap2:{n:'Trapecio (variante)',casa:['encogimientos','paseo_granjero','encogimientos_barra'],gym:['encogimientos','paseo_granjero','encogimientos_barra']},
   fore:{n:'Antebrazo',casa:['curl_muneca','curl_inverso','paseo_granjero'],gym:['curl_muneca','curl_inverso','paseo_granjero']},
@@ -454,8 +455,9 @@ const TEMPLATES={
   CBR:{n:'Brazos y core',sub:'Bíceps + tríceps + core',ab:'BR',slots:[['bi3','A','A'],['tri3','A','A'],['bi4','A','B'],['tri4','A','B'],['calf','H'],['core2','C'],['core3','T']]},
 };
 /* Semana con énfasis: un día por grupo y, para el grupo elegido, un segundo día (B) con otros ejercicios */
+TEMPLATES.KEBS={n:'Espalda, bíceps y antebrazo',sub:'Espalda + bíceps + antebrazo',ab:'EB',slots:[['vpull','PB'],['hpull','M'],['vpull2','S'],['hpull2','S'],['lats','A'],['bi3','A'],['bi2','A'],['fore','H']]};
 TEMPLATES.HOTR={n:'Hombro y trapecio',sub:'Hombro + trapecio',ab:'HT',slots:[['vpush','M'],['vpush2','S'],['lat','H'],['rear','H'],['trap','A'],['trap2','A']]};
-TEMPLATES.EBB={n:'Espalda y bíceps B',sub:'Segundo día, con otros ejercicios',ab:'E2',alt:true,slots:[['vpull2','PB'],['hpull2','M'],['vpull','S'],['hpull3','S'],['bi','A'],['bi4','A']]};
+TEMPLATES.EBB={n:'Espalda y bíceps B',sub:'Segundo día, con otros ejercicios',ab:'E2',alt:true,slots:[['vpull2','PB'],['hpull2','M'],['vpull','S'],['lats','A'],['bi','A'],['bi4','A']]};
 TEMPLATES.CPTB={n:'Pecho y tríceps B',sub:'Segundo día, con otros ejercicios',ab:'P2',alt:true,slots:[['ipush','M'],['hpush','S'],['fly','S'],['tri3','A'],['tri4','A']]};
 TEMPLATES.KPTB={n:'Pierna y abdomen B',sub:'Segundo día, con otros ejercicios',ab:'N2',alt:true,slots:[['squat2','M'],['hinge3','M'],['single3','S'],['ham','A'],['calf','H'],['core_ext','C','C'],['core2','C','C'],['core3','T','C']]};
 TEMPLATES.HOTB={n:'Hombro y trapecio B',sub:'Segundo día, con otros ejercicios',ab:'H2',alt:true,slots:[['vpush3','M'],['vpush2','S'],['lat','H'],['rear','H'],['trap','A'],['trap2','A']]};
