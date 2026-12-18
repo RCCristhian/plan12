@@ -11,16 +11,16 @@
 <meta name="theme-color" content="#0A0908">
 <script>try{{document.documentElement.dataset.style="2";document.querySelector('meta[name=theme-color]').content="#0A0908"}}catch(e){}</script>
 <meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json?v=2026-12-17b">
+<link rel="manifest" href="manifest.json?v=2026-12-18a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StatUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="statup-build" content="2026-12-17b">
-<link rel="stylesheet" href="pin.css?v=2026-12-17b">
-<link rel="stylesheet" href="js/figure3d.css?v=2026-12-17b">
+<meta name="statup-build" content="2026-12-18a">
+<link rel="stylesheet" href="pin.css?v=2026-12-18a">
+<link rel="stylesheet" href="js/figure3d.css?v=2026-12-18a">
 <style>
 /* Layout: app de una columna para móvil; pestañas abajo; la sesión abre a pantalla completa con temporizador fijo. Colores de fase = discos olímpicos. */
 :root{
@@ -1343,19 +1343,19 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
 })();
 </script>
-<script src="config.js?v=2026-12-17b"></script>
+<script src="config.js?v=2026-12-18a"></script>
 <script src="vendor/supabase.js"></script>
-<script src="pin.js?v=2026-12-17b"></script>
-<script src="js/catalog.js?v=2026-12-17b"></script>
-<script src="js/figure3d.js?v=2026-12-17b"></script>
-<script src="js/system.js?v=2026-12-17b"></script>
-<script src="js/fx.js?v=2026-12-17b"></script>
-<script src="js/art.js?v=2026-12-17b"></script>
-<script src="js/howto.js?v=2026-12-17b"></script>
-<script src="js/social.js?v=2026-12-17b"></script>
-<script src="js/guild.js?v=2026-12-17b"></script>
-<script src="js/coach.js?v=2026-12-17b"></script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-17b').catch(()=>{}));</script>
+<script src="pin.js?v=2026-12-18a"></script>
+<script src="js/catalog.js?v=2026-12-18a"></script>
+<script src="js/figure3d.js?v=2026-12-18a"></script>
+<script src="js/system.js?v=2026-12-18a"></script>
+<script src="js/fx.js?v=2026-12-18a"></script>
+<script src="js/art.js?v=2026-12-18a"></script>
+<script src="js/howto.js?v=2026-12-18a"></script>
+<script src="js/social.js?v=2026-12-18a"></script>
+<script src="js/guild.js?v=2026-12-18a"></script>
+<script src="js/coach.js?v=2026-12-18a"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=2026-12-18a').catch(()=>{}));</script>
 <script>
 "use strict";
 /* =========================================================
@@ -2085,6 +2085,8 @@ function exDonePill(it){const d=S.draft;stopRest();const n=EX[it.exId].n.replace
   const tot=d.items.length,dn=d.items.filter(x=>workSets(x).length&&workSets(x).every(z=>z.done)).length;
   document.querySelectorAll('.exdpill').forEach(x=>x.remove());const el=document.createElement('div');el.className='exdpill';el.setAttribute('role','status');
   el.innerHTML=`<b>✓ Hecho: ${esc(n)}</b><em>· ${dn} de ${tot}</em>`;document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),2200);setTimeout(()=>el.remove(),2700);}
+/* Descanso al pasar de un ejercicio a otro: el mayor de los dos descansos (el del que terminas y el del siguiente); si el siguiente empieza con una serie de aproximación (ligera), como mucho 90 s */
+function exChangeRest(it,nx){const d=S.draft,nit=d.items[nx[0]],st=nit.sets[nx[1]];const r=Math.max(+it.presc.rest||60,+nit.presc.rest||60);return st&&st.warm?Math.min(r,90):r;}
 function showExDone(nx){const d=S.draft;stopRest();const n=nx&&d&&d.items&&d.items[nx[0]]?EX[d.items[nx[0]].exId].n:'';REST.exdone=true;const rb=$('#restbar');rb.classList.remove('end');rb.classList.add('exdone');
   $('#rbTime').textContent='✓';$('#rbLabel').textContent=n||'¡Ejercicio hecho!';$('#rbSub').textContent='Empieza cuando estés listo';$('#rbStop').textContent='Ocultar';
   rb.querySelector('.lb').onclick=()=>{if(!REST.exdone)return;const c=document.querySelector('.setrow.cur');if(c)c.scrollIntoView({block:'center',behavior:'smooth'});};
@@ -3846,7 +3848,7 @@ document.addEventListener('click',e=>{
         else if(S.profile.autoRest){
           if(s.warm){startRest(s.rest||60,'Aproximación hecha',nx?`Siguiente: ${EX[d.items[nx[0]].exId].n}`:'',{next:nx,mini:true});}
           else if(it.ss&&nx&&d.items[nx[0]].ss===it.ss&&nx[0]>i){startRest(15,`⇄ Superserie ${it.ss} · cambia de ejercicio`,`Ahora: ${EX[d.items[nx[0]].exId].n}`,{next:nx,mini:true});}
-          else{const allSets=workSets(it).every(x=>x.done);if(allSets&&nx[0]!==i&&!(it.ss&&d.items[nx[0]].ss===it.ss)){exDonePill(it);showExDone(nx);vibrate([60,60]);}else startRest(it.presc.rest,allSets?'Ejercicio completado':`Descanso · ${EX[it.exId].n}`,'',{next:nx,exId:it.exId,base:it.presc.rest});}
+          else{const allSets=workSets(it).every(x=>x.done);if(allSets&&nx[0]!==i&&!(it.ss&&d.items[nx[0]].ss===it.ss)){exDonePill(it);vibrate([60,60]);startRest(exChangeRest(it,nx),'Ejercicio completado · cambio de ejercicio',`Siguiente: ${EX[d.items[nx[0]].exId].n}`,{next:nx});}else startRest(it.presc.rest,allSets?'Ejercicio completado':`Descanso · ${EX[it.exId].n}`,'',{next:nx,exId:it.exId,base:it.presc.rest});}
         }
       }
       if(b.dataset.rf&&!(s.done&&S.profile.autoRest))stopRest();
@@ -3905,8 +3907,12 @@ document.addEventListener('input',e=>{
   if(el.id==='ev-notes'&&d){d.ev.notes=el.value;saveDraft();}
   if(el.id==='ev-bw'&&d){d.ev.bw=el.value;saveDraft();}
 });
+/* Peso y repeticiones de la sesión: al tocar el campo se vacía (el número de antes queda de guía, en gris) para escribir el nuevo directamente; si no se escribe nada, vuelve el de antes */
+document.addEventListener('focusin',e=>{const el=e.target;if(!el.matches||!el.matches('input[data-k][data-i][data-j]')||el.value==='')return;el.dataset.prev=el.value;el.dataset.ph=el.getAttribute('placeholder')||'';el.placeholder=el.value;el.value='';});
+document.addEventListener('focusout',e=>{const el=e.target;if(!el.dataset||el.dataset.prev==null)return;const pv=el.dataset.prev;delete el.dataset.prev;el.placeholder=el.dataset.ph||'';delete el.dataset.ph;if(el.value===''){el.value=pv;el.dispatchEvent(new Event('input',{bubbles:true}));}});
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.dataset.k&&el.dataset.prev!=null&&el.value==='')return;
   if(el.dataset.barok){const [sc,f]=el.dataset.barok.split(':');const tgt=sc==='gym'?S.gym:S.profile.equip;tgt.barOk=Object.assign({},tgt.barOk,{[f]:true});}
   if(el.dataset.set){saveSettings(true);if(el.id==='eq-zUses'||el.dataset.tbl||el.dataset.barok){if(el.dataset.barok)for(const id of Object.keys(S.progress.ex))if(EX[id]&&EX[id].kind==='bb'){const st=S.progress.ex[id];st.load=nearestLoad(id,st.load);}const y=window.scrollY;render();window.scrollTo(0,y);}}
   if(el.id==='pd-level'&&UI.planDraft){UI.planDraft.level=el.value;keepPlanScroll();}

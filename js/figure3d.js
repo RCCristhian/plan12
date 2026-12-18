@@ -189,6 +189,14 @@ const FIG = (() => {
         out.push({ t: 'disc', p: [c[0], c[1], c[2] - 6.8], r, c: 'm-plate', w: 4.2 });
         out.push({ t: 'disc', p: [c[0], c[1], c[2] + 6.8], r, c: 'm-plate', w: 4.2 });
       } break;
+      case 'dbn': for (const j of [].concat(part.at || ['W1', 'W2'])) { /* agarre neutro (martillo): mango perpendicular al antebrazo, en el plano del movimiento; palmas enfrentadas, pulgar arriba */
+        const W = B[j], E = B['E' + j.slice(1)], fx = W[0] - E[0], fy = W[1] - E[1], fn = Math.hypot(fx, fy) || 1, fu = [fx / fn, fy / fn, 0];
+        const u = [fu[1], -fu[0], 0]; if (u[0] < 0) { u[0] = -u[0]; u[1] = -u[1]; }
+        const v1 = [0, 0, 1], v2 = [u[1] * v1[2] - u[2] * v1[1], u[2] * v1[0] - u[0] * v1[2], u[0] * v1[1] - u[1] * v1[0]];
+        const c = p3(W, fu.map(v => v * 1.2)), r = part.r || 6.2, plate = q => { const pts = []; for (const sg of [-2.1, 2.1]) for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * Math.PI; pts.push([0, 1, 2].map(k => q[k] + u[k] * sg + r * (Math.cos(a) * v1[k] + Math.sin(a) * v2[k]))); } return pts; };
+        const a = p3(c, u.map(v => v * -6.8)), b = p3(c, u.map(v => v * 6.8));
+        out.push({ t: 'cap', a: p3(c, u.map(v => v * -6.5)), b: p3(c, u.map(v => v * 6.5)), ra: 1.8, rb: 1.8, c: 'm-metal' }); out.push({ t: 'hull', p: plate(a), c: 'm-plate', bias: .3 }); out.push({ t: 'hull', p: plate(b), c: 'm-plate', bias: .3 });
+      } break;
       case 'kb': {
         const c = P({ j: part.at || 'Wm', d: part.off || [0, 0, 0] }); const dy = part.dy ?? 8;
         out.push({ t: 'cap', a: [c[0], c[1] + 1, c[2] - 4], b: [c[0], c[1] + 1, c[2] + 4], ra: 1.9, rb: 1.9, c: 'm-metal' });
@@ -547,7 +555,7 @@ const FIG = (() => {
     deadbug: { mat: 1, base: { h: [88, 93], t: -90 }, k: [{ l1: [180, 90], l2: [180, 90], a1: [180, 180], a2: [180, 180] }, { l1: [95, 95], l2: [180, 90], a1: [180, 180], a2: [-95, -95] }], d: [1.6, 1.4], h: [.3, .5] },
     ohp: { base: Object.assign({ fl: 70, e1: 'd', gw: 21, fw: 9 }, STAND), k: [{ w1: { r: 'S', d: [6, -3] } }, { w1: { r: 'S', d: [2, -45] } }], d: [1.2, 1.6], parts: dbBoth },
     curl_bb: { base: Object.assign({ gw: 17, fw: 9 }, STAND), k: [{ a1: [4, 6] }, { a1: [6, 150] }], d: [1.1, 1.6], parts: [{ k: 'bar', len: 34, r: 8 }] },
-    hammer: { base: Object.assign({ gw: 19, fw: 9 }, STAND), k: [{ a1: [4, 6] }, { a1: [6, 150] }], d: [1.1, 1.6], parts: dbBoth },
+    hammer: { base: Object.assign({ gw: 19, fw: 9 }, STAND), k: [{ a1: [4, 6] }, { a1: [6, 150] }], d: [1.1, 1.6], parts: [{ k: 'dbn', at: ['W1', 'W2'] }] },
     skull: { base: Object.assign({ gw: 11 }, BENCH_BASE), k: [{ a1: [-172, -172] }, { a1: [-172, -30] }], d: [1.7, 1.2], parts: [...bench(38, 76, 84), { k: 'bar', len: 30, r: 8 }] },
     overhead_ext: { base: Object.assign({ gw: 4, fw: 9 }, STAND), k: [{ a1: [-175, -175] }, { a1: [-175, -20] }], d: [1.7, 1.2], parts: [{ k: 'kb', at: 'Wm', dy: -6 }] },
     lateral: { base: Object.assign({ fw: 9, t: 6 }, STAND), k: [{ a1: [0, 6], ab: 8 }, { a1: [0, 6], ab: 84 }], d: [1.2, 1.6], h: [.3, .4], parts: dbBoth },
@@ -740,7 +748,7 @@ const FIG = (() => {
     const parts = [], over = [], hand = { 1: [], 2: [], m: [] };
     for (const part of A.parts) {
       if (part.c === 'm-mat' && (view === 'f' || view === 'b')) continue;
-      if (part.k === 'db') { for (const j of [].concat(part.at || ['W1', 'W2'])) partPrims(Object.assign({}, part, { at: j }), B, j === 'W1' ? hand[1] : j === 'W2' ? hand[2] : hand.m); continue; }
+      if (part.k === 'db' || part.k === 'dbn') { for (const j of [].concat(part.at || ['W1', 'W2'])) partPrims(Object.assign({}, part, { at: j }), B, j === 'W1' ? hand[1] : j === 'W2' ? hand[2] : hand.m); continue; }
       if ((part.k === 'kb' || part.k === 'bar' || part.k === 'zbar' || part.k === 'mball' || part.k === 'db1') && (!part.at || part.at === 'Wm')) { partPrims(part, B, hand.m); continue; }
       partPrims(part, B, part.top ? over : parts);
     }
